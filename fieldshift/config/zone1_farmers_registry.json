@@ -1,0 +1,6377 @@
+{
+  "region": "Zone 1 \u2014 Western Uttar Pradesh (11 Districts, 245 Agricultural Zones)",
+  "cities_count": 11,
+  "zones_count": 245,
+  "farmers": [
+    {
+      "farmer_id": "FRM_MRT_DAURALA_01",
+      "farmer_name": "Daurala Sugar Basin Central",
+      "area": "Daurala Sugar Basin Central",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Sardhana",
+      "block": "Daurala",
+      "cluster_id": "MRT_10",
+      "parcel_name": "Daurala Sugar Basin Central, Meerut",
+      "centroid": {
+        "lat": 29.118,
+        "lon": 77.721
+      },
+      "bbox": [
+        77.7175,
+        29.115,
+        77.7245,
+        29.121
+      ],
+      "area_hectares": 3.5,
+      "cluster_arable_hectares": 3500,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_01",
+      "farmer_name": "Sardhana Rural North Farmlands",
+      "area": "Sardhana Rural North Farmlands",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Sardhana",
+      "block": "Sardhana",
+      "cluster_id": "MRT_01",
+      "parcel_name": "Sardhana Rural North Farmlands, Meerut",
+      "centroid": {
+        "lat": 29.172,
+        "lon": 77.618
+      },
+      "bbox": [
+        77.6145,
+        29.169,
+        77.6215,
+        29.175
+      ],
+      "area_hectares": 3.1,
+      "cluster_arable_hectares": 3100,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Sugarcane / Potato / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "FRM_MRT_SARDHANA_03",
+      "farmer_name": "Sardhana Central Agro Belt",
+      "area": "Sardhana Central Agro Belt",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Sardhana",
+      "block": "Sardhana",
+      "cluster_id": "MRT_02",
+      "parcel_name": "Sardhana Central Agro Belt, Meerut",
+      "centroid": {
+        "lat": 29.148,
+        "lon": 77.605
+      },
+      "bbox": [
+        77.6015,
+        29.145,
+        77.6085,
+        29.151
+      ],
+      "area_hectares": 3.4,
+      "cluster_arable_hectares": 3400,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_03",
+      "farmer_name": "Sardhana South Farmlands",
+      "area": "Sardhana South Farmlands",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Sardhana",
+      "block": "Sardhana",
+      "cluster_id": "MRT_03",
+      "parcel_name": "Sardhana South Farmlands, Meerut",
+      "centroid": {
+        "lat": 29.125,
+        "lon": 77.622
+      },
+      "bbox": [
+        77.6185,
+        29.122,
+        77.6255,
+        29.128
+      ],
+      "area_hectares": 2.9,
+      "cluster_arable_hectares": 2900,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Potato",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_04",
+      "farmer_name": "Karnawal Agro Belt North",
+      "area": "Karnawal Agro Belt North",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Sardhana",
+      "block": "Sardhana",
+      "cluster_id": "MRT_04",
+      "parcel_name": "Karnawal Agro Belt North, Meerut",
+      "centroid": {
+        "lat": 29.195,
+        "lon": 77.562
+      },
+      "bbox": [
+        77.5585,
+        29.192,
+        77.5655,
+        29.198
+      ],
+      "area_hectares": 2.6,
+      "cluster_arable_hectares": 2600,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Sugarcane / Fodder",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_05",
+      "farmer_name": "Karnawal South Farmlands",
+      "area": "Karnawal South Farmlands",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Sardhana",
+      "block": "Sardhana",
+      "cluster_id": "MRT_05",
+      "parcel_name": "Karnawal South Farmlands, Meerut",
+      "centroid": {
+        "lat": 29.174,
+        "lon": 77.551
+      },
+      "bbox": [
+        77.5475,
+        29.171,
+        77.5545,
+        29.177
+      ],
+      "area_hectares": 2.7,
+      "cluster_arable_hectares": 2700,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_06",
+      "farmer_name": "Atrauli Farmlands East",
+      "area": "Atrauli Farmlands East",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Sardhana",
+      "block": "Sardhana",
+      "cluster_id": "MRT_06",
+      "parcel_name": "Atrauli Farmlands East, Meerut",
+      "centroid": {
+        "lat": 29.215,
+        "lon": 77.662
+      },
+      "bbox": [
+        77.6585,
+        29.212,
+        77.6655,
+        29.218
+      ],
+      "area_hectares": 2.8,
+      "cluster_arable_hectares": 2800,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_07",
+      "farmer_name": "Atrauli Farmlands West",
+      "area": "Atrauli Farmlands West",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Sardhana",
+      "block": "Sardhana",
+      "cluster_id": "MRT_07",
+      "parcel_name": "Atrauli Farmlands West, Meerut",
+      "centroid": {
+        "lat": 29.198,
+        "lon": 77.641
+      },
+      "bbox": [
+        77.6375,
+        29.195,
+        77.6445,
+        29.201
+      ],
+      "area_hectares": 2.5,
+      "cluster_arable_hectares": 2500,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Wheat / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_08",
+      "farmer_name": "Khera Agricultural Cluster",
+      "area": "Khera Agricultural Cluster",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Sardhana",
+      "block": "Sardhana",
+      "cluster_id": "MRT_08",
+      "parcel_name": "Khera Agricultural Cluster, Meerut",
+      "centroid": {
+        "lat": 29.162,
+        "lon": 77.585
+      },
+      "bbox": [
+        77.5815,
+        29.159,
+        77.5885,
+        29.165
+      ],
+      "area_hectares": 2.6,
+      "cluster_arable_hectares": 2600,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Vegetables",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_09",
+      "farmer_name": "Pohalli Agro Belt",
+      "area": "Pohalli Agro Belt",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Sardhana",
+      "block": "Sardhana",
+      "cluster_id": "MRT_09",
+      "parcel_name": "Pohalli Agro Belt, Meerut",
+      "centroid": {
+        "lat": 29.135,
+        "lon": 77.575
+      },
+      "bbox": [
+        77.5715,
+        29.132,
+        77.5785,
+        29.138
+      ],
+      "area_hectares": 2.4,
+      "cluster_arable_hectares": 2400,
+      "soil_texture": "Coarse Loam",
+      "current_rotation": "Wheat / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_11",
+      "farmer_name": "Daurala North Farmlands",
+      "area": "Daurala North Farmlands",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Sardhana",
+      "block": "Daurala",
+      "cluster_id": "MRT_11",
+      "parcel_name": "Daurala North Farmlands, Meerut",
+      "centroid": {
+        "lat": 29.142,
+        "lon": 77.712
+      },
+      "bbox": [
+        77.7085,
+        29.139,
+        77.7155,
+        29.145
+      ],
+      "area_hectares": 3.1,
+      "cluster_arable_hectares": 3100,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Potato",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_12",
+      "farmer_name": "Sakoti Tanda Agro Belt",
+      "area": "Sakoti Tanda Agro Belt",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Sardhana",
+      "block": "Daurala",
+      "cluster_id": "MRT_12",
+      "parcel_name": "Sakoti Tanda Agro Belt, Meerut",
+      "centroid": {
+        "lat": 29.168,
+        "lon": 77.734
+      },
+      "bbox": [
+        77.7305,
+        29.165,
+        77.7375,
+        29.171
+      ],
+      "area_hectares": 2.9,
+      "cluster_arable_hectares": 2900,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_13",
+      "farmer_name": "Lawar Agricultural Basin North",
+      "area": "Lawar Agricultural Basin North",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Sardhana",
+      "block": "Daurala",
+      "cluster_id": "MRT_13",
+      "parcel_name": "Lawar Agricultural Basin North, Meerut",
+      "centroid": {
+        "lat": 29.124,
+        "lon": 77.812
+      },
+      "bbox": [
+        77.8085,
+        29.121,
+        77.8155,
+        29.127
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Vegetables",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_14",
+      "farmer_name": "Lawar South Farmlands",
+      "area": "Lawar South Farmlands",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Sardhana",
+      "block": "Daurala",
+      "cluster_id": "MRT_14",
+      "parcel_name": "Lawar South Farmlands, Meerut",
+      "centroid": {
+        "lat": 29.101,
+        "lon": 77.795
+      },
+      "bbox": [
+        77.7915,
+        29.098,
+        77.7985,
+        29.104
+      ],
+      "area_hectares": 2.8,
+      "cluster_arable_hectares": 2800,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_15",
+      "farmer_name": "Sarurpur Khurd Farm Cluster",
+      "area": "Sarurpur Khurd Farm Cluster",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Sardhana",
+      "block": "Sarurpur Khurd",
+      "cluster_id": "MRT_15",
+      "parcel_name": "Sarurpur Khurd Farm Cluster, Meerut",
+      "centroid": {
+        "lat": 29.083,
+        "lon": 77.531
+      },
+      "bbox": [
+        77.5275,
+        29.08,
+        77.5345,
+        29.086
+      ],
+      "area_hectares": 2.9,
+      "cluster_arable_hectares": 2900,
+      "soil_texture": "Coarse Loam",
+      "current_rotation": "Wheat / Mustard / Fodder",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_16",
+      "farmer_name": "Sarurpur South Agro Belt",
+      "area": "Sarurpur South Agro Belt",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Sardhana",
+      "block": "Sarurpur Khurd",
+      "cluster_id": "MRT_16",
+      "parcel_name": "Sarurpur South Agro Belt, Meerut",
+      "centroid": {
+        "lat": 29.062,
+        "lon": 77.518
+      },
+      "bbox": [
+        77.5145,
+        29.059,
+        77.5215,
+        29.065
+      ],
+      "area_hectares": 2.6,
+      "cluster_arable_hectares": 2600,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Sugarcane / Fodder",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_17",
+      "farmer_name": "Dabathwa Agro Sector North",
+      "area": "Dabathwa Agro Sector North",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Sardhana",
+      "block": "Sarurpur Khurd",
+      "cluster_id": "MRT_17",
+      "parcel_name": "Dabathwa Agro Sector North, Meerut",
+      "centroid": {
+        "lat": 29.151,
+        "lon": 77.548
+      },
+      "bbox": [
+        77.5445,
+        29.148,
+        77.5515,
+        29.154
+      ],
+      "area_hectares": 2.8,
+      "cluster_arable_hectares": 2800,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Sugarcane / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_18",
+      "farmer_name": "Dabathwa South Farmlands",
+      "area": "Dabathwa South Farmlands",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Sardhana",
+      "block": "Sarurpur Khurd",
+      "cluster_id": "MRT_18",
+      "parcel_name": "Dabathwa South Farmlands, Meerut",
+      "centroid": {
+        "lat": 29.128,
+        "lon": 77.535
+      },
+      "bbox": [
+        77.5315,
+        29.125,
+        77.5385,
+        29.131
+      ],
+      "area_hectares": 2.7,
+      "cluster_arable_hectares": 2700,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_19",
+      "farmer_name": "Kaland Farmlands",
+      "area": "Kaland Farmlands",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Sardhana",
+      "block": "Sarurpur Khurd",
+      "cluster_id": "MRT_19",
+      "parcel_name": "Kaland Farmlands, Meerut",
+      "centroid": {
+        "lat": 29.098,
+        "lon": 77.558
+      },
+      "bbox": [
+        77.5545,
+        29.095,
+        77.5615,
+        29.101
+      ],
+      "area_hectares": 2.3,
+      "cluster_arable_hectares": 2300,
+      "soil_texture": "Coarse Loam",
+      "current_rotation": "Wheat / Pulses",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_20",
+      "farmer_name": "Mawana Central Farms",
+      "area": "Mawana Central Farms",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Mawana",
+      "cluster_id": "MRT_20",
+      "parcel_name": "Mawana Central Farms, Meerut",
+      "centroid": {
+        "lat": 29.102,
+        "lon": 77.923
+      },
+      "bbox": [
+        77.9195,
+        29.099,
+        77.9265,
+        29.105
+      ],
+      "area_hectares": 3.8,
+      "cluster_arable_hectares": 3800,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Sugarcane Monoculture",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_21",
+      "farmer_name": "Mawana North Sugar Basin",
+      "area": "Mawana North Sugar Basin",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Mawana",
+      "cluster_id": "MRT_21",
+      "parcel_name": "Mawana North Sugar Basin, Meerut",
+      "centroid": {
+        "lat": 29.135,
+        "lon": 77.935
+      },
+      "bbox": [
+        77.9315,
+        29.132,
+        77.9385,
+        29.138
+      ],
+      "area_hectares": 3.4,
+      "cluster_arable_hectares": 3400,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_22",
+      "farmer_name": "Mawana South Farmlands",
+      "area": "Mawana South Farmlands",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Mawana",
+      "cluster_id": "MRT_22",
+      "parcel_name": "Mawana South Farmlands, Meerut",
+      "centroid": {
+        "lat": 29.075,
+        "lon": 77.915
+      },
+      "bbox": [
+        77.9115,
+        29.072,
+        77.9185,
+        29.078
+      ],
+      "area_hectares": 3.1,
+      "cluster_arable_hectares": 3100,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Vegetables",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_23",
+      "farmer_name": "Asifabad Farmlands",
+      "area": "Asifabad Farmlands",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Mawana",
+      "cluster_id": "MRT_23",
+      "parcel_name": "Asifabad Farmlands, Meerut",
+      "centroid": {
+        "lat": 29.043,
+        "lon": 77.962
+      },
+      "bbox": [
+        77.9585,
+        29.04,
+        77.9655,
+        29.046
+      ],
+      "area_hectares": 2.8,
+      "cluster_arable_hectares": 2800,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Vegetables",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_24",
+      "farmer_name": "Niloha Agro Basin",
+      "area": "Niloha Agro Basin",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Mawana",
+      "cluster_id": "MRT_24",
+      "parcel_name": "Niloha Agro Basin, Meerut",
+      "centroid": {
+        "lat": 29.088,
+        "lon": 77.982
+      },
+      "bbox": [
+        77.9785,
+        29.085,
+        77.9855,
+        29.091
+      ],
+      "area_hectares": 2.9,
+      "cluster_arable_hectares": 2900,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Sugarcane Monoculture",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_25",
+      "farmer_name": "Phalawda North Farmlands",
+      "area": "Phalawda North Farmlands",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Mawana",
+      "cluster_id": "MRT_25",
+      "parcel_name": "Phalawda North Farmlands, Meerut",
+      "centroid": {
+        "lat": 29.185,
+        "lon": 77.882
+      },
+      "bbox": [
+        77.8785,
+        29.182,
+        77.8855,
+        29.188
+      ],
+      "area_hectares": 3.2,
+      "cluster_arable_hectares": 3200,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_26",
+      "farmer_name": "Phalawda South Agro Belt",
+      "area": "Phalawda South Agro Belt",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Mawana",
+      "cluster_id": "MRT_26",
+      "parcel_name": "Phalawda South Agro Belt, Meerut",
+      "centroid": {
+        "lat": 29.162,
+        "lon": 77.868
+      },
+      "bbox": [
+        77.8645,
+        29.159,
+        77.8715,
+        29.165
+      ],
+      "area_hectares": 2.7,
+      "cluster_arable_hectares": 2700,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "FRM_MRT_HASTINAPUR_02",
+      "farmer_name": "Hastinapur Ganga Khadar Central",
+      "area": "Hastinapur Ganga Khadar Central",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Hastinapur",
+      "cluster_id": "MRT_27",
+      "parcel_name": "Hastinapur Ganga Khadar Central, Meerut",
+      "centroid": {
+        "lat": 29.174,
+        "lon": 78.021
+      },
+      "bbox": [
+        78.0175,
+        29.171,
+        78.0245,
+        29.177
+      ],
+      "area_hectares": 4.2,
+      "cluster_arable_hectares": 4200,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Paddy / Sugarcane / Mentha",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_28",
+      "farmer_name": "Hastinapur North Floodplain",
+      "area": "Hastinapur North Floodplain",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Hastinapur",
+      "cluster_id": "MRT_28",
+      "parcel_name": "Hastinapur North Floodplain, Meerut",
+      "centroid": {
+        "lat": 29.208,
+        "lon": 78.038
+      },
+      "bbox": [
+        78.0345,
+        29.205,
+        78.0415,
+        29.211
+      ],
+      "area_hectares": 3.6,
+      "cluster_arable_hectares": 3600,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Paddy / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_29",
+      "farmer_name": "Hastinapur South Khadar",
+      "area": "Hastinapur South Khadar",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Hastinapur",
+      "cluster_id": "MRT_29",
+      "parcel_name": "Hastinapur South Khadar, Meerut",
+      "centroid": {
+        "lat": 29.142,
+        "lon": 78.005
+      },
+      "bbox": [
+        78.0015,
+        29.139,
+        78.0085,
+        29.145
+      ],
+      "area_hectares": 3.5,
+      "cluster_arable_hectares": 3500,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Paddy / Wheat / Mentha",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_30",
+      "farmer_name": "Saifpur Firojpur Fields",
+      "area": "Saifpur Firojpur Fields",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Hastinapur",
+      "cluster_id": "MRT_30",
+      "parcel_name": "Saifpur Firojpur Fields, Meerut",
+      "centroid": {
+        "lat": 29.155,
+        "lon": 78.064
+      },
+      "bbox": [
+        78.0605,
+        29.152,
+        78.0675,
+        29.158
+      ],
+      "area_hectares": 3.3,
+      "cluster_arable_hectares": 3300,
+      "soil_texture": "Ganga Basin Loam",
+      "current_rotation": "Paddy / Wheat / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_31",
+      "farmer_name": "Dudhli Khadar Agriculture",
+      "area": "Dudhli Khadar Agriculture",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Hastinapur",
+      "cluster_id": "MRT_31",
+      "parcel_name": "Dudhli Khadar Agriculture, Meerut",
+      "centroid": {
+        "lat": 29.231,
+        "lon": 78.052
+      },
+      "bbox": [
+        78.0485,
+        29.228,
+        78.0555,
+        29.234
+      ],
+      "area_hectares": 2.9,
+      "cluster_arable_hectares": 2900,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Paddy / Fodder",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_32",
+      "farmer_name": "Bahsuma Farm Fields North",
+      "area": "Bahsuma Farm Fields North",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Hastinapur",
+      "cluster_id": "MRT_32",
+      "parcel_name": "Bahsuma Farm Fields North, Meerut",
+      "centroid": {
+        "lat": 29.232,
+        "lon": 77.981
+      },
+      "bbox": [
+        77.9775,
+        29.229,
+        77.9845,
+        29.235
+      ],
+      "area_hectares": 3.1,
+      "cluster_arable_hectares": 3100,
+      "soil_texture": "Clayey Silt",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_33",
+      "farmer_name": "Bahsuma South Agro Belt",
+      "area": "Bahsuma South Agro Belt",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Hastinapur",
+      "cluster_id": "MRT_33",
+      "parcel_name": "Bahsuma South Agro Belt, Meerut",
+      "centroid": {
+        "lat": 29.205,
+        "lon": 77.962
+      },
+      "bbox": [
+        77.9585,
+        29.202,
+        77.9655,
+        29.208
+      ],
+      "area_hectares": 2.9,
+      "cluster_arable_hectares": 2900,
+      "soil_texture": "Clayey Silt",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_34",
+      "farmer_name": "Parikshitgarh Agro Zone Central",
+      "area": "Parikshitgarh Agro Zone Central",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Parikshitgarh",
+      "cluster_id": "MRT_34",
+      "parcel_name": "Parikshitgarh Agro Zone Central, Meerut",
+      "centroid": {
+        "lat": 28.985,
+        "lon": 77.938
+      },
+      "bbox": [
+        77.9345,
+        28.982,
+        77.9415,
+        28.988
+      ],
+      "area_hectares": 3.6,
+      "cluster_arable_hectares": 3600,
+      "soil_texture": "Alluvial Silt",
+      "current_rotation": "Wheat / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_35",
+      "farmer_name": "Parikshitgarh North Farmlands",
+      "area": "Parikshitgarh North Farmlands",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Parikshitgarh",
+      "cluster_id": "MRT_35",
+      "parcel_name": "Parikshitgarh North Farmlands, Meerut",
+      "centroid": {
+        "lat": 29.012,
+        "lon": 77.948
+      },
+      "bbox": [
+        77.9445,
+        29.009,
+        77.9515,
+        29.015
+      ],
+      "area_hectares": 3.1,
+      "cluster_arable_hectares": 3100,
+      "soil_texture": "Alluvial Silt",
+      "current_rotation": "Sugarcane / Vegetables",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_36",
+      "farmer_name": "Parikshitgarh South Fields",
+      "area": "Parikshitgarh South Fields",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Parikshitgarh",
+      "cluster_id": "MRT_36",
+      "parcel_name": "Parikshitgarh South Fields, Meerut",
+      "centroid": {
+        "lat": 28.961,
+        "lon": 77.925
+      },
+      "bbox": [
+        77.9215,
+        28.958,
+        77.9285,
+        28.964
+      ],
+      "area_hectares": 2.8,
+      "cluster_arable_hectares": 2800,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Wheat / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_37",
+      "farmer_name": "Badhla Agricultural Belt",
+      "area": "Badhla Agricultural Belt",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Parikshitgarh",
+      "cluster_id": "MRT_37",
+      "parcel_name": "Badhla Agricultural Belt, Meerut",
+      "centroid": {
+        "lat": 28.995,
+        "lon": 77.972
+      },
+      "bbox": [
+        77.9685,
+        28.992,
+        77.9755,
+        28.998
+      ],
+      "area_hectares": 2.7,
+      "cluster_arable_hectares": 2700,
+      "soil_texture": "Deep Silt",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_38",
+      "farmer_name": "Kithore Agricultural Belt Central",
+      "area": "Kithore Agricultural Belt Central",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Machhra",
+      "cluster_id": "MRT_38",
+      "parcel_name": "Kithore Agricultural Belt Central, Meerut",
+      "centroid": {
+        "lat": 28.871,
+        "lon": 77.984
+      },
+      "bbox": [
+        77.9805,
+        28.868,
+        77.9875,
+        28.874
+      ],
+      "area_hectares": 3.3,
+      "cluster_arable_hectares": 3300,
+      "soil_texture": "Fertile Loam",
+      "current_rotation": "Vegetables / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_39",
+      "farmer_name": "Kithore North Agro Plain",
+      "area": "Kithore North Agro Plain",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Machhra",
+      "cluster_id": "MRT_39",
+      "parcel_name": "Kithore North Agro Plain, Meerut",
+      "centroid": {
+        "lat": 28.898,
+        "lon": 77.971
+      },
+      "bbox": [
+        77.9675,
+        28.895,
+        77.9745,
+        28.901
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Fertile Loam",
+      "current_rotation": "Sugarcane / Vegetables",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_40",
+      "farmer_name": "Kithore South Farmlands",
+      "area": "Kithore South Farmlands",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Machhra",
+      "cluster_id": "MRT_40",
+      "parcel_name": "Kithore South Farmlands, Meerut",
+      "centroid": {
+        "lat": 28.845,
+        "lon": 77.992
+      },
+      "bbox": [
+        77.9885,
+        28.842,
+        77.9955,
+        28.848
+      ],
+      "area_hectares": 2.6,
+      "cluster_arable_hectares": 2600,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Pulses",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_41",
+      "farmer_name": "Machhra Rural Agricultural East",
+      "area": "Machhra Rural Agricultural East",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Machhra",
+      "cluster_id": "MRT_41",
+      "parcel_name": "Machhra Rural Agricultural East, Meerut",
+      "centroid": {
+        "lat": 28.924,
+        "lon": 77.856
+      },
+      "bbox": [
+        77.8525,
+        28.921,
+        77.8595,
+        28.927
+      ],
+      "area_hectares": 3.1,
+      "cluster_arable_hectares": 3100,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Mustard / Pulses",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_42",
+      "farmer_name": "Machhra West Agro Sector",
+      "area": "Machhra West Agro Sector",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Machhra",
+      "cluster_id": "MRT_42",
+      "parcel_name": "Machhra West Agro Sector, Meerut",
+      "centroid": {
+        "lat": 28.938,
+        "lon": 77.834
+      },
+      "bbox": [
+        77.8305,
+        28.935,
+        77.8375,
+        28.941
+      ],
+      "area_hectares": 2.8,
+      "cluster_arable_hectares": 2800,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_43",
+      "farmer_name": "Shahjahanpur Farmlands",
+      "area": "Shahjahanpur Farmlands",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Mawana",
+      "block": "Machhra",
+      "cluster_id": "MRT_43",
+      "parcel_name": "Shahjahanpur Farmlands, Meerut",
+      "centroid": {
+        "lat": 28.865,
+        "lon": 77.945
+      },
+      "bbox": [
+        77.9415,
+        28.862,
+        77.9485,
+        28.868
+      ],
+      "area_hectares": 2.5,
+      "cluster_arable_hectares": 2500,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Vegetables / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_44",
+      "farmer_name": "Janikhurd Canal Irrigated North",
+      "area": "Janikhurd Canal Irrigated North",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Jani Khurd",
+      "cluster_id": "MRT_44",
+      "parcel_name": "Janikhurd Canal Irrigated North, Meerut",
+      "centroid": {
+        "lat": 28.962,
+        "lon": 77.561
+      },
+      "bbox": [
+        77.5575,
+        28.959,
+        77.5645,
+        28.965
+      ],
+      "area_hectares": 3.2,
+      "cluster_arable_hectares": 3200,
+      "soil_texture": "Deep Alluvial",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_45",
+      "farmer_name": "Janikhurd Central Farm Belt",
+      "area": "Janikhurd Central Farm Belt",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Jani Khurd",
+      "cluster_id": "MRT_45",
+      "parcel_name": "Janikhurd Central Farm Belt, Meerut",
+      "centroid": {
+        "lat": 28.941,
+        "lon": 77.553
+      },
+      "bbox": [
+        77.5495,
+        28.938,
+        77.5565,
+        28.944
+      ],
+      "area_hectares": 3.4,
+      "cluster_arable_hectares": 3400,
+      "soil_texture": "Deep Alluvial",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_46",
+      "farmer_name": "Janikhurd South Agro Basin",
+      "area": "Janikhurd South Agro Basin",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Jani Khurd",
+      "cluster_id": "MRT_46",
+      "parcel_name": "Janikhurd South Agro Basin, Meerut",
+      "centroid": {
+        "lat": 28.918,
+        "lon": 77.542
+      },
+      "bbox": [
+        77.5385,
+        28.915,
+        77.5455,
+        28.921
+      ],
+      "area_hectares": 2.9,
+      "cluster_arable_hectares": 2900,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Wheat / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_47",
+      "farmer_name": "Sewalkhas Agro Zone Central",
+      "area": "Sewalkhas Agro Zone Central",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Jani Khurd",
+      "cluster_id": "MRT_47",
+      "parcel_name": "Sewalkhas Agro Zone Central, Meerut",
+      "centroid": {
+        "lat": 28.991,
+        "lon": 77.492
+      },
+      "bbox": [
+        77.4885,
+        28.988,
+        77.4955,
+        28.994
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Sugarcane / Fodder",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_48",
+      "farmer_name": "Sewalkhas North Fields",
+      "area": "Sewalkhas North Fields",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Jani Khurd",
+      "cluster_id": "MRT_48",
+      "parcel_name": "Sewalkhas North Fields, Meerut",
+      "centroid": {
+        "lat": 29.018,
+        "lon": 77.481
+      },
+      "bbox": [
+        77.4775,
+        29.015,
+        77.4845,
+        29.021
+      ],
+      "area_hectares": 2.7,
+      "cluster_arable_hectares": 2700,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_49",
+      "farmer_name": "Rohta Tube-Well Cluster North",
+      "area": "Rohta Tube-Well Cluster North",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Rohta",
+      "cluster_id": "MRT_49",
+      "parcel_name": "Rohta Tube-Well Cluster North, Meerut",
+      "centroid": {
+        "lat": 29.045,
+        "lon": 77.592
+      },
+      "bbox": [
+        77.5885,
+        29.042,
+        77.5955,
+        29.048
+      ],
+      "area_hectares": 3.3,
+      "cluster_arable_hectares": 3300,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Potato",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_50",
+      "farmer_name": "Rohta Central Farmlands",
+      "area": "Rohta Central Farmlands",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Rohta",
+      "cluster_id": "MRT_50",
+      "parcel_name": "Rohta Central Farmlands, Meerut",
+      "centroid": {
+        "lat": 29.022,
+        "lon": 77.581
+      },
+      "bbox": [
+        77.5775,
+        29.019,
+        77.5845,
+        29.025
+      ],
+      "area_hectares": 3.5,
+      "cluster_arable_hectares": 3500,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Potato",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_51",
+      "farmer_name": "Rohta South Agro Belt",
+      "area": "Rohta South Agro Belt",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Rohta",
+      "cluster_id": "MRT_51",
+      "parcel_name": "Rohta South Agro Belt, Meerut",
+      "centroid": {
+        "lat": 28.998,
+        "lon": 77.571
+      },
+      "bbox": [
+        77.5675,
+        28.995,
+        77.5745,
+        29.001
+      ],
+      "area_hectares": 2.8,
+      "cluster_arable_hectares": 2800,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_52",
+      "farmer_name": "Rasoolpur Rohta Fields",
+      "area": "Rasoolpur Rohta Fields",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Rohta",
+      "cluster_id": "MRT_52",
+      "parcel_name": "Rasoolpur Rohta Fields, Meerut",
+      "centroid": {
+        "lat": 29.031,
+        "lon": 77.562
+      },
+      "bbox": [
+        77.5585,
+        29.028,
+        77.5655,
+        29.034
+      ],
+      "area_hectares": 2.6,
+      "cluster_arable_hectares": 2600,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Fodder",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "FRM_MRT_KHARKHODA_04",
+      "farmer_name": "Kharkhoda Grain Basin Central",
+      "area": "Kharkhoda Grain Basin Central",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Kharkhoda",
+      "cluster_id": "MRT_53",
+      "parcel_name": "Kharkhoda Grain Basin Central, Meerut",
+      "centroid": {
+        "lat": 28.853,
+        "lon": 77.742
+      },
+      "bbox": [
+        77.7385,
+        28.85,
+        77.7455,
+        28.856
+      ],
+      "area_hectares": 3.6,
+      "cluster_arable_hectares": 3600,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Maize / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_54",
+      "farmer_name": "Kharkhoda North Farmlands",
+      "area": "Kharkhoda North Farmlands",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Kharkhoda",
+      "cluster_id": "MRT_54",
+      "parcel_name": "Kharkhoda North Farmlands, Meerut",
+      "centroid": {
+        "lat": 28.878,
+        "lon": 77.731
+      },
+      "bbox": [
+        77.7275,
+        28.875,
+        77.7345,
+        28.881
+      ],
+      "area_hectares": 3.1,
+      "cluster_arable_hectares": 3100,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_55",
+      "farmer_name": "Kharkhoda South Border Fields",
+      "area": "Kharkhoda South Border Fields",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Kharkhoda",
+      "cluster_id": "MRT_55",
+      "parcel_name": "Kharkhoda South Border Fields, Meerut",
+      "centroid": {
+        "lat": 28.828,
+        "lon": 77.755
+      },
+      "bbox": [
+        77.7515,
+        28.825,
+        77.7585,
+        28.831
+      ],
+      "area_hectares": 2.8,
+      "cluster_arable_hectares": 2800,
+      "soil_texture": "Coarse Loam",
+      "current_rotation": "Wheat / Pulses / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_56",
+      "farmer_name": "Kitholi Farmlands",
+      "area": "Kitholi Farmlands",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Kharkhoda",
+      "cluster_id": "MRT_56",
+      "parcel_name": "Kitholi Farmlands, Meerut",
+      "centroid": {
+        "lat": 28.831,
+        "lon": 77.698
+      },
+      "bbox": [
+        77.6945,
+        28.828,
+        77.7015,
+        28.834
+      ],
+      "area_hectares": 2.9,
+      "cluster_arable_hectares": 2900,
+      "soil_texture": "Coarse Loam",
+      "current_rotation": "Wheat / Mustard / Pulses",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_57",
+      "farmer_name": "Gagol South Farmlands",
+      "area": "Gagol South Farmlands",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Kharkhoda",
+      "cluster_id": "MRT_57",
+      "parcel_name": "Gagol South Farmlands, Meerut",
+      "centroid": {
+        "lat": 28.884,
+        "lon": 77.681
+      },
+      "bbox": [
+        77.6775,
+        28.881,
+        77.6845,
+        28.887
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Wheat / Pulses",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_58",
+      "farmer_name": "Bijauli Grain Belt",
+      "area": "Bijauli Grain Belt",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Kharkhoda",
+      "cluster_id": "MRT_58",
+      "parcel_name": "Bijauli Grain Belt, Meerut",
+      "centroid": {
+        "lat": 28.862,
+        "lon": 77.712
+      },
+      "bbox": [
+        77.7085,
+        28.859,
+        77.7155,
+        28.865
+      ],
+      "area_hectares": 2.7,
+      "cluster_arable_hectares": 2700,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Maize",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_59",
+      "farmer_name": "Mohiuddinpur Agro Perimeter",
+      "area": "Mohiuddinpur Agro Perimeter",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Meerut Rural",
+      "cluster_id": "MRT_59",
+      "parcel_name": "Mohiuddinpur Agro Perimeter, Meerut",
+      "centroid": {
+        "lat": 28.892,
+        "lon": 77.653
+      },
+      "bbox": [
+        77.6495,
+        28.889,
+        77.6565,
+        28.895
+      ],
+      "area_hectares": 3.4,
+      "cluster_arable_hectares": 3400,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_60",
+      "farmer_name": "Bhoorbaral Farming Belt",
+      "area": "Bhoorbaral Farming Belt",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Meerut Rural",
+      "cluster_id": "MRT_60",
+      "parcel_name": "Bhoorbaral Farming Belt, Meerut",
+      "centroid": {
+        "lat": 28.918,
+        "lon": 77.608
+      },
+      "bbox": [
+        77.6045,
+        28.915,
+        77.6115,
+        28.921
+      ],
+      "area_hectares": 3.2,
+      "cluster_arable_hectares": 3200,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Vegetables / Wheat / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_61",
+      "farmer_name": "Partapur Rural Agriculture",
+      "area": "Partapur Rural Agriculture",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Meerut Rural",
+      "cluster_id": "MRT_61",
+      "parcel_name": "Partapur Rural Agriculture, Meerut",
+      "centroid": {
+        "lat": 28.905,
+        "lon": 77.625
+      },
+      "bbox": [
+        77.6215,
+        28.902,
+        77.6285,
+        28.908
+      ],
+      "area_hectares": 2.8,
+      "cluster_arable_hectares": 2800,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Vegetables / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_62",
+      "farmer_name": "Panchli Khurd Farmlands",
+      "area": "Panchli Khurd Farmlands",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Meerut Rural",
+      "cluster_id": "MRT_62",
+      "parcel_name": "Panchli Khurd Farmlands, Meerut",
+      "centroid": {
+        "lat": 28.968,
+        "lon": 77.632
+      },
+      "bbox": [
+        77.6285,
+        28.965,
+        77.6355,
+        28.971
+      ],
+      "area_hectares": 2.7,
+      "cluster_arable_hectares": 2700,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Vegetables / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_63",
+      "farmer_name": "Nangli Azam Agro Plain",
+      "area": "Nangli Azam Agro Plain",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Meerut Rural",
+      "cluster_id": "MRT_63",
+      "parcel_name": "Nangli Azam Agro Plain, Meerut",
+      "centroid": {
+        "lat": 28.948,
+        "lon": 77.674
+      },
+      "bbox": [
+        77.6705,
+        28.945,
+        77.6775,
+        28.951
+      ],
+      "area_hectares": 2.6,
+      "cluster_arable_hectares": 2600,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Wheat / Vegetables",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_64",
+      "farmer_name": "Rajpura Farmlands Central",
+      "area": "Rajpura Farmlands Central",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Rajpura",
+      "cluster_id": "MRT_64",
+      "parcel_name": "Rajpura Farmlands Central, Meerut",
+      "centroid": {
+        "lat": 29.014,
+        "lon": 77.785
+      },
+      "bbox": [
+        77.7815,
+        29.011,
+        77.7885,
+        29.017
+      ],
+      "area_hectares": 3.1,
+      "cluster_arable_hectares": 3100,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Vegetables / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_65",
+      "farmer_name": "Rajpura North Agro Sector",
+      "area": "Rajpura North Agro Sector",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Rajpura",
+      "cluster_id": "MRT_65",
+      "parcel_name": "Rajpura North Agro Sector, Meerut",
+      "centroid": {
+        "lat": 29.038,
+        "lon": 77.795
+      },
+      "bbox": [
+        77.7915,
+        29.035,
+        77.7985,
+        29.041
+      ],
+      "area_hectares": 2.9,
+      "cluster_arable_hectares": 2900,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Sugarcane / Vegetables",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_66",
+      "farmer_name": "Bhawanpur Rural Agriculture",
+      "area": "Bhawanpur Rural Agriculture",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Rajpura",
+      "cluster_id": "MRT_66",
+      "parcel_name": "Bhawanpur Rural Agriculture, Meerut",
+      "centroid": {
+        "lat": 28.972,
+        "lon": 77.792
+      },
+      "bbox": [
+        77.7885,
+        28.969,
+        77.7955,
+        28.975
+      ],
+      "area_hectares": 3.2,
+      "cluster_arable_hectares": 3200,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Wheat / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_67",
+      "farmer_name": "Incholi Rural Agri Sector",
+      "area": "Incholi Rural Agri Sector",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Rajpura",
+      "cluster_id": "MRT_67",
+      "parcel_name": "Incholi Rural Agri Sector, Meerut",
+      "centroid": {
+        "lat": 29.063,
+        "lon": 77.832
+      },
+      "bbox": [
+        77.8285,
+        29.06,
+        77.8355,
+        29.066
+      ],
+      "area_hectares": 3.3,
+      "cluster_arable_hectares": 3300,
+      "soil_texture": "Deep Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_68",
+      "farmer_name": "Kazamabad Farmlands",
+      "area": "Kazamabad Farmlands",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Rajpura",
+      "cluster_id": "MRT_68",
+      "parcel_name": "Kazamabad Farmlands, Meerut",
+      "centroid": {
+        "lat": 29.048,
+        "lon": 77.848
+      },
+      "bbox": [
+        77.8445,
+        29.045,
+        77.8515,
+        29.051
+      ],
+      "area_hectares": 2.8,
+      "cluster_arable_hectares": 2800,
+      "soil_texture": "Deep Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_69",
+      "farmer_name": "Mundali Agro Cluster North",
+      "area": "Mundali Agro Cluster North",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Rajpura",
+      "cluster_id": "MRT_69",
+      "parcel_name": "Mundali Agro Cluster North, Meerut",
+      "centroid": {
+        "lat": 28.922,
+        "lon": 77.778
+      },
+      "bbox": [
+        77.7745,
+        28.919,
+        77.7815,
+        28.925
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MRT_70",
+      "farmer_name": "Mundali South Farmlands",
+      "area": "Mundali South Farmlands",
+      "city": "Meerut",
+      "district": "Meerut",
+      "tehsil": "Meerut",
+      "block": "Rajpura",
+      "cluster_id": "MRT_70",
+      "parcel_name": "Mundali South Farmlands, Meerut",
+      "centroid": {
+        "lat": 28.895,
+        "lon": 77.765
+      },
+      "bbox": [
+        77.7615,
+        28.892,
+        77.7685,
+        28.898
+      ],
+      "area_hectares": 2.7,
+      "cluster_arable_hectares": 2700,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Mustard / Fodder",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MZN_01",
+      "farmer_name": "Budhana Sugarcane Basin",
+      "area": "Budhana Sugarcane Basin",
+      "city": "Muzaffarnagar",
+      "district": "Muzaffarnagar",
+      "tehsil": "Muzaffarnagar",
+      "block": "Budhana",
+      "cluster_id": "MZN_01",
+      "parcel_name": "Budhana Sugarcane Basin, Muzaffarnagar",
+      "centroid": {
+        "lat": 29.28,
+        "lon": 77.47
+      },
+      "bbox": [
+        77.4665,
+        29.277,
+        77.4735,
+        29.283
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "FRM_MZN_KHATAULI_05",
+      "farmer_name": "Khatauli Sugar Heartland",
+      "area": "Khatauli Sugar Heartland",
+      "city": "Muzaffarnagar",
+      "district": "Muzaffarnagar",
+      "tehsil": "Muzaffarnagar",
+      "block": "Khatauli",
+      "cluster_id": "MZN_02",
+      "parcel_name": "Khatauli Sugar Heartland, Muzaffarnagar",
+      "centroid": {
+        "lat": 29.28,
+        "lon": 77.72
+      },
+      "bbox": [
+        77.7165,
+        29.277,
+        77.7235,
+        29.283
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Deep Silt Loam",
+      "current_rotation": "Sugarcane Monoculture",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MZN_03",
+      "farmer_name": "Jansath Agro Plain",
+      "area": "Jansath Agro Plain",
+      "city": "Muzaffarnagar",
+      "district": "Muzaffarnagar",
+      "tehsil": "Muzaffarnagar",
+      "block": "Jansath",
+      "cluster_id": "MZN_03",
+      "parcel_name": "Jansath Agro Plain, Muzaffarnagar",
+      "centroid": {
+        "lat": 29.32,
+        "lon": 77.85
+      },
+      "bbox": [
+        77.8465,
+        29.317,
+        77.8535,
+        29.323
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MZN_04",
+      "farmer_name": "Charthawal Farmlands",
+      "area": "Charthawal Farmlands",
+      "city": "Muzaffarnagar",
+      "district": "Muzaffarnagar",
+      "tehsil": "Muzaffarnagar",
+      "block": "Charthawal",
+      "cluster_id": "MZN_04",
+      "parcel_name": "Charthawal Farmlands, Muzaffarnagar",
+      "centroid": {
+        "lat": 29.54,
+        "lon": 77.58
+      },
+      "bbox": [
+        77.5765,
+        29.537,
+        77.5835,
+        29.543
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Sugarcane / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MZN_05",
+      "farmer_name": "Shahpur Rural Agriculture",
+      "area": "Shahpur Rural Agriculture",
+      "city": "Muzaffarnagar",
+      "district": "Muzaffarnagar",
+      "tehsil": "Muzaffarnagar",
+      "block": "Shahpur",
+      "cluster_id": "MZN_05",
+      "parcel_name": "Shahpur Rural Agriculture, Muzaffarnagar",
+      "centroid": {
+        "lat": 29.35,
+        "lon": 77.55
+      },
+      "bbox": [
+        77.5465,
+        29.347,
+        77.5535,
+        29.353
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MZN_06",
+      "farmer_name": "Purkazi Ganga Khadar",
+      "area": "Purkazi Ganga Khadar",
+      "city": "Muzaffarnagar",
+      "district": "Muzaffarnagar",
+      "tehsil": "Muzaffarnagar",
+      "block": "Purkazi",
+      "cluster_id": "MZN_06",
+      "parcel_name": "Purkazi Ganga Khadar, Muzaffarnagar",
+      "centroid": {
+        "lat": 29.69,
+        "lon": 77.88
+      },
+      "bbox": [
+        77.8765,
+        29.687,
+        77.8835,
+        29.693
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Paddy / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MZN_07",
+      "farmer_name": "Morna Ganga Basin",
+      "area": "Morna Ganga Basin",
+      "city": "Muzaffarnagar",
+      "district": "Muzaffarnagar",
+      "tehsil": "Muzaffarnagar",
+      "block": "Morna",
+      "cluster_id": "MZN_07",
+      "parcel_name": "Morna Ganga Basin, Muzaffarnagar",
+      "centroid": {
+        "lat": 29.51,
+        "lon": 77.94
+      },
+      "bbox": [
+        77.9365,
+        29.507,
+        77.9435,
+        29.513
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Paddy / Wheat / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MZN_08",
+      "farmer_name": "Baghra Farmlands",
+      "area": "Baghra Farmlands",
+      "city": "Muzaffarnagar",
+      "district": "Muzaffarnagar",
+      "tehsil": "Muzaffarnagar",
+      "block": "Baghra",
+      "cluster_id": "MZN_08",
+      "parcel_name": "Baghra Farmlands, Muzaffarnagar",
+      "centroid": {
+        "lat": 29.43,
+        "lon": 77.59
+      },
+      "bbox": [
+        77.5865,
+        29.427,
+        77.5935,
+        29.433
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MZN_09",
+      "farmer_name": "Rohana Sugar Basin",
+      "area": "Rohana Sugar Basin",
+      "city": "Muzaffarnagar",
+      "district": "Muzaffarnagar",
+      "tehsil": "Muzaffarnagar",
+      "block": "Rohana",
+      "cluster_id": "MZN_09",
+      "parcel_name": "Rohana Sugar Basin, Muzaffarnagar",
+      "centroid": {
+        "lat": 29.59,
+        "lon": 77.72
+      },
+      "bbox": [
+        77.7165,
+        29.587,
+        77.7235,
+        29.593
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Deep Loam",
+      "current_rotation": "Sugarcane / Potato",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MZN_10",
+      "farmer_name": "Sisauli Farmlands",
+      "area": "Sisauli Farmlands",
+      "city": "Muzaffarnagar",
+      "district": "Muzaffarnagar",
+      "tehsil": "Muzaffarnagar",
+      "block": "Sisauli",
+      "cluster_id": "MZN_10",
+      "parcel_name": "Sisauli Farmlands, Muzaffarnagar",
+      "centroid": {
+        "lat": 29.41,
+        "lon": 77.46
+      },
+      "bbox": [
+        77.4565,
+        29.407,
+        77.4635,
+        29.413
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Sugarcane / Fodder",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MZN_11",
+      "farmer_name": "Miranpur Agro Zone",
+      "area": "Miranpur Agro Zone",
+      "city": "Muzaffarnagar",
+      "district": "Muzaffarnagar",
+      "tehsil": "Muzaffarnagar",
+      "block": "Miranpur",
+      "cluster_id": "MZN_11",
+      "parcel_name": "Miranpur Agro Zone, Muzaffarnagar",
+      "centroid": {
+        "lat": 29.29,
+        "lon": 77.97
+      },
+      "bbox": [
+        77.9665,
+        29.287,
+        77.9735,
+        29.293
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Silt",
+      "current_rotation": "Sugarcane / Vegetables",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MZN_12",
+      "farmer_name": "Titawi Cane Belt",
+      "area": "Titawi Cane Belt",
+      "city": "Muzaffarnagar",
+      "district": "Muzaffarnagar",
+      "tehsil": "Muzaffarnagar",
+      "block": "Titawi",
+      "cluster_id": "MZN_12",
+      "parcel_name": "Titawi Cane Belt, Muzaffarnagar",
+      "centroid": {
+        "lat": 29.49,
+        "lon": 77.53
+      },
+      "bbox": [
+        77.5265,
+        29.487,
+        77.5335,
+        29.493
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MZN_13",
+      "farmer_name": "Bhokarhedi Khadar",
+      "area": "Bhokarhedi Khadar",
+      "city": "Muzaffarnagar",
+      "district": "Muzaffarnagar",
+      "tehsil": "Muzaffarnagar",
+      "block": "Bhokarhedi",
+      "cluster_id": "MZN_13",
+      "parcel_name": "Bhokarhedi Khadar, Muzaffarnagar",
+      "centroid": {
+        "lat": 29.53,
+        "lon": 77.93
+      },
+      "bbox": [
+        77.9265,
+        29.527,
+        77.9335,
+        29.533
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Paddy / Mentha / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MZN_14",
+      "farmer_name": "Muzaffarnagar Sadar North",
+      "area": "Muzaffarnagar Sadar North",
+      "city": "Muzaffarnagar",
+      "district": "Muzaffarnagar",
+      "tehsil": "Muzaffarnagar",
+      "block": "Muzaffarnagar",
+      "cluster_id": "MZN_14",
+      "parcel_name": "Muzaffarnagar Sadar North, Muzaffarnagar",
+      "centroid": {
+        "lat": 29.5,
+        "lon": 77.71
+      },
+      "bbox": [
+        77.7065,
+        29.497,
+        77.7135,
+        29.503
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Deep Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MZN_15",
+      "farmer_name": "Muzaffarnagar Sadar South",
+      "area": "Muzaffarnagar Sadar South",
+      "city": "Muzaffarnagar",
+      "district": "Muzaffarnagar",
+      "tehsil": "Muzaffarnagar",
+      "block": "Muzaffarnagar",
+      "cluster_id": "MZN_15",
+      "parcel_name": "Muzaffarnagar Sadar South, Muzaffarnagar",
+      "centroid": {
+        "lat": 29.43,
+        "lon": 77.73
+      },
+      "bbox": [
+        77.7265,
+        29.427,
+        77.7335,
+        29.433
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Vegetables",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MZN_16",
+      "farmer_name": "Bhopa Farmlands",
+      "area": "Bhopa Farmlands",
+      "city": "Muzaffarnagar",
+      "district": "Muzaffarnagar",
+      "tehsil": "Muzaffarnagar",
+      "block": "Bhopa",
+      "cluster_id": "MZN_16",
+      "parcel_name": "Bhopa Farmlands, Muzaffarnagar",
+      "centroid": {
+        "lat": 29.48,
+        "lon": 77.83
+      },
+      "bbox": [
+        77.8265,
+        29.477,
+        77.8335,
+        29.483
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MZN_17",
+      "farmer_name": "Kakrauli Agro Sector",
+      "area": "Kakrauli Agro Sector",
+      "city": "Muzaffarnagar",
+      "district": "Muzaffarnagar",
+      "tehsil": "Muzaffarnagar",
+      "block": "Kakrauli",
+      "cluster_id": "MZN_17",
+      "parcel_name": "Kakrauli Agro Sector, Muzaffarnagar",
+      "centroid": {
+        "lat": 29.39,
+        "lon": 77.89
+      },
+      "bbox": [
+        77.8865,
+        29.387,
+        77.8935,
+        29.393
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MZN_18",
+      "farmer_name": "Raza Nagar Farmlands",
+      "area": "Raza Nagar Farmlands",
+      "city": "Muzaffarnagar",
+      "district": "Muzaffarnagar",
+      "tehsil": "Muzaffarnagar",
+      "block": "Raza",
+      "cluster_id": "MZN_18",
+      "parcel_name": "Raza Nagar Farmlands, Muzaffarnagar",
+      "centroid": {
+        "lat": 29.36,
+        "lon": 77.76
+      },
+      "bbox": [
+        77.7565,
+        29.357,
+        77.7635,
+        29.363
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MZN_19",
+      "farmer_name": "Kandhla Border Belt",
+      "area": "Kandhla Border Belt",
+      "city": "Muzaffarnagar",
+      "district": "Muzaffarnagar",
+      "tehsil": "Muzaffarnagar",
+      "block": "Kandhla",
+      "cluster_id": "MZN_19",
+      "parcel_name": "Kandhla Border Belt, Muzaffarnagar",
+      "centroid": {
+        "lat": 29.3,
+        "lon": 77.38
+      },
+      "bbox": [
+        77.3765,
+        29.297,
+        77.3835,
+        29.303
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Sugarcane / Fodder",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MZN_20",
+      "farmer_name": "Budhana West Farmlands",
+      "area": "Budhana West Farmlands",
+      "city": "Muzaffarnagar",
+      "district": "Muzaffarnagar",
+      "tehsil": "Muzaffarnagar",
+      "block": "Budhana",
+      "cluster_id": "MZN_20",
+      "parcel_name": "Budhana West Farmlands, Muzaffarnagar",
+      "centroid": {
+        "lat": 29.25,
+        "lon": 77.42
+      },
+      "bbox": [
+        77.4165,
+        29.247,
+        77.4235,
+        29.253
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHM_01",
+      "farmer_name": "Shamli Central Sugar Basin",
+      "area": "Shamli Central Sugar Basin",
+      "city": "Shamli",
+      "district": "Shamli",
+      "tehsil": "Shamli",
+      "block": "Shamli",
+      "cluster_id": "SHM_01",
+      "parcel_name": "Shamli Central Sugar Basin, Shamli",
+      "centroid": {
+        "lat": 29.45,
+        "lon": 77.31
+      },
+      "bbox": [
+        77.3065,
+        29.447,
+        77.3135,
+        29.453
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHM_02",
+      "farmer_name": "Kairana Yamuna Khadar",
+      "area": "Kairana Yamuna Khadar",
+      "city": "Shamli",
+      "district": "Shamli",
+      "tehsil": "Shamli",
+      "block": "Kairana",
+      "cluster_id": "SHM_02",
+      "parcel_name": "Kairana Yamuna Khadar, Shamli",
+      "centroid": {
+        "lat": 29.4,
+        "lon": 77.2
+      },
+      "bbox": [
+        77.1965,
+        29.397,
+        77.2035,
+        29.403
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Paddy / Vegetables / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHM_03",
+      "farmer_name": "Thana Bhawan Agro Belt",
+      "area": "Thana Bhawan Agro Belt",
+      "city": "Shamli",
+      "district": "Shamli",
+      "tehsil": "Shamli",
+      "block": "Thana",
+      "cluster_id": "SHM_03",
+      "parcel_name": "Thana Bhawan Agro Belt, Shamli",
+      "centroid": {
+        "lat": 29.58,
+        "lon": 77.42
+      },
+      "bbox": [
+        77.4165,
+        29.577,
+        77.4235,
+        29.583
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Sugarcane Monoculture",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHM_04",
+      "farmer_name": "Kandhla Farmlands",
+      "area": "Kandhla Farmlands",
+      "city": "Shamli",
+      "district": "Shamli",
+      "tehsil": "Shamli",
+      "block": "Kandhla",
+      "cluster_id": "SHM_04",
+      "parcel_name": "Kandhla Farmlands, Shamli",
+      "centroid": {
+        "lat": 29.32,
+        "lon": 77.27
+      },
+      "bbox": [
+        77.2665,
+        29.317,
+        77.2735,
+        29.323
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHM_05",
+      "farmer_name": "Jalalabad Rural Agriculture",
+      "area": "Jalalabad Rural Agriculture",
+      "city": "Shamli",
+      "district": "Shamli",
+      "tehsil": "Shamli",
+      "block": "Jalalabad",
+      "cluster_id": "SHM_05",
+      "parcel_name": "Jalalabad Rural Agriculture, Shamli",
+      "centroid": {
+        "lat": 29.62,
+        "lon": 77.45
+      },
+      "bbox": [
+        77.4465,
+        29.617,
+        77.4535,
+        29.623
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Sugarcane / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHM_06",
+      "farmer_name": "Jhinjhana Grain Basin",
+      "area": "Jhinjhana Grain Basin",
+      "city": "Shamli",
+      "district": "Shamli",
+      "tehsil": "Shamli",
+      "block": "Jhinjhana",
+      "cluster_id": "SHM_06",
+      "parcel_name": "Jhinjhana Grain Basin, Shamli",
+      "centroid": {
+        "lat": 29.52,
+        "lon": 77.22
+      },
+      "bbox": [
+        77.2165,
+        29.517,
+        77.2235,
+        29.523
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Mustard / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHM_07",
+      "farmer_name": "Unn Agro Sector",
+      "area": "Unn Agro Sector",
+      "city": "Shamli",
+      "district": "Shamli",
+      "tehsil": "Shamli",
+      "block": "Unn",
+      "cluster_id": "SHM_07",
+      "parcel_name": "Unn Agro Sector, Shamli",
+      "centroid": {
+        "lat": 29.58,
+        "lon": 77.25
+      },
+      "bbox": [
+        77.2465,
+        29.577,
+        77.2535,
+        29.583
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHM_08",
+      "farmer_name": "Babri Farmlands",
+      "area": "Babri Farmlands",
+      "city": "Shamli",
+      "district": "Shamli",
+      "tehsil": "Shamli",
+      "block": "Babri",
+      "cluster_id": "SHM_08",
+      "parcel_name": "Babri Farmlands, Shamli",
+      "centroid": {
+        "lat": 29.42,
+        "lon": 77.39
+      },
+      "bbox": [
+        77.3865,
+        29.417,
+        77.3935,
+        29.423
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Deep Loam",
+      "current_rotation": "Sugarcane / Potato",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHM_09",
+      "farmer_name": "Garhi Pukhta Farmlands",
+      "area": "Garhi Pukhta Farmlands",
+      "city": "Shamli",
+      "district": "Shamli",
+      "tehsil": "Shamli",
+      "block": "Garhi",
+      "cluster_id": "SHM_09",
+      "parcel_name": "Garhi Pukhta Farmlands, Shamli",
+      "centroid": {
+        "lat": 29.53,
+        "lon": 77.34
+      },
+      "bbox": [
+        77.3365,
+        29.527,
+        77.3435,
+        29.533
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHM_10",
+      "farmer_name": "Kudana Agriculture",
+      "area": "Kudana Agriculture",
+      "city": "Shamli",
+      "district": "Shamli",
+      "tehsil": "Shamli",
+      "block": "Kudana",
+      "cluster_id": "SHM_10",
+      "parcel_name": "Kudana Agriculture, Shamli",
+      "centroid": {
+        "lat": 29.47,
+        "lon": 77.26
+      },
+      "bbox": [
+        77.2565,
+        29.467,
+        77.2635,
+        29.473
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Sugarcane / Fodder",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHM_11",
+      "farmer_name": "Banat Farmlands",
+      "area": "Banat Farmlands",
+      "city": "Shamli",
+      "district": "Shamli",
+      "tehsil": "Shamli",
+      "block": "Banat",
+      "cluster_id": "SHM_11",
+      "parcel_name": "Banat Farmlands, Shamli",
+      "centroid": {
+        "lat": 29.46,
+        "lon": 77.35
+      },
+      "bbox": [
+        77.3465,
+        29.457,
+        77.3535,
+        29.463
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Vegetables",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHM_12",
+      "farmer_name": "Bidauli Yamuna Border",
+      "area": "Bidauli Yamuna Border",
+      "city": "Shamli",
+      "district": "Shamli",
+      "tehsil": "Shamli",
+      "block": "Bidauli",
+      "cluster_id": "SHM_12",
+      "parcel_name": "Bidauli Yamuna Border, Shamli",
+      "centroid": {
+        "lat": 29.65,
+        "lon": 77.19
+      },
+      "bbox": [
+        77.1865,
+        29.647,
+        77.1935,
+        29.653
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Paddy / Wheat / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHM_13",
+      "farmer_name": "Goharni Agro Belt",
+      "area": "Goharni Agro Belt",
+      "city": "Shamli",
+      "district": "Shamli",
+      "tehsil": "Shamli",
+      "block": "Goharni",
+      "cluster_id": "SHM_13",
+      "parcel_name": "Goharni Agro Belt, Shamli",
+      "centroid": {
+        "lat": 29.38,
+        "lon": 77.28
+      },
+      "bbox": [
+        77.2765,
+        29.377,
+        77.2835,
+        29.383
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Sugarcane / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHM_14",
+      "farmer_name": "Chausana Farmlands",
+      "area": "Chausana Farmlands",
+      "city": "Shamli",
+      "district": "Shamli",
+      "tehsil": "Shamli",
+      "block": "Chausana",
+      "cluster_id": "SHM_14",
+      "parcel_name": "Chausana Farmlands, Shamli",
+      "centroid": {
+        "lat": 29.69,
+        "lon": 77.24
+      },
+      "bbox": [
+        77.2365,
+        29.687,
+        77.2435,
+        29.693
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Coarse Loam",
+      "current_rotation": "Wheat / Paddy / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHM_15",
+      "farmer_name": "Ailum Agro Belt",
+      "area": "Ailum Agro Belt",
+      "city": "Shamli",
+      "district": "Shamli",
+      "tehsil": "Shamli",
+      "block": "Ailum",
+      "cluster_id": "SHM_15",
+      "parcel_name": "Ailum Agro Belt, Shamli",
+      "centroid": {
+        "lat": 29.35,
+        "lon": 77.23
+      },
+      "bbox": [
+        77.2265,
+        29.347,
+        77.2335,
+        29.353
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "FRM_BGP_BARAUT_06",
+      "farmer_name": "Baraut Intensive Crop Belt",
+      "area": "Baraut Intensive Crop Belt",
+      "city": "Baghpat",
+      "district": "Baghpat",
+      "tehsil": "Baghpat",
+      "block": "Baraut",
+      "cluster_id": "BGP_01",
+      "parcel_name": "Baraut Intensive Crop Belt, Baghpat",
+      "centroid": {
+        "lat": 29.1,
+        "lon": 77.26
+      },
+      "bbox": [
+        77.2565,
+        29.097,
+        77.2635,
+        29.103
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Deep Alluvial",
+      "current_rotation": "Sugarcane / Wheat / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BGP_02",
+      "farmer_name": "Baghpat Yamuna Khadar",
+      "area": "Baghpat Yamuna Khadar",
+      "city": "Baghpat",
+      "district": "Baghpat",
+      "tehsil": "Baghpat",
+      "block": "Baghpat",
+      "cluster_id": "BGP_02",
+      "parcel_name": "Baghpat Yamuna Khadar, Baghpat",
+      "centroid": {
+        "lat": 28.94,
+        "lon": 77.22
+      },
+      "bbox": [
+        77.2165,
+        28.937,
+        77.2235,
+        28.943
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Vegetables / Wheat / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BGP_03",
+      "farmer_name": "Khekra Agro Perimeter",
+      "area": "Khekra Agro Perimeter",
+      "city": "Baghpat",
+      "district": "Baghpat",
+      "tehsil": "Baghpat",
+      "block": "Khekra",
+      "cluster_id": "BGP_03",
+      "parcel_name": "Khekra Agro Perimeter, Baghpat",
+      "centroid": {
+        "lat": 28.87,
+        "lon": 77.28
+      },
+      "bbox": [
+        77.2765,
+        28.867,
+        77.2835,
+        28.873
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Vegetables / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BGP_04",
+      "farmer_name": "Chhaprauli Canal Farmlands",
+      "area": "Chhaprauli Canal Farmlands",
+      "city": "Baghpat",
+      "district": "Baghpat",
+      "tehsil": "Baghpat",
+      "block": "Chhaprauli",
+      "cluster_id": "BGP_04",
+      "parcel_name": "Chhaprauli Canal Farmlands, Baghpat",
+      "centroid": {
+        "lat": 29.21,
+        "lon": 77.18
+      },
+      "bbox": [
+        77.1765,
+        29.207,
+        77.1835,
+        29.213
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Sugarcane / Fodder",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BGP_05",
+      "farmer_name": "Pilana Rural Farming",
+      "area": "Pilana Rural Farming",
+      "city": "Baghpat",
+      "district": "Baghpat",
+      "tehsil": "Baghpat",
+      "block": "Pilana",
+      "cluster_id": "BGP_05",
+      "parcel_name": "Pilana Rural Farming, Baghpat",
+      "centroid": {
+        "lat": 28.98,
+        "lon": 77.35
+      },
+      "bbox": [
+        77.3465,
+        28.977,
+        77.3535,
+        28.983
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Wheat / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BGP_06",
+      "farmer_name": "Binauli Agro Basin",
+      "area": "Binauli Agro Basin",
+      "city": "Baghpat",
+      "district": "Baghpat",
+      "tehsil": "Baghpat",
+      "block": "Binauli",
+      "cluster_id": "BGP_06",
+      "parcel_name": "Binauli Agro Basin, Baghpat",
+      "centroid": {
+        "lat": 29.18,
+        "lon": 77.41
+      },
+      "bbox": [
+        77.4065,
+        29.177,
+        77.4135,
+        29.183
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BGP_07",
+      "farmer_name": "Tikri Farmlands",
+      "area": "Tikri Farmlands",
+      "city": "Baghpat",
+      "district": "Baghpat",
+      "tehsil": "Baghpat",
+      "block": "Tikri",
+      "cluster_id": "BGP_07",
+      "parcel_name": "Tikri Farmlands, Baghpat",
+      "centroid": {
+        "lat": 29.24,
+        "lon": 77.34
+      },
+      "bbox": [
+        77.3365,
+        29.237,
+        77.3435,
+        29.243
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Sugarcane / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BGP_08",
+      "farmer_name": "Aminagar Sarai Plain",
+      "area": "Aminagar Sarai Plain",
+      "city": "Baghpat",
+      "district": "Baghpat",
+      "tehsil": "Baghpat",
+      "block": "Aminagar",
+      "cluster_id": "BGP_08",
+      "parcel_name": "Aminagar Sarai Plain, Baghpat",
+      "centroid": {
+        "lat": 29.05,
+        "lon": 77.38
+      },
+      "bbox": [
+        77.3765,
+        29.047,
+        77.3835,
+        29.053
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Vegetables",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BGP_09",
+      "farmer_name": "Doghat Agricultural Belt",
+      "area": "Doghat Agricultural Belt",
+      "city": "Baghpat",
+      "district": "Baghpat",
+      "tehsil": "Baghpat",
+      "block": "Doghat",
+      "cluster_id": "BGP_09",
+      "parcel_name": "Doghat Agricultural Belt, Baghpat",
+      "centroid": {
+        "lat": 29.2,
+        "lon": 77.3
+      },
+      "bbox": [
+        77.2965,
+        29.197,
+        77.3035,
+        29.203
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BGP_10",
+      "farmer_name": "Kotana Yamuna Riverbed",
+      "area": "Kotana Yamuna Riverbed",
+      "city": "Baghpat",
+      "district": "Baghpat",
+      "tehsil": "Baghpat",
+      "block": "Kotana",
+      "cluster_id": "BGP_10",
+      "parcel_name": "Kotana Yamuna Riverbed, Baghpat",
+      "centroid": {
+        "lat": 29.07,
+        "lon": 77.15
+      },
+      "bbox": [
+        77.1465,
+        29.067,
+        77.1535,
+        29.073
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Melons / Vegetables / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BGP_11",
+      "farmer_name": "Agarwal Mandi Tatiri",
+      "area": "Agarwal Mandi Tatiri",
+      "city": "Baghpat",
+      "district": "Baghpat",
+      "tehsil": "Baghpat",
+      "block": "Agarwal",
+      "cluster_id": "BGP_11",
+      "parcel_name": "Agarwal Mandi Tatiri, Baghpat",
+      "centroid": {
+        "lat": 28.97,
+        "lon": 77.28
+      },
+      "bbox": [
+        77.2765,
+        28.967,
+        77.2835,
+        28.973
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Vegetables / Wheat / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BGP_12",
+      "farmer_name": "Rathora Farmlands",
+      "area": "Rathora Farmlands",
+      "city": "Baghpat",
+      "district": "Baghpat",
+      "tehsil": "Baghpat",
+      "block": "Rathora",
+      "cluster_id": "BGP_12",
+      "parcel_name": "Rathora Farmlands, Baghpat",
+      "centroid": {
+        "lat": 29.01,
+        "lon": 77.2
+      },
+      "bbox": [
+        77.1965,
+        29.007,
+        77.2035,
+        29.013
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BGP_13",
+      "farmer_name": "Bawli Agro Sector",
+      "area": "Bawli Agro Sector",
+      "city": "Baghpat",
+      "district": "Baghpat",
+      "tehsil": "Baghpat",
+      "block": "Bawli",
+      "cluster_id": "BGP_13",
+      "parcel_name": "Bawli Agro Sector, Baghpat",
+      "centroid": {
+        "lat": 29.13,
+        "lon": 77.22
+      },
+      "bbox": [
+        77.2165,
+        29.127,
+        77.2235,
+        29.133
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Deep Alluvium",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BGP_14",
+      "farmer_name": "Sankrod Farmlands",
+      "area": "Sankrod Farmlands",
+      "city": "Baghpat",
+      "district": "Baghpat",
+      "tehsil": "Baghpat",
+      "block": "Sankrod",
+      "cluster_id": "BGP_14",
+      "parcel_name": "Sankrod Farmlands, Baghpat",
+      "centroid": {
+        "lat": 28.9,
+        "lon": 77.32
+      },
+      "bbox": [
+        77.3165,
+        28.897,
+        77.3235,
+        28.903
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Mustard / Fodder",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BGP_15",
+      "farmer_name": "Katha Agriculture",
+      "area": "Katha Agriculture",
+      "city": "Baghpat",
+      "district": "Baghpat",
+      "tehsil": "Baghpat",
+      "block": "Katha",
+      "cluster_id": "BGP_15",
+      "parcel_name": "Katha Agriculture, Baghpat",
+      "centroid": {
+        "lat": 28.89,
+        "lon": 77.24
+      },
+      "bbox": [
+        77.2365,
+        28.887,
+        77.2435,
+        28.893
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Vegetables / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BJN_01",
+      "farmer_name": "Chandpur Ganga Basin",
+      "area": "Chandpur Ganga Basin",
+      "city": "Bijnor",
+      "district": "Bijnor",
+      "tehsil": "Bijnor",
+      "block": "Chandpur",
+      "cluster_id": "BJN_01",
+      "parcel_name": "Chandpur Ganga Basin, Bijnor",
+      "centroid": {
+        "lat": 29.13,
+        "lon": 78.27
+      },
+      "bbox": [
+        78.2665,
+        29.127,
+        78.2735,
+        29.133
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Silt",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "FRM_BJN_DHAMPUR_07",
+      "farmer_name": "Dhampur Sugar Heartland",
+      "area": "Dhampur Sugar Heartland",
+      "city": "Bijnor",
+      "district": "Bijnor",
+      "tehsil": "Bijnor",
+      "block": "Dhampur",
+      "cluster_id": "BJN_02",
+      "parcel_name": "Dhampur Sugar Heartland, Bijnor",
+      "centroid": {
+        "lat": 29.31,
+        "lon": 78.51
+      },
+      "bbox": [
+        78.5065,
+        29.307,
+        78.5135,
+        29.313
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Clayey Silt",
+      "current_rotation": "Sugarcane Monoculture",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BJN_03",
+      "farmer_name": "Nagina Rice-Wheat Plain",
+      "area": "Nagina Rice-Wheat Plain",
+      "city": "Bijnor",
+      "district": "Bijnor",
+      "tehsil": "Bijnor",
+      "block": "Nagina",
+      "cluster_id": "BJN_03",
+      "parcel_name": "Nagina Rice-Wheat Plain, Bijnor",
+      "centroid": {
+        "lat": 29.44,
+        "lon": 78.43
+      },
+      "bbox": [
+        78.4265,
+        29.437,
+        78.4335,
+        29.443
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Paddy / Wheat / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BJN_04",
+      "farmer_name": "Najibabad Tarai Border",
+      "area": "Najibabad Tarai Border",
+      "city": "Bijnor",
+      "district": "Bijnor",
+      "tehsil": "Bijnor",
+      "block": "Najibabad",
+      "cluster_id": "BJN_04",
+      "parcel_name": "Najibabad Tarai Border, Bijnor",
+      "centroid": {
+        "lat": 29.61,
+        "lon": 78.33
+      },
+      "bbox": [
+        78.3265,
+        29.607,
+        78.3335,
+        29.613
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Coarse Loam",
+      "current_rotation": "Sugarcane / Agroforestry",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BJN_05",
+      "farmer_name": "Bijnor Central Farmlands",
+      "area": "Bijnor Central Farmlands",
+      "city": "Bijnor",
+      "district": "Bijnor",
+      "tehsil": "Bijnor",
+      "block": "Bijnor",
+      "cluster_id": "BJN_05",
+      "parcel_name": "Bijnor Central Farmlands, Bijnor",
+      "centroid": {
+        "lat": 29.37,
+        "lon": 78.13
+      },
+      "bbox": [
+        78.1265,
+        29.367,
+        78.1335,
+        29.373
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Paddy / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BJN_06",
+      "farmer_name": "Seohara Agro Belt",
+      "area": "Seohara Agro Belt",
+      "city": "Bijnor",
+      "district": "Bijnor",
+      "tehsil": "Bijnor",
+      "block": "Seohara",
+      "cluster_id": "BJN_06",
+      "parcel_name": "Seohara Agro Belt, Bijnor",
+      "centroid": {
+        "lat": 29.21,
+        "lon": 78.58
+      },
+      "bbox": [
+        78.5765,
+        29.207,
+        78.5835,
+        29.213
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BJN_07",
+      "farmer_name": "Noorpur Farmlands",
+      "area": "Noorpur Farmlands",
+      "city": "Bijnor",
+      "district": "Bijnor",
+      "tehsil": "Bijnor",
+      "block": "Noorpur",
+      "cluster_id": "BJN_07",
+      "parcel_name": "Noorpur Farmlands, Bijnor",
+      "centroid": {
+        "lat": 29.15,
+        "lon": 78.4
+      },
+      "bbox": [
+        78.3965,
+        29.147,
+        78.4035,
+        29.153
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BJN_08",
+      "farmer_name": "Haldaur Agro Basin",
+      "area": "Haldaur Agro Basin",
+      "city": "Bijnor",
+      "district": "Bijnor",
+      "tehsil": "Bijnor",
+      "block": "Haldaur",
+      "cluster_id": "BJN_08",
+      "parcel_name": "Haldaur Agro Basin, Bijnor",
+      "centroid": {
+        "lat": 29.29,
+        "lon": 78.28
+      },
+      "bbox": [
+        78.2765,
+        29.287,
+        78.2835,
+        29.293
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BJN_09",
+      "farmer_name": "Kiratpur Sugar Plain",
+      "area": "Kiratpur Sugar Plain",
+      "city": "Bijnor",
+      "district": "Bijnor",
+      "tehsil": "Bijnor",
+      "block": "Kiratpur",
+      "cluster_id": "BJN_09",
+      "parcel_name": "Kiratpur Sugar Plain, Bijnor",
+      "centroid": {
+        "lat": 29.5,
+        "lon": 78.2
+      },
+      "bbox": [
+        78.1965,
+        29.497,
+        78.2035,
+        29.503
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Sugarcane / Potato",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BJN_10",
+      "farmer_name": "Afzalgarh Tarai Fields",
+      "area": "Afzalgarh Tarai Fields",
+      "city": "Bijnor",
+      "district": "Bijnor",
+      "tehsil": "Bijnor",
+      "block": "Afzalgarh",
+      "cluster_id": "BJN_10",
+      "parcel_name": "Afzalgarh Tarai Fields, Bijnor",
+      "centroid": {
+        "lat": 29.4,
+        "lon": 78.68
+      },
+      "bbox": [
+        78.6765,
+        29.397,
+        78.6835,
+        29.403
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Clayey Alluvium",
+      "current_rotation": "Paddy / Sugarcane / Mentha",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BJN_11",
+      "farmer_name": "Nehtaur Agricultural Sector",
+      "area": "Nehtaur Agricultural Sector",
+      "city": "Bijnor",
+      "district": "Bijnor",
+      "tehsil": "Bijnor",
+      "block": "Nehtaur",
+      "cluster_id": "BJN_11",
+      "parcel_name": "Nehtaur Agricultural Sector, Bijnor",
+      "centroid": {
+        "lat": 29.33,
+        "lon": 78.38
+      },
+      "bbox": [
+        78.3765,
+        29.327,
+        78.3835,
+        29.333
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BJN_12",
+      "farmer_name": "Jalilpur Ganga Khadar",
+      "area": "Jalilpur Ganga Khadar",
+      "city": "Bijnor",
+      "district": "Bijnor",
+      "tehsil": "Bijnor",
+      "block": "Jalilpur",
+      "cluster_id": "BJN_12",
+      "parcel_name": "Jalilpur Ganga Khadar, Bijnor",
+      "centroid": {
+        "lat": 29.08,
+        "lon": 78.18
+      },
+      "bbox": [
+        78.1765,
+        29.077,
+        78.1835,
+        29.083
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Paddy / Mentha / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BJN_13",
+      "farmer_name": "Mandawar Ganga Plain",
+      "area": "Mandawar Ganga Plain",
+      "city": "Bijnor",
+      "district": "Bijnor",
+      "tehsil": "Bijnor",
+      "block": "Mandawar",
+      "cluster_id": "BJN_13",
+      "parcel_name": "Mandawar Ganga Plain, Bijnor",
+      "centroid": {
+        "lat": 29.49,
+        "lon": 78.12
+      },
+      "bbox": [
+        78.1165,
+        29.487,
+        78.1235,
+        29.493
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Paddy / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BJN_14",
+      "farmer_name": "Sahanpur Foothill Fields",
+      "area": "Sahanpur Foothill Fields",
+      "city": "Bijnor",
+      "district": "Bijnor",
+      "tehsil": "Bijnor",
+      "block": "Sahanpur",
+      "cluster_id": "BJN_14",
+      "parcel_name": "Sahanpur Foothill Fields, Bijnor",
+      "centroid": {
+        "lat": 29.7,
+        "lon": 78.38
+      },
+      "bbox": [
+        78.3765,
+        29.697,
+        78.3835,
+        29.703
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Gravelly Loam",
+      "current_rotation": "Sugarcane / Agroforestry",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BJN_15",
+      "farmer_name": "Kotwali Farmlands",
+      "area": "Kotwali Farmlands",
+      "city": "Bijnor",
+      "district": "Bijnor",
+      "tehsil": "Bijnor",
+      "block": "Kotwali",
+      "cluster_id": "BJN_15",
+      "parcel_name": "Kotwali Farmlands, Bijnor",
+      "centroid": {
+        "lat": 29.57,
+        "lon": 78.48
+      },
+      "bbox": [
+        78.4765,
+        29.567,
+        78.4835,
+        29.573
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Paddy / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BJN_16",
+      "farmer_name": "Sherkot Sugar Belt",
+      "area": "Sherkot Sugar Belt",
+      "city": "Bijnor",
+      "district": "Bijnor",
+      "tehsil": "Bijnor",
+      "block": "Sherkot",
+      "cluster_id": "BJN_16",
+      "parcel_name": "Sherkot Sugar Belt, Bijnor",
+      "centroid": {
+        "lat": 29.35,
+        "lon": 78.58
+      },
+      "bbox": [
+        78.5765,
+        29.347,
+        78.5835,
+        29.353
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Sugarcane Monoculture",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BJN_17",
+      "farmer_name": "Syohara East Plain",
+      "area": "Syohara East Plain",
+      "city": "Bijnor",
+      "district": "Bijnor",
+      "tehsil": "Bijnor",
+      "block": "Syohara",
+      "cluster_id": "BJN_17",
+      "parcel_name": "Syohara East Plain, Bijnor",
+      "centroid": {
+        "lat": 29.18,
+        "lon": 78.65
+      },
+      "bbox": [
+        78.6465,
+        29.177,
+        78.6535,
+        29.183
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Deep Silt",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BJN_18",
+      "farmer_name": "Daranagar Khadar",
+      "area": "Daranagar Khadar",
+      "city": "Bijnor",
+      "district": "Bijnor",
+      "tehsil": "Bijnor",
+      "block": "Daranagar",
+      "cluster_id": "BJN_18",
+      "parcel_name": "Daranagar Khadar, Bijnor",
+      "centroid": {
+        "lat": 29.28,
+        "lon": 78.11
+      },
+      "bbox": [
+        78.1065,
+        29.277,
+        78.1135,
+        29.283
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Paddy / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BJN_19",
+      "farmer_name": "Barhapur Tarai Agriculture",
+      "area": "Barhapur Tarai Agriculture",
+      "city": "Bijnor",
+      "district": "Bijnor",
+      "tehsil": "Bijnor",
+      "block": "Barhapur",
+      "cluster_id": "BJN_19",
+      "parcel_name": "Barhapur Tarai Agriculture, Bijnor",
+      "centroid": {
+        "lat": 29.51,
+        "lon": 78.58
+      },
+      "bbox": [
+        78.5765,
+        29.507,
+        78.5835,
+        29.513
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Clayey Loam",
+      "current_rotation": "Paddy / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BJN_20",
+      "farmer_name": "Heempur Deepa Farmlands",
+      "area": "Heempur Deepa Farmlands",
+      "city": "Bijnor",
+      "district": "Bijnor",
+      "tehsil": "Bijnor",
+      "block": "Heempur",
+      "cluster_id": "BJN_20",
+      "parcel_name": "Heempur Deepa Farmlands, Bijnor",
+      "centroid": {
+        "lat": 29.18,
+        "lon": 78.32
+      },
+      "bbox": [
+        78.3165,
+        29.177,
+        78.3235,
+        29.183
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHR_01",
+      "farmer_name": "Deoband Sugar Plain",
+      "area": "Deoband Sugar Plain",
+      "city": "Saharanpur",
+      "district": "Saharanpur",
+      "tehsil": "Saharanpur",
+      "block": "Deoband",
+      "cluster_id": "SHR_01",
+      "parcel_name": "Deoband Sugar Plain, Saharanpur",
+      "centroid": {
+        "lat": 29.7,
+        "lon": 77.68
+      },
+      "bbox": [
+        77.6765,
+        29.697,
+        77.6835,
+        29.703
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHR_02",
+      "farmer_name": "Nakur Yamuna Alluvium",
+      "area": "Nakur Yamuna Alluvium",
+      "city": "Saharanpur",
+      "district": "Saharanpur",
+      "tehsil": "Saharanpur",
+      "block": "Nakur",
+      "cluster_id": "SHR_02",
+      "parcel_name": "Nakur Yamuna Alluvium, Saharanpur",
+      "centroid": {
+        "lat": 29.73,
+        "lon": 77.3
+      },
+      "bbox": [
+        77.2965,
+        29.727,
+        77.3035,
+        29.733
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Paddy / Wheat / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHR_03",
+      "farmer_name": "Rampur Maniharan Grain Belt",
+      "area": "Rampur Maniharan Grain Belt",
+      "city": "Saharanpur",
+      "district": "Saharanpur",
+      "tehsil": "Saharanpur",
+      "block": "Rampur",
+      "cluster_id": "SHR_03",
+      "parcel_name": "Rampur Maniharan Grain Belt, Saharanpur",
+      "centroid": {
+        "lat": 29.8,
+        "lon": 77.55
+      },
+      "bbox": [
+        77.5465,
+        29.797,
+        77.5535,
+        29.803
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Mustard / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHR_04",
+      "farmer_name": "Behat Mango & Agroforestry",
+      "area": "Behat Mango & Agroforestry",
+      "city": "Saharanpur",
+      "district": "Saharanpur",
+      "tehsil": "Saharanpur",
+      "block": "Behat",
+      "cluster_id": "SHR_04",
+      "parcel_name": "Behat Mango & Agroforestry, Saharanpur",
+      "centroid": {
+        "lat": 30.17,
+        "lon": 77.62
+      },
+      "bbox": [
+        77.6165,
+        30.167,
+        77.6235,
+        30.173
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Gravelly Loam",
+      "current_rotation": "Mango / Orchards / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHR_05",
+      "farmer_name": "Gangoh Farmlands",
+      "area": "Gangoh Farmlands",
+      "city": "Saharanpur",
+      "district": "Saharanpur",
+      "tehsil": "Saharanpur",
+      "block": "Gangoh",
+      "cluster_id": "SHR_05",
+      "parcel_name": "Gangoh Farmlands, Saharanpur",
+      "centroid": {
+        "lat": 29.77,
+        "lon": 77.25
+      },
+      "bbox": [
+        77.2465,
+        29.767,
+        77.2535,
+        29.773
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHR_06",
+      "farmer_name": "Saharanpur Sadar Rural",
+      "area": "Saharanpur Sadar Rural",
+      "city": "Saharanpur",
+      "district": "Saharanpur",
+      "tehsil": "Saharanpur",
+      "block": "Saharanpur",
+      "cluster_id": "SHR_06",
+      "parcel_name": "Saharanpur Sadar Rural, Saharanpur",
+      "centroid": {
+        "lat": 29.96,
+        "lon": 77.55
+      },
+      "bbox": [
+        77.5465,
+        29.957,
+        77.5535,
+        29.963
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Deep Loam",
+      "current_rotation": "Vegetables / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHR_07",
+      "farmer_name": "Sarsawa Agricultural Belt",
+      "area": "Sarsawa Agricultural Belt",
+      "city": "Saharanpur",
+      "district": "Saharanpur",
+      "tehsil": "Saharanpur",
+      "block": "Sarsawa",
+      "cluster_id": "SHR_07",
+      "parcel_name": "Sarsawa Agricultural Belt, Saharanpur",
+      "centroid": {
+        "lat": 29.98,
+        "lon": 77.4
+      },
+      "bbox": [
+        77.3965,
+        29.977,
+        77.4035,
+        29.983
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Paddy / Wheat / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHR_08",
+      "farmer_name": "Nanauta Cane Basin",
+      "area": "Nanauta Cane Basin",
+      "city": "Saharanpur",
+      "district": "Saharanpur",
+      "tehsil": "Saharanpur",
+      "block": "Nanauta",
+      "cluster_id": "SHR_08",
+      "parcel_name": "Nanauta Cane Basin, Saharanpur",
+      "centroid": {
+        "lat": 29.71,
+        "lon": 77.42
+      },
+      "bbox": [
+        77.4165,
+        29.707,
+        77.4235,
+        29.713
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHR_09",
+      "farmer_name": "Nagal Farmlands",
+      "area": "Nagal Farmlands",
+      "city": "Saharanpur",
+      "district": "Saharanpur",
+      "tehsil": "Saharanpur",
+      "block": "Nagal",
+      "cluster_id": "SHR_09",
+      "parcel_name": "Nagal Farmlands, Saharanpur",
+      "centroid": {
+        "lat": 29.83,
+        "lon": 77.62
+      },
+      "bbox": [
+        77.6165,
+        29.827,
+        77.6235,
+        29.833
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHR_10",
+      "farmer_name": "Sadhauli Qadeem Foothills",
+      "area": "Sadhauli Qadeem Foothills",
+      "city": "Saharanpur",
+      "district": "Saharanpur",
+      "tehsil": "Saharanpur",
+      "block": "Sadhauli",
+      "cluster_id": "SHR_10",
+      "parcel_name": "Sadhauli Qadeem Foothills, Saharanpur",
+      "centroid": {
+        "lat": 30.22,
+        "lon": 77.58
+      },
+      "bbox": [
+        77.5765,
+        30.217,
+        77.5835,
+        30.223
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Coarse Loam",
+      "current_rotation": "Agroforestry / Orchards",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHR_11",
+      "farmer_name": "Muzaffarabad Agro Sector",
+      "area": "Muzaffarabad Agro Sector",
+      "city": "Saharanpur",
+      "district": "Saharanpur",
+      "tehsil": "Saharanpur",
+      "block": "Muzaffarabad",
+      "cluster_id": "SHR_11",
+      "parcel_name": "Muzaffarabad Agro Sector, Saharanpur",
+      "centroid": {
+        "lat": 30.08,
+        "lon": 77.72
+      },
+      "bbox": [
+        77.7165,
+        30.077,
+        77.7235,
+        30.083
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHR_12",
+      "farmer_name": "Chhutmalpur Agro Plain",
+      "area": "Chhutmalpur Agro Plain",
+      "city": "Saharanpur",
+      "district": "Saharanpur",
+      "tehsil": "Saharanpur",
+      "block": "Chhutmalpur",
+      "cluster_id": "SHR_12",
+      "parcel_name": "Chhutmalpur Agro Plain, Saharanpur",
+      "centroid": {
+        "lat": 30.03,
+        "lon": 77.75
+      },
+      "bbox": [
+        77.7465,
+        30.027,
+        77.7535,
+        30.033
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Vegetables",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHR_13",
+      "farmer_name": "Gagalheri Rural Fields",
+      "area": "Gagalheri Rural Fields",
+      "city": "Saharanpur",
+      "district": "Saharanpur",
+      "tehsil": "Saharanpur",
+      "block": "Gagalheri",
+      "cluster_id": "SHR_13",
+      "parcel_name": "Gagalheri Rural Fields, Saharanpur",
+      "centroid": {
+        "lat": 29.99,
+        "lon": 77.65
+      },
+      "bbox": [
+        77.6465,
+        29.987,
+        77.6535,
+        29.993
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHR_14",
+      "farmer_name": "Badgaon Farmlands",
+      "area": "Badgaon Farmlands",
+      "city": "Saharanpur",
+      "district": "Saharanpur",
+      "tehsil": "Saharanpur",
+      "block": "Badgaon",
+      "cluster_id": "SHR_14",
+      "parcel_name": "Badgaon Farmlands, Saharanpur",
+      "centroid": {
+        "lat": 29.76,
+        "lon": 77.6
+      },
+      "bbox": [
+        77.5965,
+        29.757,
+        77.6035,
+        29.763
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Mustard / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHR_15",
+      "farmer_name": "Sultanpur Chilkana Khadar",
+      "area": "Sultanpur Chilkana Khadar",
+      "city": "Saharanpur",
+      "district": "Saharanpur",
+      "tehsil": "Saharanpur",
+      "block": "Sultanpur",
+      "cluster_id": "SHR_15",
+      "parcel_name": "Sultanpur Chilkana Khadar, Saharanpur",
+      "centroid": {
+        "lat": 30.08,
+        "lon": 77.45
+      },
+      "bbox": [
+        77.4465,
+        30.077,
+        77.4535,
+        30.083
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Paddy / Vegetables / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHR_16",
+      "farmer_name": "Talheri Bujurg Plain",
+      "area": "Talheri Bujurg Plain",
+      "city": "Saharanpur",
+      "district": "Saharanpur",
+      "tehsil": "Saharanpur",
+      "block": "Talheri",
+      "cluster_id": "SHR_16",
+      "parcel_name": "Talheri Bujurg Plain, Saharanpur",
+      "centroid": {
+        "lat": 29.78,
+        "lon": 77.72
+      },
+      "bbox": [
+        77.7165,
+        29.777,
+        77.7235,
+        29.783
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHR_17",
+      "farmer_name": "Titron Farmlands",
+      "area": "Titron Farmlands",
+      "city": "Saharanpur",
+      "district": "Saharanpur",
+      "tehsil": "Saharanpur",
+      "block": "Titron",
+      "cluster_id": "SHR_17",
+      "parcel_name": "Titron Farmlands, Saharanpur",
+      "centroid": {
+        "lat": 29.68,
+        "lon": 77.33
+      },
+      "bbox": [
+        77.3265,
+        29.677,
+        77.3335,
+        29.683
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHR_18",
+      "farmer_name": "Chilkana Yamuna Plain",
+      "area": "Chilkana Yamuna Plain",
+      "city": "Saharanpur",
+      "district": "Saharanpur",
+      "tehsil": "Saharanpur",
+      "block": "Chilkana",
+      "cluster_id": "SHR_18",
+      "parcel_name": "Chilkana Yamuna Plain, Saharanpur",
+      "centroid": {
+        "lat": 30.11,
+        "lon": 77.38
+      },
+      "bbox": [
+        77.3765,
+        30.107,
+        77.3835,
+        30.113
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Paddy / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHR_19",
+      "farmer_name": "Fatehpur Kalan Fields",
+      "area": "Fatehpur Kalan Fields",
+      "city": "Saharanpur",
+      "district": "Saharanpur",
+      "tehsil": "Saharanpur",
+      "block": "Fatehpur",
+      "cluster_id": "SHR_19",
+      "parcel_name": "Fatehpur Kalan Fields, Saharanpur",
+      "centroid": {
+        "lat": 30.15,
+        "lon": 77.69
+      },
+      "bbox": [
+        77.6865,
+        30.147,
+        77.6935,
+        30.153
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Coarse Loam",
+      "current_rotation": "Orchards / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "SHR_20",
+      "farmer_name": "Puwarka Rural Farmlands",
+      "area": "Puwarka Rural Farmlands",
+      "city": "Saharanpur",
+      "district": "Saharanpur",
+      "tehsil": "Saharanpur",
+      "block": "Puwarka",
+      "cluster_id": "SHR_20",
+      "parcel_name": "Puwarka Rural Farmlands, Saharanpur",
+      "centroid": {
+        "lat": 29.94,
+        "lon": 77.62
+      },
+      "bbox": [
+        77.6165,
+        29.937,
+        77.6235,
+        29.943
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Deep Loam",
+      "current_rotation": "Vegetables / Wheat / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BLN_01",
+      "farmer_name": "Anupshahr Ganga Basin",
+      "area": "Anupshahr Ganga Basin",
+      "city": "Bulandshahr",
+      "district": "Bulandshahr",
+      "tehsil": "Bulandshahr",
+      "block": "Anupshahr",
+      "cluster_id": "BLN_01",
+      "parcel_name": "Anupshahr Ganga Basin, Bulandshahr",
+      "centroid": {
+        "lat": 28.36,
+        "lon": 78.27
+      },
+      "bbox": [
+        78.2665,
+        28.357,
+        78.2735,
+        28.363
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Wheat / Mustard / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BLN_02",
+      "farmer_name": "Khurja Grain & Potato Belt",
+      "area": "Khurja Grain & Potato Belt",
+      "city": "Bulandshahr",
+      "district": "Bulandshahr",
+      "tehsil": "Bulandshahr",
+      "block": "Khurja",
+      "cluster_id": "BLN_02",
+      "parcel_name": "Khurja Grain & Potato Belt, Bulandshahr",
+      "centroid": {
+        "lat": 28.25,
+        "lon": 77.85
+      },
+      "bbox": [
+        77.8465,
+        28.247,
+        77.8535,
+        28.253
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Potato / Maize",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BLN_03",
+      "farmer_name": "Siana Potato & Wheat Belt",
+      "area": "Siana Potato & Wheat Belt",
+      "city": "Bulandshahr",
+      "district": "Bulandshahr",
+      "tehsil": "Bulandshahr",
+      "block": "Siana",
+      "cluster_id": "BLN_03",
+      "parcel_name": "Siana Potato & Wheat Belt, Bulandshahr",
+      "centroid": {
+        "lat": 28.62,
+        "lon": 78.07
+      },
+      "bbox": [
+        78.0665,
+        28.617,
+        78.0735,
+        28.623
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Potato / Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BLN_04",
+      "farmer_name": "Shikarpur Mustard & Wheat",
+      "area": "Shikarpur Mustard & Wheat",
+      "city": "Bulandshahr",
+      "district": "Bulandshahr",
+      "tehsil": "Bulandshahr",
+      "block": "Shikarpur",
+      "cluster_id": "BLN_04",
+      "parcel_name": "Shikarpur Mustard & Wheat, Bulandshahr",
+      "centroid": {
+        "lat": 28.28,
+        "lon": 78.02
+      },
+      "bbox": [
+        78.0165,
+        28.277,
+        78.0235,
+        28.283
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Mustard / Wheat / Pulses",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BLN_05",
+      "farmer_name": "Debai Agricultural Plain",
+      "area": "Debai Agricultural Plain",
+      "city": "Bulandshahr",
+      "district": "Bulandshahr",
+      "tehsil": "Bulandshahr",
+      "block": "Debai",
+      "cluster_id": "BLN_05",
+      "parcel_name": "Debai Agricultural Plain, Bulandshahr",
+      "centroid": {
+        "lat": 28.21,
+        "lon": 78.26
+      },
+      "bbox": [
+        78.2565,
+        28.207,
+        78.2635,
+        28.213
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Wheat / Maize / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BLN_06",
+      "farmer_name": "Bulandshahr Sadar Farmlands",
+      "area": "Bulandshahr Sadar Farmlands",
+      "city": "Bulandshahr",
+      "district": "Bulandshahr",
+      "tehsil": "Bulandshahr",
+      "block": "Bulandshahr",
+      "cluster_id": "BLN_06",
+      "parcel_name": "Bulandshahr Sadar Farmlands, Bulandshahr",
+      "centroid": {
+        "lat": 28.4,
+        "lon": 77.85
+      },
+      "bbox": [
+        77.8465,
+        28.397,
+        77.8535,
+        28.403
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Deep Loam",
+      "current_rotation": "Vegetables / Wheat / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BLN_07",
+      "farmer_name": "Jahangirabad Agro Belt",
+      "area": "Jahangirabad Agro Belt",
+      "city": "Bulandshahr",
+      "district": "Bulandshahr",
+      "tehsil": "Bulandshahr",
+      "block": "Jahangirabad",
+      "cluster_id": "BLN_07",
+      "parcel_name": "Jahangirabad Agro Belt, Bulandshahr",
+      "centroid": {
+        "lat": 28.42,
+        "lon": 78.11
+      },
+      "bbox": [
+        78.1065,
+        28.417,
+        78.1135,
+        28.423
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Wheat / Sugarcane / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BLN_08",
+      "farmer_name": "Gulaothi Farmlands",
+      "area": "Gulaothi Farmlands",
+      "city": "Bulandshahr",
+      "district": "Bulandshahr",
+      "tehsil": "Bulandshahr",
+      "block": "Gulaothi",
+      "cluster_id": "BLN_08",
+      "parcel_name": "Gulaothi Farmlands, Bulandshahr",
+      "centroid": {
+        "lat": 28.59,
+        "lon": 77.78
+      },
+      "bbox": [
+        77.7765,
+        28.587,
+        77.7835,
+        28.593
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat / Potato",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BLN_09",
+      "farmer_name": "Sikandrabad Grain Plain",
+      "area": "Sikandrabad Grain Plain",
+      "city": "Bulandshahr",
+      "district": "Bulandshahr",
+      "tehsil": "Bulandshahr",
+      "block": "Sikandrabad",
+      "cluster_id": "BLN_09",
+      "parcel_name": "Sikandrabad Grain Plain, Bulandshahr",
+      "centroid": {
+        "lat": 28.45,
+        "lon": 77.7
+      },
+      "bbox": [
+        77.6965,
+        28.447,
+        77.7035,
+        28.453
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Maize / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BLN_10",
+      "farmer_name": "Lakhaoti Agro Basin",
+      "area": "Lakhaoti Agro Basin",
+      "city": "Bulandshahr",
+      "district": "Bulandshahr",
+      "tehsil": "Bulandshahr",
+      "block": "Lakhaoti",
+      "cluster_id": "BLN_10",
+      "parcel_name": "Lakhaoti Agro Basin, Bulandshahr",
+      "centroid": {
+        "lat": 28.48,
+        "lon": 77.98
+      },
+      "bbox": [
+        77.9765,
+        28.477,
+        77.9835,
+        28.483
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Deep Alluvial",
+      "current_rotation": "Wheat / Sugarcane / Pulses",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BLN_11",
+      "farmer_name": "Pahasu Farmlands",
+      "area": "Pahasu Farmlands",
+      "city": "Bulandshahr",
+      "district": "Bulandshahr",
+      "tehsil": "Bulandshahr",
+      "block": "Pahasu",
+      "cluster_id": "BLN_11",
+      "parcel_name": "Pahasu Farmlands, Bulandshahr",
+      "centroid": {
+        "lat": 28.17,
+        "lon": 78.08
+      },
+      "bbox": [
+        78.0765,
+        28.167,
+        78.0835,
+        28.173
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Mustard / Wheat / Barley",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BLN_12",
+      "farmer_name": "Arnia Agro Sector",
+      "area": "Arnia Agro Sector",
+      "city": "Bulandshahr",
+      "district": "Bulandshahr",
+      "tehsil": "Bulandshahr",
+      "block": "Arnia",
+      "cluster_id": "BLN_12",
+      "parcel_name": "Arnia Agro Sector, Bulandshahr",
+      "centroid": {
+        "lat": 28.2,
+        "lon": 77.92
+      },
+      "bbox": [
+        77.9165,
+        28.197,
+        77.9235,
+        28.203
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Wheat / Maize / Potato",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BLN_13",
+      "farmer_name": "Danpur Farmlands",
+      "area": "Danpur Farmlands",
+      "city": "Bulandshahr",
+      "district": "Bulandshahr",
+      "tehsil": "Bulandshahr",
+      "block": "Danpur",
+      "cluster_id": "BLN_13",
+      "parcel_name": "Danpur Farmlands, Bulandshahr",
+      "centroid": {
+        "lat": 28.23,
+        "lon": 78.35
+      },
+      "bbox": [
+        78.3465,
+        28.227,
+        78.3535,
+        28.233
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Wheat / Mustard / Melons",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BLN_14",
+      "farmer_name": "Unchagaon Ganga Plain",
+      "area": "Unchagaon Ganga Plain",
+      "city": "Bulandshahr",
+      "district": "Bulandshahr",
+      "tehsil": "Bulandshahr",
+      "block": "Unchagaon",
+      "cluster_id": "BLN_14",
+      "parcel_name": "Unchagaon Ganga Plain, Bulandshahr",
+      "centroid": {
+        "lat": 28.47,
+        "lon": 78.22
+      },
+      "bbox": [
+        78.2165,
+        28.467,
+        78.2235,
+        28.473
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Wheat / Sugarcane / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BLN_15",
+      "farmer_name": "Bhawan Bahadur Nagar",
+      "area": "Bhawan Bahadur Nagar",
+      "city": "Bulandshahr",
+      "district": "Bulandshahr",
+      "tehsil": "Bulandshahr",
+      "block": "Bhawan",
+      "cluster_id": "BLN_15",
+      "parcel_name": "Bhawan Bahadur Nagar, Bulandshahr",
+      "centroid": {
+        "lat": 28.65,
+        "lon": 77.95
+      },
+      "bbox": [
+        77.9465,
+        28.647,
+        77.9535,
+        28.653
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BLN_16",
+      "farmer_name": "Ahar Ganga Khadar",
+      "area": "Ahar Ganga Khadar",
+      "city": "Bulandshahr",
+      "district": "Bulandshahr",
+      "tehsil": "Bulandshahr",
+      "block": "Ahar",
+      "cluster_id": "BLN_16",
+      "parcel_name": "Ahar Ganga Khadar, Bulandshahr",
+      "centroid": {
+        "lat": 28.45,
+        "lon": 78.31
+      },
+      "bbox": [
+        78.3065,
+        28.447,
+        78.3135,
+        28.453
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Paddy / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BLN_17",
+      "farmer_name": "Bugrasi Farmlands",
+      "area": "Bugrasi Farmlands",
+      "city": "Bulandshahr",
+      "district": "Bulandshahr",
+      "tehsil": "Bulandshahr",
+      "block": "Bugrasi",
+      "cluster_id": "BLN_17",
+      "parcel_name": "Bugrasi Farmlands, Bulandshahr",
+      "centroid": {
+        "lat": 28.6,
+        "lon": 78.17
+      },
+      "bbox": [
+        78.1665,
+        28.597,
+        78.1735,
+        28.603
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Sugarcane / Potato",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BLN_18",
+      "farmer_name": "Chhatari Agro Plain",
+      "area": "Chhatari Agro Plain",
+      "city": "Bulandshahr",
+      "district": "Bulandshahr",
+      "tehsil": "Bulandshahr",
+      "block": "Chhatari",
+      "cluster_id": "BLN_18",
+      "parcel_name": "Chhatari Agro Plain, Bulandshahr",
+      "centroid": {
+        "lat": 28.11,
+        "lon": 78.22
+      },
+      "bbox": [
+        78.2165,
+        28.107,
+        78.2235,
+        28.113
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Mustard / Bajra",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BLN_19",
+      "farmer_name": "Kakore Rural Agriculture",
+      "area": "Kakore Rural Agriculture",
+      "city": "Bulandshahr",
+      "district": "Bulandshahr",
+      "tehsil": "Bulandshahr",
+      "block": "Kakore",
+      "cluster_id": "BLN_19",
+      "parcel_name": "Kakore Rural Agriculture, Bulandshahr",
+      "centroid": {
+        "lat": 28.35,
+        "lon": 77.75
+      },
+      "bbox": [
+        77.7465,
+        28.347,
+        77.7535,
+        28.353
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "BLN_20",
+      "farmer_name": "Aurangabad Farm Fields",
+      "area": "Aurangabad Farm Fields",
+      "city": "Bulandshahr",
+      "district": "Bulandshahr",
+      "tehsil": "Bulandshahr",
+      "block": "Aurangabad",
+      "cluster_id": "BLN_20",
+      "parcel_name": "Aurangabad Farm Fields, Bulandshahr",
+      "centroid": {
+        "lat": 28.5,
+        "lon": 77.9
+      },
+      "bbox": [
+        77.8965,
+        28.497,
+        77.9035,
+        28.503
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Wheat / Vegetables / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MBD_01",
+      "farmer_name": "Bilari Sugarcane & Wheat",
+      "area": "Bilari Sugarcane & Wheat",
+      "city": "Moradabad",
+      "district": "Moradabad",
+      "tehsil": "Moradabad",
+      "block": "Bilari",
+      "cluster_id": "MBD_01",
+      "parcel_name": "Bilari Sugarcane & Wheat, Moradabad",
+      "centroid": {
+        "lat": 28.62,
+        "lon": 78.8
+      },
+      "bbox": [
+        78.7965,
+        28.617,
+        78.8035,
+        28.623
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MBD_02",
+      "farmer_name": "Kanth Ramganga Alluvium",
+      "area": "Kanth Ramganga Alluvium",
+      "city": "Moradabad",
+      "district": "Moradabad",
+      "tehsil": "Moradabad",
+      "block": "Kanth",
+      "cluster_id": "MBD_02",
+      "parcel_name": "Kanth Ramganga Alluvium, Moradabad",
+      "centroid": {
+        "lat": 29.05,
+        "lon": 78.62
+      },
+      "bbox": [
+        78.6165,
+        29.047,
+        78.6235,
+        29.053
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Paddy / Wheat / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MBD_03",
+      "farmer_name": "Thakurdwara Tarai Belt",
+      "area": "Thakurdwara Tarai Belt",
+      "city": "Moradabad",
+      "district": "Moradabad",
+      "tehsil": "Moradabad",
+      "block": "Thakurdwara",
+      "cluster_id": "MBD_03",
+      "parcel_name": "Thakurdwara Tarai Belt, Moradabad",
+      "centroid": {
+        "lat": 29.19,
+        "lon": 78.86
+      },
+      "bbox": [
+        78.8565,
+        29.187,
+        78.8635,
+        29.193
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Clayey Loam",
+      "current_rotation": "Paddy / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MBD_04",
+      "farmer_name": "Moradabad Sadar Rural",
+      "area": "Moradabad Sadar Rural",
+      "city": "Moradabad",
+      "district": "Moradabad",
+      "tehsil": "Moradabad",
+      "block": "Moradabad",
+      "cluster_id": "MBD_04",
+      "parcel_name": "Moradabad Sadar Rural, Moradabad",
+      "centroid": {
+        "lat": 28.83,
+        "lon": 78.78
+      },
+      "bbox": [
+        78.7765,
+        28.827,
+        78.7835,
+        28.833
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Vegetables / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MBD_05",
+      "farmer_name": "Kundarki Farmlands",
+      "area": "Kundarki Farmlands",
+      "city": "Moradabad",
+      "district": "Moradabad",
+      "tehsil": "Moradabad",
+      "block": "Kundarki",
+      "cluster_id": "MBD_05",
+      "parcel_name": "Kundarki Farmlands, Moradabad",
+      "centroid": {
+        "lat": 28.71,
+        "lon": 78.77
+      },
+      "bbox": [
+        78.7665,
+        28.707,
+        78.7735,
+        28.713
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Wheat / Mustard / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MBD_06",
+      "farmer_name": "Bhagatpur Tanda Plain",
+      "area": "Bhagatpur Tanda Plain",
+      "city": "Moradabad",
+      "district": "Moradabad",
+      "tehsil": "Moradabad",
+      "block": "Bhagatpur",
+      "cluster_id": "MBD_06",
+      "parcel_name": "Bhagatpur Tanda Plain, Moradabad",
+      "centroid": {
+        "lat": 29.01,
+        "lon": 78.88
+      },
+      "bbox": [
+        78.8765,
+        29.007,
+        78.8835,
+        29.013
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Silt",
+      "current_rotation": "Paddy / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MBD_07",
+      "farmer_name": "Dilari Farmlands",
+      "area": "Dilari Farmlands",
+      "city": "Moradabad",
+      "district": "Moradabad",
+      "tehsil": "Moradabad",
+      "block": "Dilari",
+      "cluster_id": "MBD_07",
+      "parcel_name": "Dilari Farmlands, Moradabad",
+      "centroid": {
+        "lat": 29.11,
+        "lon": 78.71
+      },
+      "bbox": [
+        78.7065,
+        29.107,
+        78.7135,
+        29.113
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Paddy / Wheat / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MBD_08",
+      "farmer_name": "Dingarpur Agro Belt",
+      "area": "Dingarpur Agro Belt",
+      "city": "Moradabad",
+      "district": "Moradabad",
+      "tehsil": "Moradabad",
+      "block": "Dingarpur",
+      "cluster_id": "MBD_08",
+      "parcel_name": "Dingarpur Agro Belt, Moradabad",
+      "centroid": {
+        "lat": 28.75,
+        "lon": 78.74
+      },
+      "bbox": [
+        78.7365,
+        28.747,
+        78.7435,
+        28.753
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Vegetables / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MBD_09",
+      "farmer_name": "Bhojpur Dharampur Plain",
+      "area": "Bhojpur Dharampur Plain",
+      "city": "Moradabad",
+      "district": "Moradabad",
+      "tehsil": "Moradabad",
+      "block": "Bhojpur",
+      "cluster_id": "MBD_09",
+      "parcel_name": "Bhojpur Dharampur Plain, Moradabad",
+      "centroid": {
+        "lat": 28.95,
+        "lon": 78.82
+      },
+      "bbox": [
+        78.8165,
+        28.947,
+        78.8235,
+        28.953
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Paddy / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MBD_10",
+      "farmer_name": "Umri Kalan Farmlands",
+      "area": "Umri Kalan Farmlands",
+      "city": "Moradabad",
+      "district": "Moradabad",
+      "tehsil": "Moradabad",
+      "block": "Umri",
+      "cluster_id": "MBD_10",
+      "parcel_name": "Umri Kalan Farmlands, Moradabad",
+      "centroid": {
+        "lat": 28.98,
+        "lon": 78.66
+      },
+      "bbox": [
+        78.6565,
+        28.977,
+        78.6635,
+        28.983
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MBD_11",
+      "farmer_name": "Raja Ka Sahaspur",
+      "area": "Raja Ka Sahaspur",
+      "city": "Moradabad",
+      "district": "Moradabad",
+      "tehsil": "Moradabad",
+      "block": "Raja",
+      "cluster_id": "MBD_11",
+      "parcel_name": "Raja Ka Sahaspur, Moradabad",
+      "centroid": {
+        "lat": 28.68,
+        "lon": 78.65
+      },
+      "bbox": [
+        78.6465,
+        28.677,
+        78.6535,
+        28.683
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MBD_12",
+      "farmer_name": "Surjan Nagar Tarai Border",
+      "area": "Surjan Nagar Tarai Border",
+      "city": "Moradabad",
+      "district": "Moradabad",
+      "tehsil": "Moradabad",
+      "block": "Surjan",
+      "cluster_id": "MBD_12",
+      "parcel_name": "Surjan Nagar Tarai Border, Moradabad",
+      "centroid": {
+        "lat": 29.25,
+        "lon": 78.92
+      },
+      "bbox": [
+        78.9165,
+        29.247,
+        78.9235,
+        29.253
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Clayey Alluvium",
+      "current_rotation": "Paddy / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MBD_13",
+      "farmer_name": "Mundha Pande Agriculture",
+      "area": "Mundha Pande Agriculture",
+      "city": "Moradabad",
+      "district": "Moradabad",
+      "tehsil": "Moradabad",
+      "block": "Mundha",
+      "cluster_id": "MBD_13",
+      "parcel_name": "Mundha Pande Agriculture, Moradabad",
+      "centroid": {
+        "lat": 28.82,
+        "lon": 78.92
+      },
+      "bbox": [
+        78.9165,
+        28.817,
+        78.9235,
+        28.823
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Paddy / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MBD_14",
+      "farmer_name": "Pakbara Agro Perimeter",
+      "area": "Pakbara Agro Perimeter",
+      "city": "Moradabad",
+      "district": "Moradabad",
+      "tehsil": "Moradabad",
+      "block": "Pakbara",
+      "cluster_id": "MBD_14",
+      "parcel_name": "Pakbara Agro Perimeter, Moradabad",
+      "centroid": {
+        "lat": 28.85,
+        "lon": 78.68
+      },
+      "bbox": [
+        78.6765,
+        28.847,
+        78.6835,
+        28.853
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Vegetables / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "MBD_15",
+      "farmer_name": "Rustamnagar Sahaspur",
+      "area": "Rustamnagar Sahaspur",
+      "city": "Moradabad",
+      "district": "Moradabad",
+      "tehsil": "Moradabad",
+      "block": "Rustamnagar",
+      "cluster_id": "MBD_15",
+      "parcel_name": "Rustamnagar Sahaspur, Moradabad",
+      "centroid": {
+        "lat": 28.64,
+        "lon": 78.72
+      },
+      "bbox": [
+        78.7165,
+        28.637,
+        78.7235,
+        28.643
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "RMP_01",
+      "farmer_name": "Bilaspur Basmati Rice Plain",
+      "area": "Bilaspur Basmati Rice Plain",
+      "city": "Rampur",
+      "district": "Rampur",
+      "tehsil": "Rampur",
+      "block": "Bilaspur",
+      "cluster_id": "RMP_01",
+      "parcel_name": "Bilaspur Basmati Rice Plain, Rampur",
+      "centroid": {
+        "lat": 28.88,
+        "lon": 79.27
+      },
+      "bbox": [
+        79.2665,
+        28.877,
+        79.2735,
+        28.883
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Clayey Silt",
+      "current_rotation": "Basmati Rice / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "RMP_02",
+      "farmer_name": "Milak Wheat & Mentha Belt",
+      "area": "Milak Wheat & Mentha Belt",
+      "city": "Rampur",
+      "district": "Rampur",
+      "tehsil": "Rampur",
+      "block": "Milak",
+      "cluster_id": "RMP_02",
+      "parcel_name": "Milak Wheat & Mentha Belt, Rampur",
+      "centroid": {
+        "lat": 28.62,
+        "lon": 79.18
+      },
+      "bbox": [
+        79.1765,
+        28.617,
+        79.1835,
+        28.623
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Wheat / Mentha / Paddy",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "RMP_03",
+      "farmer_name": "Shahabad Agro Basin",
+      "area": "Shahabad Agro Basin",
+      "city": "Rampur",
+      "district": "Rampur",
+      "tehsil": "Rampur",
+      "block": "Shahabad",
+      "cluster_id": "RMP_03",
+      "parcel_name": "Shahabad Agro Basin, Rampur",
+      "centroid": {
+        "lat": 28.56,
+        "lon": 79.01
+      },
+      "bbox": [
+        79.0065,
+        28.557,
+        79.0135,
+        28.563
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "RMP_04",
+      "farmer_name": "Suar Tarai Agricultural Belt",
+      "area": "Suar Tarai Agricultural Belt",
+      "city": "Rampur",
+      "district": "Rampur",
+      "tehsil": "Rampur",
+      "block": "Suar",
+      "cluster_id": "RMP_04",
+      "parcel_name": "Suar Tarai Agricultural Belt, Rampur",
+      "centroid": {
+        "lat": 29.02,
+        "lon": 79.05
+      },
+      "bbox": [
+        79.0465,
+        29.017,
+        79.0535,
+        29.023
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Deep Alluvium",
+      "current_rotation": "Paddy / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "RMP_05",
+      "farmer_name": "Rampur Sadar Farmlands",
+      "area": "Rampur Sadar Farmlands",
+      "city": "Rampur",
+      "district": "Rampur",
+      "tehsil": "Rampur",
+      "block": "Rampur",
+      "cluster_id": "RMP_05",
+      "parcel_name": "Rampur Sadar Farmlands, Rampur",
+      "centroid": {
+        "lat": 28.81,
+        "lon": 79.02
+      },
+      "bbox": [
+        79.0165,
+        28.807,
+        79.0235,
+        28.813
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Vegetables / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "RMP_06",
+      "farmer_name": "Tanda Sugar & Paddy Plain",
+      "area": "Tanda Sugar & Paddy Plain",
+      "city": "Rampur",
+      "district": "Rampur",
+      "tehsil": "Rampur",
+      "block": "Tanda",
+      "cluster_id": "RMP_06",
+      "parcel_name": "Tanda Sugar & Paddy Plain, Rampur",
+      "centroid": {
+        "lat": 28.97,
+        "lon": 78.95
+      },
+      "bbox": [
+        78.9465,
+        28.967,
+        78.9535,
+        28.973
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Silt",
+      "current_rotation": "Paddy / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "RMP_07",
+      "farmer_name": "Saidnagar Agro Sector",
+      "area": "Saidnagar Agro Sector",
+      "city": "Rampur",
+      "district": "Rampur",
+      "tehsil": "Rampur",
+      "block": "Saidnagar",
+      "cluster_id": "RMP_07",
+      "parcel_name": "Saidnagar Agro Sector, Rampur",
+      "centroid": {
+        "lat": 28.86,
+        "lon": 79.12
+      },
+      "bbox": [
+        79.1165,
+        28.857,
+        79.1235,
+        28.863
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Deep Loam",
+      "current_rotation": "Basmati Rice / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "RMP_08",
+      "farmer_name": "Kemri Agriculture",
+      "area": "Kemri Agriculture",
+      "city": "Rampur",
+      "district": "Rampur",
+      "tehsil": "Rampur",
+      "block": "Kemri",
+      "cluster_id": "RMP_08",
+      "parcel_name": "Kemri Agriculture, Rampur",
+      "centroid": {
+        "lat": 28.78,
+        "lon": 79.22
+      },
+      "bbox": [
+        79.2165,
+        28.777,
+        79.2235,
+        28.783
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Clayey Loam",
+      "current_rotation": "Paddy / Mentha / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "RMP_09",
+      "farmer_name": "Saifni Grain Basin",
+      "area": "Saifni Grain Basin",
+      "city": "Rampur",
+      "district": "Rampur",
+      "tehsil": "Rampur",
+      "block": "Saifni",
+      "cluster_id": "RMP_09",
+      "parcel_name": "Saifni Grain Basin, Rampur",
+      "centroid": {
+        "lat": 28.48,
+        "lon": 78.96
+      },
+      "bbox": [
+        78.9565,
+        28.477,
+        78.9635,
+        28.483
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Mustard / Pulses",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "RMP_10",
+      "farmer_name": "Dhamora Farmlands",
+      "area": "Dhamora Farmlands",
+      "city": "Rampur",
+      "district": "Rampur",
+      "tehsil": "Rampur",
+      "block": "Dhamora",
+      "cluster_id": "RMP_10",
+      "parcel_name": "Dhamora Farmlands, Rampur",
+      "centroid": {
+        "lat": 28.72,
+        "lon": 79.08
+      },
+      "bbox": [
+        79.0765,
+        28.717,
+        79.0835,
+        28.723
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Wheat / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "RMP_11",
+      "farmer_name": "Chamraua Rural Plain",
+      "area": "Chamraua Rural Plain",
+      "city": "Rampur",
+      "district": "Rampur",
+      "tehsil": "Rampur",
+      "block": "Chamraua",
+      "cluster_id": "RMP_11",
+      "parcel_name": "Chamraua Rural Plain, Rampur",
+      "centroid": {
+        "lat": 28.75,
+        "lon": 79.0
+      },
+      "bbox": [
+        78.9965,
+        28.747,
+        79.0035,
+        28.753
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Vegetables / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "RMP_12",
+      "farmer_name": "Maswasi Tarai Border",
+      "area": "Maswasi Tarai Border",
+      "city": "Rampur",
+      "district": "Rampur",
+      "tehsil": "Rampur",
+      "block": "Maswasi",
+      "cluster_id": "RMP_12",
+      "parcel_name": "Maswasi Tarai Border, Rampur",
+      "centroid": {
+        "lat": 29.08,
+        "lon": 79.12
+      },
+      "bbox": [
+        79.1165,
+        29.077,
+        79.1235,
+        29.083
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Clayey Alluvium",
+      "current_rotation": "Paddy / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "RMP_13",
+      "farmer_name": "Kalyanpur Farmlands",
+      "area": "Kalyanpur Farmlands",
+      "city": "Rampur",
+      "district": "Rampur",
+      "tehsil": "Rampur",
+      "block": "Kalyanpur",
+      "cluster_id": "RMP_13",
+      "parcel_name": "Kalyanpur Farmlands, Rampur",
+      "centroid": {
+        "lat": 28.92,
+        "lon": 79.2
+      },
+      "bbox": [
+        79.1965,
+        28.917,
+        79.2035,
+        28.923
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Basmati Rice / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "RMP_14",
+      "farmer_name": "Dandiyal Agro Basin",
+      "area": "Dandiyal Agro Basin",
+      "city": "Rampur",
+      "district": "Rampur",
+      "tehsil": "Rampur",
+      "block": "Dandiyal",
+      "cluster_id": "RMP_14",
+      "parcel_name": "Dandiyal Agro Basin, Rampur",
+      "centroid": {
+        "lat": 28.6,
+        "lon": 79.08
+      },
+      "bbox": [
+        79.0765,
+        28.597,
+        79.0835,
+        28.603
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "RMP_15",
+      "farmer_name": "Rampur Tarai North",
+      "area": "Rampur Tarai North",
+      "city": "Rampur",
+      "district": "Rampur",
+      "tehsil": "Rampur",
+      "block": "Rampur",
+      "cluster_id": "RMP_15",
+      "parcel_name": "Rampur Tarai North, Rampur",
+      "centroid": {
+        "lat": 29.05,
+        "lon": 78.98
+      },
+      "bbox": [
+        78.9765,
+        29.047,
+        78.9835,
+        29.053
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Deep Silt",
+      "current_rotation": "Paddy / Mentha / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "AMR_01",
+      "farmer_name": "Hasanpur Ganga Khadar",
+      "area": "Hasanpur Ganga Khadar",
+      "city": "Amroha",
+      "district": "Amroha",
+      "tehsil": "Amroha",
+      "block": "Hasanpur",
+      "cluster_id": "AMR_01",
+      "parcel_name": "Hasanpur Ganga Khadar, Amroha",
+      "centroid": {
+        "lat": 28.72,
+        "lon": 78.28
+      },
+      "bbox": [
+        78.2765,
+        28.717,
+        78.2835,
+        28.723
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Paddy / Wheat / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "AMR_02",
+      "farmer_name": "Dhanaura Sugar Basin",
+      "area": "Dhanaura Sugar Basin",
+      "city": "Amroha",
+      "district": "Amroha",
+      "tehsil": "Amroha",
+      "block": "Dhanaura",
+      "cluster_id": "AMR_02",
+      "parcel_name": "Dhanaura Sugar Basin, Amroha",
+      "centroid": {
+        "lat": 28.97,
+        "lon": 78.25
+      },
+      "bbox": [
+        78.2465,
+        28.967,
+        78.2535,
+        28.973
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane Monoculture",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "AMR_03",
+      "farmer_name": "Gajraula Agro Plain",
+      "area": "Gajraula Agro Plain",
+      "city": "Amroha",
+      "district": "Amroha",
+      "tehsil": "Amroha",
+      "block": "Gajraula",
+      "cluster_id": "AMR_03",
+      "parcel_name": "Gajraula Agro Plain, Amroha",
+      "centroid": {
+        "lat": 28.85,
+        "lon": 78.23
+      },
+      "bbox": [
+        78.2265,
+        28.847,
+        78.2335,
+        28.853
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "AMR_04",
+      "farmer_name": "Amroha Sadar Orchards",
+      "area": "Amroha Sadar Orchards",
+      "city": "Amroha",
+      "district": "Amroha",
+      "tehsil": "Amroha",
+      "block": "Amroha",
+      "cluster_id": "AMR_04",
+      "parcel_name": "Amroha Sadar Orchards, Amroha",
+      "centroid": {
+        "lat": 28.9,
+        "lon": 78.47
+      },
+      "bbox": [
+        78.4665,
+        28.897,
+        78.4735,
+        28.903
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Mango Orchards / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "AMR_05",
+      "farmer_name": "Joya Vegetable & Grain Belt",
+      "area": "Joya Vegetable & Grain Belt",
+      "city": "Amroha",
+      "district": "Amroha",
+      "tehsil": "Amroha",
+      "block": "Joya",
+      "cluster_id": "AMR_05",
+      "parcel_name": "Joya Vegetable & Grain Belt, Amroha",
+      "centroid": {
+        "lat": 28.88,
+        "lon": 78.53
+      },
+      "bbox": [
+        78.5265,
+        28.877,
+        78.5335,
+        28.883
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Vegetables / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "AMR_06",
+      "farmer_name": "Naugawan Sadat Farmlands",
+      "area": "Naugawan Sadat Farmlands",
+      "city": "Amroha",
+      "district": "Amroha",
+      "tehsil": "Amroha",
+      "block": "Naugawan",
+      "cluster_id": "AMR_06",
+      "parcel_name": "Naugawan Sadat Farmlands, Amroha",
+      "centroid": {
+        "lat": 28.99,
+        "lon": 78.41
+      },
+      "bbox": [
+        78.4065,
+        28.987,
+        78.4135,
+        28.993
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "AMR_07",
+      "farmer_name": "Gangeshwari Khadar Plain",
+      "area": "Gangeshwari Khadar Plain",
+      "city": "Amroha",
+      "district": "Amroha",
+      "tehsil": "Amroha",
+      "block": "Gangeshwari",
+      "cluster_id": "AMR_07",
+      "parcel_name": "Gangeshwari Khadar Plain, Amroha",
+      "centroid": {
+        "lat": 28.62,
+        "lon": 78.35
+      },
+      "bbox": [
+        78.3465,
+        28.617,
+        78.3535,
+        28.623
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Paddy / Mentha / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "AMR_08",
+      "farmer_name": "Bachhraon Agro Sector",
+      "area": "Bachhraon Agro Sector",
+      "city": "Amroha",
+      "district": "Amroha",
+      "tehsil": "Amroha",
+      "block": "Bachhraon",
+      "cluster_id": "AMR_08",
+      "parcel_name": "Bachhraon Agro Sector, Amroha",
+      "centroid": {
+        "lat": 28.93,
+        "lon": 78.35
+      },
+      "bbox": [
+        78.3465,
+        28.927,
+        78.3535,
+        28.933
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Sugarcane / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "AMR_09",
+      "farmer_name": "Ujhari Farmlands",
+      "area": "Ujhari Farmlands",
+      "city": "Amroha",
+      "district": "Amroha",
+      "tehsil": "Amroha",
+      "block": "Ujhari",
+      "cluster_id": "AMR_09",
+      "parcel_name": "Ujhari Farmlands, Amroha",
+      "centroid": {
+        "lat": 28.68,
+        "lon": 78.42
+      },
+      "bbox": [
+        78.4165,
+        28.677,
+        78.4235,
+        28.683
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Pulses / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "AMR_10",
+      "farmer_name": "Tigri Ganga Basin",
+      "area": "Tigri Ganga Basin",
+      "city": "Amroha",
+      "district": "Amroha",
+      "tehsil": "Amroha",
+      "block": "Tigri",
+      "cluster_id": "AMR_10",
+      "parcel_name": "Tigri Ganga Basin, Amroha",
+      "centroid": {
+        "lat": 28.8,
+        "lon": 78.18
+      },
+      "bbox": [
+        78.1765,
+        28.797,
+        78.1835,
+        28.803
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Melons / Paddy / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "AMR_11",
+      "farmer_name": "Kailsa Agro Sector",
+      "area": "Kailsa Agro Sector",
+      "city": "Amroha",
+      "district": "Amroha",
+      "tehsil": "Amroha",
+      "block": "Kailsa",
+      "cluster_id": "AMR_11",
+      "parcel_name": "Kailsa Agro Sector, Amroha",
+      "centroid": {
+        "lat": 28.94,
+        "lon": 78.5
+      },
+      "bbox": [
+        78.4965,
+        28.937,
+        78.5035,
+        28.943
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Mango / Sugarcane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "AMR_12",
+      "farmer_name": "Chuchela Kalan Farmlands",
+      "area": "Chuchela Kalan Farmlands",
+      "city": "Amroha",
+      "district": "Amroha",
+      "tehsil": "Amroha",
+      "block": "Chuchela",
+      "cluster_id": "AMR_12",
+      "parcel_name": "Chuchela Kalan Farmlands, Amroha",
+      "centroid": {
+        "lat": 28.82,
+        "lon": 78.38
+      },
+      "bbox": [
+        78.3765,
+        28.817,
+        78.3835,
+        28.823
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Sugarcane / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "AMR_13",
+      "farmer_name": "Saidpur Imma Agriculture",
+      "area": "Saidpur Imma Agriculture",
+      "city": "Amroha",
+      "district": "Amroha",
+      "tehsil": "Amroha",
+      "block": "Saidpur",
+      "cluster_id": "AMR_13",
+      "parcel_name": "Saidpur Imma Agriculture, Amroha",
+      "centroid": {
+        "lat": 28.87,
+        "lon": 78.3
+      },
+      "bbox": [
+        78.2965,
+        28.867,
+        78.3035,
+        28.873
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Sugarcane / Potato",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "AMR_14",
+      "farmer_name": "Rehra Farmlands",
+      "area": "Rehra Farmlands",
+      "city": "Amroha",
+      "district": "Amroha",
+      "tehsil": "Amroha",
+      "block": "Rehra",
+      "cluster_id": "AMR_14",
+      "parcel_name": "Rehra Farmlands, Amroha",
+      "centroid": {
+        "lat": 28.6,
+        "lon": 78.45
+      },
+      "bbox": [
+        78.4465,
+        28.597,
+        78.4535,
+        28.603
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "AMR_15",
+      "farmer_name": "Amroha North Orchards",
+      "area": "Amroha North Orchards",
+      "city": "Amroha",
+      "district": "Amroha",
+      "tehsil": "Amroha",
+      "block": "Amroha",
+      "cluster_id": "AMR_15",
+      "parcel_name": "Amroha North Orchards, Amroha",
+      "centroid": {
+        "lat": 28.95,
+        "lon": 78.48
+      },
+      "bbox": [
+        78.4765,
+        28.947,
+        78.4835,
+        28.953
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Mango Orchards / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "FRM_ALG_ATRAULI_08",
+      "farmer_name": "Atrauli Kalinadi Basin",
+      "area": "Atrauli Kalinadi Basin",
+      "city": "Aligarh",
+      "district": "Aligarh",
+      "tehsil": "Aligarh",
+      "block": "Atrauli",
+      "cluster_id": "ALG_01",
+      "parcel_name": "Atrauli Kalinadi Basin, Aligarh",
+      "centroid": {
+        "lat": 28.03,
+        "lon": 78.28
+      },
+      "bbox": [
+        78.2765,
+        28.027,
+        78.2835,
+        28.033
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Wheat / Mustard / Maize",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "ALG_02",
+      "farmer_name": "Khair Mustard & Wheat Belt",
+      "area": "Khair Mustard & Wheat Belt",
+      "city": "Aligarh",
+      "district": "Aligarh",
+      "tehsil": "Aligarh",
+      "block": "Khair",
+      "cluster_id": "ALG_02",
+      "parcel_name": "Khair Mustard & Wheat Belt, Aligarh",
+      "centroid": {
+        "lat": 27.94,
+        "lon": 77.84
+      },
+      "bbox": [
+        77.8365,
+        27.937,
+        77.8435,
+        27.943
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Mustard / Wheat / Barley",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "ALG_03",
+      "farmer_name": "Iglas Barley & Potato Plain",
+      "area": "Iglas Barley & Potato Plain",
+      "city": "Aligarh",
+      "district": "Aligarh",
+      "tehsil": "Aligarh",
+      "block": "Iglas",
+      "cluster_id": "ALG_03",
+      "parcel_name": "Iglas Barley & Potato Plain, Aligarh",
+      "centroid": {
+        "lat": 27.71,
+        "lon": 77.93
+      },
+      "bbox": [
+        77.9265,
+        27.707,
+        77.9335,
+        27.713
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Potato / Barley / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "ALG_04",
+      "farmer_name": "Gabhana Grain Basin",
+      "area": "Gabhana Grain Basin",
+      "city": "Aligarh",
+      "district": "Aligarh",
+      "tehsil": "Aligarh",
+      "block": "Gabhana",
+      "cluster_id": "ALG_04",
+      "parcel_name": "Gabhana Grain Basin, Aligarh",
+      "centroid": {
+        "lat": 28.04,
+        "lon": 77.92
+      },
+      "bbox": [
+        77.9165,
+        28.037,
+        77.9235,
+        28.043
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Coarse Loam",
+      "current_rotation": "Wheat / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "ALG_05",
+      "farmer_name": "Aligarh Sadar Farmlands",
+      "area": "Aligarh Sadar Farmlands",
+      "city": "Aligarh",
+      "district": "Aligarh",
+      "tehsil": "Aligarh",
+      "block": "Aligarh",
+      "cluster_id": "ALG_05",
+      "parcel_name": "Aligarh Sadar Farmlands, Aligarh",
+      "centroid": {
+        "lat": 27.89,
+        "lon": 78.08
+      },
+      "bbox": [
+        78.0765,
+        27.887,
+        78.0835,
+        27.893
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Wheat / Vegetables",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "ALG_06",
+      "farmer_name": "Chandaus Agricultural Sector",
+      "area": "Chandaus Agricultural Sector",
+      "city": "Aligarh",
+      "district": "Aligarh",
+      "tehsil": "Aligarh",
+      "block": "Chandaus",
+      "cluster_id": "ALG_06",
+      "parcel_name": "Chandaus Agricultural Sector, Aligarh",
+      "centroid": {
+        "lat": 28.11,
+        "lon": 77.82
+      },
+      "bbox": [
+        77.8165,
+        28.107,
+        77.8235,
+        28.113
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Mustard / Fodder",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "ALG_07",
+      "farmer_name": "Tappal Yamuna Border Belt",
+      "area": "Tappal Yamuna Border Belt",
+      "city": "Aligarh",
+      "district": "Aligarh",
+      "tehsil": "Aligarh",
+      "block": "Tappal",
+      "cluster_id": "ALG_07",
+      "parcel_name": "Tappal Yamuna Border Belt, Aligarh",
+      "centroid": {
+        "lat": 28.06,
+        "lon": 77.62
+      },
+      "bbox": [
+        77.6165,
+        28.057,
+        77.6235,
+        28.063
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "River Alluvium",
+      "current_rotation": "Wheat / Mustard / Barley",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "ALG_08",
+      "farmer_name": "Akrabad Grain Plain",
+      "area": "Akrabad Grain Plain",
+      "city": "Aligarh",
+      "district": "Aligarh",
+      "tehsil": "Aligarh",
+      "block": "Akrabad",
+      "cluster_id": "ALG_08",
+      "parcel_name": "Akrabad Grain Plain, Aligarh",
+      "centroid": {
+        "lat": 27.8,
+        "lon": 78.25
+      },
+      "bbox": [
+        78.2465,
+        27.797,
+        78.2535,
+        27.803
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Wheat / Maize / Pulses",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "ALG_09",
+      "farmer_name": "Gangiri Farmlands",
+      "area": "Gangiri Farmlands",
+      "city": "Aligarh",
+      "district": "Aligarh",
+      "tehsil": "Aligarh",
+      "block": "Gangiri",
+      "cluster_id": "ALG_09",
+      "parcel_name": "Gangiri Farmlands, Aligarh",
+      "centroid": {
+        "lat": 27.92,
+        "lon": 78.45
+      },
+      "bbox": [
+        78.4465,
+        27.917,
+        78.4535,
+        27.923
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Silt Loam",
+      "current_rotation": "Wheat / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "ALG_10",
+      "farmer_name": "Bijauli Agro Belt",
+      "area": "Bijauli Agro Belt",
+      "city": "Aligarh",
+      "district": "Aligarh",
+      "tehsil": "Aligarh",
+      "block": "Bijauli",
+      "cluster_id": "ALG_10",
+      "parcel_name": "Bijauli Agro Belt, Aligarh",
+      "centroid": {
+        "lat": 28.09,
+        "lon": 78.35
+      },
+      "bbox": [
+        78.3465,
+        28.087,
+        78.3535,
+        28.093
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Wheat / Maize / Bajra",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "ALG_11",
+      "farmer_name": "Gonda Farmlands",
+      "area": "Gonda Farmlands",
+      "city": "Aligarh",
+      "district": "Aligarh",
+      "tehsil": "Aligarh",
+      "block": "Gonda",
+      "cluster_id": "ALG_11",
+      "parcel_name": "Gonda Farmlands, Aligarh",
+      "centroid": {
+        "lat": 27.83,
+        "lon": 77.88
+      },
+      "bbox": [
+        77.8765,
+        27.827,
+        77.8835,
+        27.833
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Mustard / Barley / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "ALG_12",
+      "farmer_name": "Jawan Sikandarpur Plain",
+      "area": "Jawan Sikandarpur Plain",
+      "city": "Aligarh",
+      "district": "Aligarh",
+      "tehsil": "Aligarh",
+      "block": "Jawan",
+      "cluster_id": "ALG_12",
+      "parcel_name": "Jawan Sikandarpur Plain, Aligarh",
+      "centroid": {
+        "lat": 27.99,
+        "lon": 78.14
+      },
+      "bbox": [
+        78.1365,
+        27.987,
+        78.1435,
+        27.993
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Wheat / Vegetables / Cane",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "ALG_13",
+      "farmer_name": "Harduaganj Agro Sector",
+      "area": "Harduaganj Agro Sector",
+      "city": "Aligarh",
+      "district": "Aligarh",
+      "tehsil": "Aligarh",
+      "block": "Harduaganj",
+      "cluster_id": "ALG_13",
+      "parcel_name": "Harduaganj Agro Sector, Aligarh",
+      "centroid": {
+        "lat": 27.92,
+        "lon": 78.18
+      },
+      "bbox": [
+        78.1765,
+        27.917,
+        78.1835,
+        27.923
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Deep Loam",
+      "current_rotation": "Wheat / Vegetables",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "ALG_14",
+      "farmer_name": "Beswan Agricultural Plain",
+      "area": "Beswan Agricultural Plain",
+      "city": "Aligarh",
+      "district": "Aligarh",
+      "tehsil": "Aligarh",
+      "block": "Beswan",
+      "cluster_id": "ALG_14",
+      "parcel_name": "Beswan Agricultural Plain, Aligarh",
+      "centroid": {
+        "lat": 27.65,
+        "lon": 77.88
+      },
+      "bbox": [
+        77.8765,
+        27.647,
+        77.8835,
+        27.653
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Barley / Mustard / Potato",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "ALG_15",
+      "farmer_name": "Lodha Rural Agriculture",
+      "area": "Lodha Rural Agriculture",
+      "city": "Aligarh",
+      "district": "Aligarh",
+      "tehsil": "Aligarh",
+      "block": "Lodha",
+      "cluster_id": "ALG_15",
+      "parcel_name": "Lodha Rural Agriculture, Aligarh",
+      "centroid": {
+        "lat": 27.87,
+        "lon": 78.01
+      },
+      "bbox": [
+        78.0065,
+        27.867,
+        78.0135,
+        27.873
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Wheat / Vegetables",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "ALG_16",
+      "farmer_name": "Dhanipur Farmlands",
+      "area": "Dhanipur Farmlands",
+      "city": "Aligarh",
+      "district": "Aligarh",
+      "tehsil": "Aligarh",
+      "block": "Dhanipur",
+      "cluster_id": "ALG_16",
+      "parcel_name": "Dhanipur Farmlands, Aligarh",
+      "centroid": {
+        "lat": 27.86,
+        "lon": 78.14
+      },
+      "bbox": [
+        78.1365,
+        27.857,
+        78.1435,
+        27.863
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Wheat / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "ALG_17",
+      "farmer_name": "Pahasu Border Agriculture",
+      "area": "Pahasu Border Agriculture",
+      "city": "Aligarh",
+      "district": "Aligarh",
+      "tehsil": "Aligarh",
+      "block": "Pahasu",
+      "cluster_id": "ALG_17",
+      "parcel_name": "Pahasu Border Agriculture, Aligarh",
+      "centroid": {
+        "lat": 28.14,
+        "lon": 78.15
+      },
+      "bbox": [
+        78.1465,
+        28.137,
+        78.1535,
+        28.143
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Mustard / Wheat",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "ALG_18",
+      "farmer_name": "Sasni Border Belt",
+      "area": "Sasni Border Belt",
+      "city": "Aligarh",
+      "district": "Aligarh",
+      "tehsil": "Aligarh",
+      "block": "Sasni",
+      "cluster_id": "ALG_18",
+      "parcel_name": "Sasni Border Belt, Aligarh",
+      "centroid": {
+        "lat": 27.75,
+        "lon": 78.05
+      },
+      "bbox": [
+        78.0465,
+        27.747,
+        78.0535,
+        27.753
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Sandy Loam",
+      "current_rotation": "Potato / Wheat / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "ALG_19",
+      "farmer_name": "Somna Grain Fields",
+      "area": "Somna Grain Fields",
+      "city": "Aligarh",
+      "district": "Aligarh",
+      "tehsil": "Aligarh",
+      "block": "Somna",
+      "cluster_id": "ALG_19",
+      "parcel_name": "Somna Grain Fields, Aligarh",
+      "centroid": {
+        "lat": 28.01,
+        "lon": 77.85
+      },
+      "bbox": [
+        77.8465,
+        28.007,
+        77.8535,
+        28.013
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Coarse Loam",
+      "current_rotation": "Wheat / Mustard",
+      "priority_default": "conserve_water"
+    },
+    {
+      "farmer_id": "ALG_20",
+      "farmer_name": "Barla Agro Basin",
+      "area": "Barla Agro Basin",
+      "city": "Aligarh",
+      "district": "Aligarh",
+      "tehsil": "Aligarh",
+      "block": "Barla",
+      "cluster_id": "ALG_20",
+      "parcel_name": "Barla Agro Basin, Aligarh",
+      "centroid": {
+        "lat": 28.0,
+        "lon": 78.36
+      },
+      "bbox": [
+        78.3565,
+        27.997,
+        78.3635,
+        28.003
+      ],
+      "area_hectares": 3.0,
+      "cluster_arable_hectares": 3000,
+      "soil_texture": "Alluvial Loam",
+      "current_rotation": "Wheat / Maize / Pulses",
+      "priority_default": "conserve_water"
+    }
+  ]
+}

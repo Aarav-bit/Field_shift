@@ -1,0 +1,24 @@
+# Python & Environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets & Local Env
+.env
+_netrc
+.netrc
+
+# Heavy Raw & Runtime Tile Caches (DB & Trained Artifacts are tracked cleanly)
+data/raw/*
+!data/raw/.gitkeep
+data/interim/*
+!data/interim/.gitkeep
+data/processed/
+data/db/*.db-wal
+data/db/*.db-shm
+data/db/*.db-journal
+*.hdf
+*.tif
+*.nc

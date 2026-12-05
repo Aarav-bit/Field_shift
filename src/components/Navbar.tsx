@@ -1,29 +1,42 @@
 import React, { useState } from 'react';
-import { ArrowRight, ChevronDown, Menu, Search, X, Satellite } from 'lucide-react';
-import { NASA_DATASETS, REGIONAL_SCENARIOS } from '../data/nasaChallengeData';
+import { ArrowRight, ChevronDown, Menu, Search, X, Satellite, MapPin } from 'lucide-react';
+import { NASA_DATASETS } from '../data/nasaChallengeData';
+import { ZoneSummary } from '../api/fieldshiftApi';
 
 interface NavbarProps {
-  onSelectScenario: (id: string) => void;
+  zones: ZoneSummary[];
+  backendOnline: boolean;
+  onSelectZone: (zoneId: string) => void;
   onSelectDataset: (id: string) => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onSelectScenario, onSelectDataset }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  zones,
+  backendOnline,
+  onSelectZone,
+  onSelectDataset,
+}) => {
   const [datasetsOpen, setDatasetsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const filteredScenarios = REGIONAL_SCENARIOS.filter(
-    (s) =>
-      s.region.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.country.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.baselineCrop.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const query = searchQuery.trim().toLowerCase();
+  const filteredZones = zones
+    .filter(
+      (z) =>
+        !query ||
+        z.area.toLowerCase().includes(query) ||
+        z.city.toLowerCase().includes(query) ||
+        z.current_rotation.toLowerCase().includes(query)
+    )
+    .slice(0, 10);
 
   const filteredDatasets = NASA_DATASETS.filter(
     (d) =>
-      d.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      d.metric.toLowerCase().includes(searchQuery.toLowerCase())
+      !query ||
+      d.name.toLowerCase().includes(query) ||
+      d.metric.toLowerCase().includes(query)
   );
 
   const scrollTo = (id: string) => {
@@ -48,19 +61,29 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectScenario, onSelectDatase
             className="flex items-center gap-2.5 pl-1 group"
           >
             <span className="w-9 h-9 rounded-full bg-[#132518] text-white flex items-center justify-center shadow-inner transition-transform duration-300 group-hover:scale-105">
-              {/* Custom Orbit-Leaf Emblem */}
               <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <path d="M7 16c0-4.5 3.5-8 9-8 0 5.5-3.5 9-9 9Z" fill="#53A532" fillOpacity="0.25" stroke="#7CE055" />
                 <path d="M4 13a8.5 8.5 0 0 1 14-5.5" strokeLinecap="round" stroke="#FFFFFF" strokeOpacity="0.85" />
                 <circle cx="18.5" cy="7.5" r="1.5" fill="#7CE055" stroke="none" />
               </svg>
             </span>
-            <div className="flex items-baseline gap-1.5">
+            <div className="flex items-center gap-2">
               <span className="font-bold text-[15px] sm:text-base tracking-tight text-neutral-950">
                 FieldShift
               </span>
-              <span className="hidden xl:inline-block text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                NASA 2026
+              <span
+                className={`hidden xl:inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+                  backendOnline
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80'
+                    : 'bg-neutral-100 text-neutral-500 border-neutral-200'
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    backendOnline ? 'bg-emerald-500' : 'bg-neutral-400'
+                  }`}
+                />
+                {backendOnline ? `${zones.length || 245} Areas Live` : 'NASA 2026'}
               </span>
             </div>
           </a>
@@ -92,7 +115,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectScenario, onSelectDatase
                 <div className="absolute left-1/2 -translate-x-1/2 top-full pt-3 w-80">
                   <div className="bg-white rounded-2xl shadow-2xl border border-neutral-100 p-2.5 grid gap-1 text-left normal-case tracking-normal">
                     <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-                      NASA Earth Observation Feeds
+                      NASA & Satellite Feeds
                     </div>
                     {NASA_DATASETS.map((ds) => (
                       <button
@@ -138,7 +161,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectScenario, onSelectDatase
           {/* Right Controls: Search + Pill CTA */}
           <div className="flex items-center gap-2 sm:gap-3">
             <button
-              aria-label="Search datasets or regions"
+              aria-label="Search Zone 1 areas or datasets"
               onClick={() => setSearchOpen((prev) => !prev)}
               className="w-9 h-9 rounded-full flex items-center justify-center text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 transition-colors cursor-pointer"
             >
@@ -175,7 +198,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectScenario, onSelectDatase
                 autoFocus
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search region (Iowa, Punjab...) or NASA dataset..."
+                placeholder="Search 245 Zone 1 areas (Meerut, Aligarh...) or NASA dataset..."
                 className="w-full bg-transparent text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
               />
               {searchQuery && (
@@ -189,24 +212,27 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectScenario, onSelectDatase
             </div>
 
             <div className="mt-2.5 max-h-64 overflow-y-auto space-y-2">
-              {filteredScenarios.length > 0 && (
+              {filteredZones.length > 0 && (
                 <div>
                   <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-                    Regional Farm Models
+                    Zone 1 Agricultural Areas ({zones.length})
                   </div>
-                  {filteredScenarios.map((sc) => (
+                  {filteredZones.map((z) => (
                     <button
-                      key={sc.id}
+                      key={z.zone_id}
                       onClick={() => {
-                        onSelectScenario(sc.id);
+                        onSelectZone(z.zone_id);
                         scrollTo('simulator');
                       }}
-                      className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-emerald-50 flex items-center justify-between text-xs cursor-pointer"
+                      className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-emerald-50 flex items-center justify-between gap-2 text-xs cursor-pointer"
                     >
-                      <span className="font-semibold text-neutral-900">
-                        {sc.region}, {sc.country}
+                      <span className="flex items-center gap-1.5 font-semibold text-neutral-900 truncate">
+                        <MapPin className="w-3.5 h-3.5 text-[#53A532] shrink-0" />
+                        <span className="truncate">{z.area}</span>
                       </span>
-                      <span className="text-[11px] text-emerald-700 font-medium">{sc.climateZone}</span>
+                      <span className="text-[11px] text-emerald-700 font-medium shrink-0">
+                        {z.city} {z.has_persisted_run ? '· Synced' : ''}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -233,9 +259,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectScenario, onSelectDatase
                 </div>
               )}
 
-              {filteredScenarios.length === 0 && filteredDatasets.length === 0 && (
+              {filteredZones.length === 0 && filteredDatasets.length === 0 && (
                 <div className="px-3 py-4 text-center text-xs text-neutral-500">
-                  No matching farm regions or NASA datasets found.
+                  No matching Zone 1 areas or NASA datasets found.
                 </div>
               )}
             </div>

@@ -1,0 +1,186 @@
+================================================================================
+FIELD SHIFT — TECHNICAL CONTEXT & ARCHITECTURE BRIEF FOR AI ASSISTANTS
+================================================================================
+Repository: https://github.com/Devansh7006/fieldshift (Private)
+Local Workspace: C:\Users\devan\.gemini\antigravity\scratch\fieldshift
+Target Region: Zone 1 — Western Uttar Pradesh, India (11 Cities, 245 Agricultural Areas)
+Cities Covered: Meerut (70 areas), Muzaffarnagar (20), Shamli, Baghpat, Bijnor,
+                Saharanpur, Bulandshahr, Moradabad, Rampur, Amroha, Aligarh.
+
+--------------------------------------------------------------------------------
+1. CORE PURPOSE & STRICT DESIGN INVARIANTS
+--------------------------------------------------------------------------------
+Field Shift is a multi-resolution agricultural intelligence, ML stress diagnosis,
+verified severe-disaster watch, and empirical crop-rotation platform built around
+an n8n-style live DAG workflow canvas.
+
+NON-NEGOTIABLE ENGINEERING & DATA RULES:
+1. Zero Synthetic / Fake Fallbacks: Never fabricate meteorological, soil, or
+   spectral defaults when an API fails. Every external URL fetcher uses bounded
+   retries (max 2 attempts with tight timeouts) and raises cleanly so the Main
+   Agent marks the node "error" and logs the failure.
+2. Zero Personal Farmer Names: All UI dropdowns, DB display labels, APIs, and
+   LLM advisories must expose only "Area" + "City" (e.g., "Daurala Sugar Basin
+   Central", "Meerut") — never personal names.
+3. Cascading UI Controls: The bottom dock (#citySelect -> #farmerSelect) cascades
+   from the 11 cities down to clean Area names inside that city. No priority
+   dropdown exists in the UI; priority is selected dynamically by research-backed
+   field physics in Agent 3.
+4. High-Severity Verified Hazards Only: Main Agent alerts only on genuinely
+   active (<= 72h, iscurrent == "true"), cross-verified HIGH-severity threats.
+   Expired historical alerts (e.g., old cyclones with iscurrent == "false") are
+   rejected, and UI hazard banners stay hidden when alert_level == "NONE".
+
+--------------------------------------------------------------------------------
+2. END-TO-END WORKFLOW ARCHITECTURE (DAG)
+--------------------------------------------------------------------------------
+                              +----------------------------------------+
+                              |               Main Agent               |
+                              | (Errors, Anomalies & High-Severity     |
+                              |  GDACS/EONET + 14d Storm Cross-Check)  |
+                              +------+------------+------------+-------+
+                                     |            |            |
+[Start] --> [AI Agent 1] <-------> [DB] ------> [AI Agent 2] -> [AI Agent 3] --> [Output]
+             (5 URLs)   Compare    (SQLite)     (Refining +    (Rotation +       (Brief)
+                       new/delta               RF/DT Model)   Climate/Disasters
+                         only                                  via Ollama)
+
+Execution Sequence (phase2_backend/orchestrator.py -> MultiAgentOrchestrator):
+1. trigger ("Start"): Validates parcel zone_id from config/zone1_farmers_registry.json.
+2. AI Agent 1 (5 concurrent URL fetchers) + GDACS/EONET hazard prefetch:
+   - nasa_power (phase1_ingest/nasa_power_client.py): Daily NASA POWER AG/MERRA-2
+     T2M_MAX, T2M_MIN, T2M, PRECTOTCORR, ALLSKY_SFC_SW_DWN, RH2M, WS2M, GWETTOP,
+     GWETROOT, EVPTRNS + computed VPD (Tetens), GDD (base 5C), PAW, CWSI.
+   - live_weather (phase1_ingest/live_weather_bridge.py): Open-Meteo NRT past 3d
+     + 14d forecast including weather_code, wind_gusts_kmh, et0_fao_mm,
+     shortwave_radiation_sum (bridges NASA POWER's trailing lag).
+   - dem_terrain (phase1_ingest/terrain_soil_enricher.py): 8x8 Copernicus DEM 30m
+     elevation matrix, relief drop (m), mean slope (deg).
+   - soilgrids (phase1_ingest/terrain_soil_enricher.py): Live ISRIC SoilGrids
+     v2.0 (250m) clay, sand, silt, SOC (g/kg), pH at 0-5cm & 15-30cm.
+   - sentinel2 (phase1_ingest/sentinel2_stac_client.py): Copernicus Sentinel-2 L2A
+     via Element84 STAC API. Warped pixel-for-pixel via WarpedVRT into EPSG:3857
+     (Web Mercator) matching Esri World Imagery aerial tiles. Computes NDVI, NDWI
+     (Gao NIR-SWIR1 canopy/soil moisture), BSI (Bare Soil Index), vegetation-gated
+     bare soil %, cloud/shadow masking (SCL), and same-pass True Color RGB.
+3. db_persist ("DB (Zone 1)" — phase2_backend/delta_sync.py):
+   - Checks SQLite before making remote fetches. Upserts only missing/mismatched
+     telemetry rows or new Sentinel-2 EPSG:3857 scenes (reproj_version == 2).
+   - Shares 15-minute in-memory TTL caches across co-located 0.25-deg climate
+     cells and regional STAC metadata lookups.
+4. agent2_predict ("AI Agent 2" — phase2_backend/prediction_agent.py):
+   - Refines missing NASA CERES solar lag using live Open-Meteo radiation.
+   - Normalizes crop/soil aliases (Jaccard similarity tie-breaking covering 100%
+     of all 245 Zone 1 parcels).
+   - Runs PredictionAgent (RandomForestClassifier + DecisionTreeClassifier rules)
+     to output predicted stress driver, confidence %, plain-English DT reasons,
+     hard agronomic flags, 5-year NDVI/climate deltas, 14d stress, & NW/NE/SW/SE
+     quadrant diagnostics (np.nanmean safe against masked clouds).
+5. agent3_rotate ("Rotation Engine" — phase2_backend/rotation_engine.py):
+   - Auto-selects dominant priority (save_water | soil_n2 | pest_break |
+     cash_income) grounded in Western UP WEF-nexus economics (groundwater depth
+     penalty) and ranks Current Baseline + Top 3 Zone 1 empirical alternatives.
+6. agent4_ollama ("AI Agent 3" — phase2_backend/ollama_advisor.py):
+   - Sends compact grounded JSON facts to local Ollama (gemma3:4b, keep_alive
+     30m, num_ctx 1024, num_predict 240) to generate farmer summary, climate/
+     disaster alert, quadrant action, rotation rationale, and 7-day checklist.
+7. main_agent ("Main Agent" — phase2_backend/main_agent.py):
+   - Cross-verifies GDACS, NASA EONET, and 14d local severe weather; audits all
+     upstream stages for errors, thermal jumps (>12C), out-of-bounds NDVI,
+     extreme cloud cover (<50% valid pixels), pH/SOC anomalies, or low RF conf.
+
+--------------------------------------------------------------------------------
+3. FILE STRUCTURE & KEY SYMBOLS
+--------------------------------------------------------------------------------
+artifacts/
+  dt_stress_model.pkl               # DecisionTreeClassifier (max_depth=7)
+  rf_stress_model.pkl               # RandomForestClassifier (n_estimators=100, max_depth=10)
+  model_features.pkl                # Exact ordered training feature list
+  district_month_baselines.json     # 5-year (2021-2026) means per "District|Month"
+  rotation_scorecard.json           # Empirical ET, CWSI, healthy/drought % across 40 Zone 1 crops
+config/
+  settings.py                       # Typed Settings loaded from env / .env
+  zone1_farmers_registry.json       # 245 Zone 1 agricultural areas (city, area, bbox, crop, soil)
+  crop_rotation_kb.json             # Reference agronomic crop trait definitions
+data/db/
+  fieldshift.db                     # Pre-populated SQLite DB (245 parcels, 10,535+ telemetry rows)
+phase1_ingest/
+  biophysical_features.py           # compute_vpd_kpa, compute_gdd, compute_paw_and_cwsi, spectral indices
+  aerial_tile_fetcher.py            # Stitches Esri World Imagery z17 tiles in EPSG:3857
+  nasa_power_client.py              # fetch_nasa_power_daily
+  live_weather_bridge.py            # fetch_live_weather_bridge
+  terrain_soil_enricher.py          # fetch_dem_elevation_grid, fetch_soilgrids_profile
+  sentinel2_stac_client.py          # fetch_sentinel2_parcel_grid, check_latest_sentinel2_scene_meta
+  agent1_fetcher.py                 # load_farmers_registry, get_farmer_by_id
+phase2_backend/
+  build_artifacts.py                # Rebuilds artifacts/ from 230,125-row Meerut+Zone1 5yr CSVs
+  database.py                       # WAL-mode SQLAlchemy engine, init_db, safe column migrations
+  models.py                         # ORM: FarmParcel, DailyTelemetry, ParcelHeatmap, WorkflowRun
+  delta_sync.py                     # check_and_sync_{nasa_power,live_weather,dem,soil,sentinel2}
+  main_agent.py                     # MainSupervisorAgent (disaster watch + pipeline anomaly audit)
+  prediction_agent.py               # PredictionAgent (RF/DT) + Agent2StressPredictor (refining + quadrants)
+  rotation_engine.py                # RotationEngine + select_research_priority + Agent3RotationAdvisor
+  ollama_advisor.py                 # OllamaAgronomistAgent (gemma3:4b local HTTP /api/chat)
+  orchestrator.py                   # MultiAgentOrchestrator, ScheduledSyncAgent, seed_all_zone1_parcels
+  seed_zone1_db.py                  # Bulk Zone 1 climate + forecast seeder (58 deduplicated 0.25d cells)
+  monitor_app.py                    # FastAPI server serving monitor.html and REST endpoints
+phase3_frontend/
+  monitor.html                      # Single-file n8n canvas + EPSG:3857 raster composite viewer
+tests/
+  test_agent1_and_monitor.py
+  test_biophysical_features.py
+  test_phase2_agents.py             # 14 unit, parity, DB-cache & API integration tests total
+
+--------------------------------------------------------------------------------
+4. VERIFIED BENCHMARKS & PARITY
+--------------------------------------------------------------------------------
+Dataset: 230,125 daily Zone 1 rows (Train 2021-2024: 144,625 | Test 2025-2026: 85,500)
+- Random Forest Future Test Accuracy (2025-2026): 92.88% (Weighted F1: 92.86%)
+  * Extreme Heat & Soil Moisture Deficit: 100.00% Prec / 100.00% Rec (n=11,786)
+  * High Temperature (>35C): 100.00% Prec / 100.00% Rec (n=13,871)
+  * Root-Zone Soil Drought: 99.95% Prec / 99.99% Rec (n=10,813)
+- Decision Tree Explainer Future Test Accuracy: 89.73%
+- End-to-End PredictionAgent.predict() Serving Parity (n=1,000): 100.00% vs raw RF
+- Biophysical Equation Diff vs Census CSV: VPD max 0.0005, GDD 0.0000, CWSI 0.0004
+- Sentinel-2 EPSG:3857 vs Esri Aerial Aspect Ratio Divergence: 0.00000000
+
+--------------------------------------------------------------------------------
+5. DATABASE TABLES & CRITICAL SCHEMA DETAILS (data/db/fieldshift.db)
+--------------------------------------------------------------------------------
+SQLite runs in WAL mode with busy_timeout=5000 (auto-migrated in database.py).
+- farm_parcels: 245 rows (farmer_id PK, district, bbox_json, soil_texture, current_rotation, soilgrids_json)
+- daily_telemetry: unique(farmer_id, date); includes source (nasa_nrt | live_forecast),
+  temp_{max,min,mean}_c, rainfall_mm, relative_humidity_pct, solar_irradiance_mj,
+  wind_speed_ms, wind_gusts_kmh, weather_code, et0_fao_mm, surface_wetness,
+  rootzone_wetness, et_flux, vpd_kpa, gdd_base5, cwsi, heat_stress_flag, frost_risk_flag.
+  NOTE: Persisting et0_fao_mm, wind_gusts_kmh, and weather_code is required so DB-cached
+  live_forecast runs compute exact 7d ET0 water deficit and 14d storm alerts identically.
+- parcel_heatmaps: unique(farmer_id, scene_id); stores EPSG:3857 ndvi/ndwi/bsi JSON grids
+  (null for SCL cloud-masked pixels) + elevation_json + reproj_version=2 in summary_json.
+- workflow_runs: audit log storing prediction_json, rotations_json, ai_advice_json,
+  main_audit_json, node_states_json.
+
+--------------------------------------------------------------------------------
+6. FASTAPI ENDPOINTS & RUNTIME COMMANDS
+--------------------------------------------------------------------------------
+GET  /                                      -> Serves phase3_frontend/monitor.html
+GET  /api/health                            -> DB counts, Ollama status, scheduler state
+GET  /api/zone1/cities                      -> Aggregate stats per city (11 cities)
+GET  /api/zones?city=&q=                    -> Lists Zone 1 areas (City & Area only)
+GET  /api/zones/{zone_id}/telemetry?days=30 -> Persisted NASA + Open-Meteo daily records
+GET  /api/zones/{zone_id}/heatmap           -> Stored Sentinel-2 grids & DEM elevation
+GET  /api/zones/{zone_id}/rotations         -> 4 ranked crop rotations + priority rationale
+GET  /api/zones/{zone_id}/aerial.jpg        -> Stitched z17 Esri aerial JPEG in EPSG:3857
+GET  /api/zones/{zone_id}/sentinel_rgb.jpg  -> Same-pass Sentinel-2 True Color RGB (EPSG:3857)
+POST /api/workflow/run?farmer_id=...        -> Triggers background DAG run
+GET  /api/workflow/status?load_cached_for=  -> Polls live DAG node states or hydrates DB run
+GET  /api/workflow/node/{node_id}           -> Full output payload for inspector drawer
+POST /api/scheduler/toggle                  -> Toggles 6h round-robin auto-sync thread
+
+CLI Commands (from repo root):
+- Run tests:       pytest -v                        (14 passed in ~5.8s)
+- Start UI/API:    python -m uvicorn phase2_backend.monitor_app:app --host 127.0.0.1 --port 8000
+- Seed Zone 1 DB:  python -m phase2_backend.seed_zone1_db
+- Rebuild Models:  python -m phase2_backend.build_artifacts
+- Start Ollama:    ollama serve  (model: gemma3:4b on http://127.0.0.1:11434)
+================================================================================

@@ -1,0 +1,10 @@
+[project]
+name = "fieldshift"
+version = "0.1.0"
+description = "NASA Space Apps & Research Grade Multi-Resolution Agricultural Digital Twin for Zone 1 UP"
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

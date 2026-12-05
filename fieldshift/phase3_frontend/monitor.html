@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Field Shift — Workflow</title>
+  <style>
+    :root {
+      --canvas-bg: #1c1c1e;
+      --canvas-dot: #2e2e33;
+      --node-bg: #2b2b2f;
+      --node-border: #52525b;
+      --node-hover: #71717a;
+      --text: #e4e4e7;
+      --muted: #a1a1aa;
+      --wire: #9ca3af;
+      --wire-ok: #22c55e;
+      --wire-run: #ff6d5a;
+      --n8n-coral: #ff6d5a;
+      --n8n-coral-hover: #ff5640;
+      --ok: #22c55e;
+      --warn: #eab308;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background-color: var(--canvas-bg);
+      background-image: radial-gradient(var(--canvas-dot) 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      color: var(--text);
+      font-family: "Open Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+    }
+
+    #stageWrap {
+      position: relative; width: 100vw; height: 100vh; overflow: auto;
+      display: grid; place-items: center;
+    }
+    #workflow {
+      position: relative; width: 1340px; height: 645px; flex-shrink: 0;
+    }
+    svg#wires {
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;
+    }
+
+    /* Wires */
+    .edge { fill: none; stroke: var(--wire); stroke-width: 1.8; transition: stroke 0.2s; }
+    .edge.dashed { stroke-dasharray: 5 5; stroke: #8e8e98; }
+    .edge.supervisor { stroke-dasharray: 4 4; stroke: #a78bfa; opacity: 0.78; }
+    .edge.loop { stroke: #38bdf8; stroke-dasharray: 4 3; opacity: 0.85; }
+    .edge.done { stroke: var(--wire-ok); }
+    .edge.active { stroke: var(--wire-run); stroke-dasharray: 6 4; animation: march 0.6s linear infinite; }
+    @keyframes march { to { stroke-dashoffset: -20; } }
+    .edge-label {
+      fill: #a1a1aa; font-size: 10px; font-weight: 600;
+      paint-order: stroke; stroke: var(--canvas-bg); stroke-width: 4px;
+    }
+
+    /* Generic Node Wrapper */
+    .n8n-node {
+      position: absolute; z-index: 3; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .box {
+      position: relative;
+      background: var(--node-bg);
+      border: 1.5px solid var(--node-border);
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s;
+    }
+    .n8n-node:hover .box { border-color: var(--node-hover); transform: translateY(-1px); }
+    .n8n-node.selected .box { border-color: #d4d4d8; box-shadow: 0 0 0 3px rgba(255,255,255,0.12); }
+    .n8n-node.status-running .box { border-color: var(--n8n-coral); box-shadow: 0 0 0 3px rgba(255,109,90,0.25); }
+    .n8n-node.status-success .box { border-color: #3f9c62; }
+    .n8n-node.status-degraded .box { border-color: var(--warn); }
+    .n8n-node.status-error .box { border-color: var(--err); }
+
+    /* n8n Shapes */
+    .shape-trigger { width: 76px; height: 74px; border-radius: 34px 10px 10px 34px; }
+    .shape-square  { width: 74px; height: 74px; border-radius: 10px; }
+    .shape-agent   {
+      width: 224px; height: 74px; border-radius: 10px;
+      padding: 0 16px; justify-content: flex-start; gap: 12px;
+    }
+    .shape-supervisor {
+      width: 256px; height: 70px; border-radius: 10px;
+      padding: 0 16px; justify-content: flex-start; gap: 12px;
+      border-color: #7c3aed;
+    }
+    .shape-circle  { width: 64px; height: 64px; border-radius: 50%; }
+
+    .bolt {
+      position: absolute; left: -19px; top: 50%; transform: translateY(-50%);
+      color: #ef4444; font-size: 13px;
+    }
+
+    .port-in, .port-out {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 9px; height: 9px; border-radius: 50%;
+      background: #9ca3af; border: 1.5px solid var(--canvas-bg);
+    }
+    .port-in { left: -5px; }
+    .port-out { right: -5px; }
+
+    .agent-subports {
+      position: absolute; bottom: -5px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; pointer-events: none;
+    }
+    .subport {
+      position: relative; width: 9px; height: 9px; background: #a1a1aa;
+      transform: rotate(45deg); border: 1px solid var(--canvas-bg);
+    }
+    .subport-text {
+      position: absolute; bottom: -18px; left: 0; right: 0;
+      display: flex; justify-content: space-between; padding: 0 4px;
+      font-size: 9px; color: #8e8e98; pointer-events: none;
+    }
+    .sub-top-tag {
+      font-size: 9.5px; color: #8e8e98; margin-bottom: 4px;
+    }
+
+    .badge-dot {
+      position: absolute; right: 4px; bottom: 4px;
+      width: 16px; height: 16px; border-radius: 50%;
+      display: none; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 800; color: #09090b;
+    }
+    .status-success .badge-dot  { display: flex; background: var(--ok); }
+    .status-degraded .badge-dot { display: flex; background: var(--warn); }
+    .status-error .badge-dot    { display: flex; background: var(--err); color: #fff; }
+    .status-running .badge-dot  {
+      display: flex; background: transparent; border: 2px solid var(--n8n-coral);
+      border-top-color: transparent; animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .lbl-wrap { margin-top: 7px; text-align: center; max-width: 145px; }
+    .lbl-title { font-size: 12px; font-weight: 600; color: #f4f4f5; line-height: 1.25; }
+    .lbl-sub { font-size: 10px; color: var(--muted); margin-top: 2px; line-height: 1.2; }
+    .agent-title { font-size: 13px; font-weight: 600; color: #f4f4f5; }
+    .agent-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; line-height: 1.2; }
+
+    /* Minimal floating execution bar */
+    .exec-dock {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 20;
+      display: flex; align-items: center; gap: 8px;
+      background: #27272a; border: 1px solid #3f3f46; border-radius: 10px;
+      padding: 6px 8px; box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    }
+    .exec-dock select, .exec-dock button {
+      background: #18181b; color: #e4e4e7; border: 1px solid #3f3f46;
+      border-radius: 6px; padding: 7px 10px; font-size: 12px; cursor: pointer;
+    }
+    .exec-dock button#runBtn {
+      background: var(--n8n-coral); border-color: var(--n8n-coral);
+      color: #fff; font-weight: 700; padding: 7px 14px;
+    }
+    .exec-dock button#runBtn:hover { background: var(--n8n-coral-hover); }
+    .exec-dock button#runBtn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .exec-meta { font-size: 11px; color: var(--muted); padding: 0 6px; white-space: nowrap; }
+
+    /* Slide-over Inspector Drawer */
+    #drawer {
+      position: fixed; top: 14px; right: 14px; bottom: 14px; width: 455px; z-index: 30;
+      background: #222226; border: 1px solid #3f3f46; border-radius: 10px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+      display: none; flex-direction: column; overflow: hidden;
+    }
+    #drawer.open { display: flex; }
+    .drawer-head {
+      padding: 12px 14px; border-bottom: 1px solid #3f3f46;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-body {
+      padding: 12px 14px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px;
+    }
+    .close-btn {
+      background: transparent; border: none; color: #a1a1aa; font-size: 16px; cursor: pointer; padding: 2px 6px;
+    }
+    .close-btn:hover { color: #fff; }
+    .vis-box { background: #18181b; border: 1px solid #3f3f46; border-radius: 8px; padding: 10px; }
+    .field-stage {
+      position: relative; width: 100%; aspect-ratio: 78 / 76;
+      border-radius: 6px; overflow: hidden; background: #09090b; border: 1px solid #3f3f46;
+    }
+    .field-stage img.aerial-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: block;
+    }
+    .field-stage canvas.heatmap-layer {
+      position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: auto; cursor: crosshair;
+    }
+    .quad-overlay {
+      position: absolute; inset: 0; pointer-events: none;
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+    }
+    .quad-overlay div {
+      border: 1px dashed rgba(255,255,255,0.28); padding: 4px 6px;
+      font-size: 9.5px; font-weight: 700; color: rgba(255,255,255,0.82);
+      text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+    }
+    .hover-hud {
+      position: absolute; left: 8px; bottom: 8px; pointer-events: none;
+      background: rgba(9,9,11,0.85); border: 1px solid #3f3f46; border-radius: 5px;
+      padding: 3px 7px; font-size: 10.5px; color: #f4f4f5;
+    }
+    .scale-chip {
+      position: absolute; right: 8px; bottom: 8px; pointer-events: none;
+      background: rgba(9,9,11,0.80); border: 1px solid #3f3f46; border-radius: 5px;
+      padding: 2px 6px; font-size: 10px; color: #d4d4d8;
+    }
+    .overlay-controls {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 8px; font-size: 11px; color: var(--muted);
+    }
+    .overlay-controls input[type="range"] { flex: 1; accent-color: var(--n8n-coral); }
+    .legend-bar { height: 7px; border-radius: 4px; margin-top: 8px; border: 1px solid #3f3f46; }
+    .legend-labels {
+      display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 3px;
+    }
+    .tabs { display: flex; gap: 5px; margin-bottom: 8px; flex-wrap: wrap; }
+    .tabs button {
+      background: #27272a; color: #d4d4d8; border: 1px solid #3f3f46;
+      border-radius: 5px; padding: 4px 8px; font-size: 10.5px; cursor: pointer;
+    }
+    .tabs button.active { background: var(--n8n-coral); border-color: var(--n8n-coral); color: #fff; font-weight: 600; }
+    pre.json-view {
+      margin: 0; background: #141417; border: 1px solid #3f3f46; border-radius: 6px;
+      padding: 10px; font-size: 11px; color: #d4d4d8; overflow: auto;
+      white-space: pre-wrap; word-break: break-word; user-select: text;
+    }
+    .rot-row { padding: 7px 9px; border-radius: 6px; border: 1px solid #3f3f46; background: #1c1c20; margin-bottom: 6px; font-size: 11.5px; }
+    .rot-row.top { border-color: var(--ok); }
+    .quad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+    .quad-item { background: #1c1c20; border: 1px solid #3f3f46; border-radius: 6px; padding: 6px 8px; font-size: 11px; }
+    .ai-text p, .ai-text li { margin: 5px 0; font-size: 12px; line-height: 1.45; }
+    .pill { display:inline-block; padding:2px 7px; border-radius:4px; font-size:10px; font-weight:700; margin-right:5px; }
+    .pill.ok { background:#14532d; color:#86efac; }
+    .pill.warn { background:#713f12; color:#fde047; }
+    .pill.err { background:#7f1d1d; color:#fca5a5; }
+  </style>
+</head>
+<body>
+  <div id="stageWrap">
+    <div id="workflow">
+      <svg id="wires"></svg>
+
+      <!-- TOP SUPERVISOR: Main Agent (Errors, Unusual Data & Nearby Disaster Radar) -->
+      <div class="n8n-node" data-id="main_agent" style="left: 560px; top: 24px;">
+        <div class="box shape-supervisor">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="1.8"><path d="M12 2L3 7v6c0 5.5 3.8 10.6 9 12 5.2-1.4 9-6.5 9-12V7l-9-5z"/><path d="M12 8v4"/><circle cx="12" cy="15.5" r="0.8" fill="#c4b5fd"/></svg>
+          <div>
+            <div class="agent-title">Main Agent</div>
+            <div class="agent-sub" id="sub-main_agent">Supervisor &amp; Disasters</div>
+          </div>
+          <div class="agent-subports" style="left:28px;right:28px;">
+            <span class="subport" data-sub="sup_a1"></span>
+            <span class="subport" data-sub="sup_a2"></span>
+            <span class="subport" data-sub="sup_a3"></span>
+          </div>
+          <span class="badge-dot"></span>
+        </div>
+      </div>
+
+      <!-- 1. Start Trigger -->
+      <div class="n8n-node" data-id="trigger" style="left: 44px; top: 205px;">
+        <div class="box shape-trigger">
+          <span class="bolt">⚡</span>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e4e4e7" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+          <span class="port-out"></span>
+          <span class="badge-dot"></span>
+        </div>
+        <div class="lbl-wrap">
+          <div class="lbl-title">Start</div>
+          <div class="lbl-sub" id="sub-trigger">6h Auto + Manual</div>
+        </div>
+      </div>
+
+      <!-- 2. AI AGENT 1: 5 Essential URL Fetchers + DB Sync -->
+      <div class="n8n-node" data-id="agent1_hub" data-inspect="sentinel2" style="left: 185px; top: 205px;">
+        <div class="box shape-agent">
+          <span class="port-in"></span>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f4f4f5" stroke-width="1.7"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4"/><circle cx="9" cy="13" r="1.2" fill="#f4f4f5"/><circle cx="15" cy="13" r="1.2" fill="#f4f4f5"/><path d="M9 16.5h6"/></svg>
+          <div>
+            <div class="agent-title">AI Agent 1</div>
+            <div class="agent-sub" id="sub-agent1_hub">Essential Fetcher</div>
+          </div>
+          <span class="port-out"></span>
+          <div class="agent-subports">
+            <span class="subport" data-sub="a1_nasa"></span>
+            <span class="subport" data-sub="a1_live"></span>
+            <span class="subport" data-sub="a1_dem"></span>
+            <span class="subport" data-sub="a1_soil"></span>
+            <span class="subport" data-sub="a1_s2"></span>
+          </div>
+          <span class="badge-dot"></span>
+        </div>
+        <div class="subport-text">
+          <span>NASA</span><span>Live</span><span>DEM</span><span>Soil</span><span>S2 10m</span>
+        </div>
+      </div>
+
+      <!-- 5 Circular URL Fetchers -->
+      <div class="n8n-node" data-id="nasa_power" style="left: 72px; top: 382px;">
+        <div class="sub-top-tag">URL Fetcher</div>
+        <div class="box shape-circle">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/></svg>
+          <span class="badge-dot"></span>
+        </div>
+        <div class="lbl-wrap">
+          <div class="lbl-title">NASA POWER</div>
+          <div class="lbl-sub" id="sub-nasa_power">Climate/Wetness</div>
+        </div>
+      </div>
+
+      <div class="n8n-node" data-id="live_weather" style="left: 162px; top: 474px;">
+        <div class="sub-top-tag">URL Fetcher</div>
+        <div class="box shape-circle">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/></svg>
+          <span class="badge-dot"></span>
+        </div>
+        <div class="lbl-wrap">
+          <div class="lbl-title">Open-Meteo</div>
+          <div class="lbl-sub" id="sub-live_weather">14d Bridge</div>
+        </div>
+      </div>
+
+      <div class="n8n-node" data-id="dem_terrain" style="left: 252px; top: 382px;">
+        <div class="sub-top-tag">URL Fetcher</div>
+        <div class="box shape-circle">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/></svg>
+          <span class="badge-dot"></span>
+        </div>
+        <div class="lbl-wrap">
+          <div class="lbl-title">Copernicus DEM</div>
+          <div class="lbl-sub" id="sub-dem_terrain">30m Relief</div>
+        </div>
+      </div>
+
+      <div class="n8n-node" data-id="soilgrids" style="left: 342px; top: 474px;">
+        <div class="sub-top-tag">URL Fetcher</div>
+        <div class="box shape-circle">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/></svg>
+          <span class="badge-dot"></span>
+        </div>
+        <div class="lbl-wrap">
+          <div class="lbl-title">ISRIC SoilGrids</div>
+          <div class="lbl-sub" id="sub-soilgrids">250m Real Soil</div>
+        </div>
+      </div>
+
+      <div class="n8n-node" data-id="sentinel2" style="left: 432px; top: 382px;">
+        <div class="sub-top-tag">URL Fetcher</div>
+        <div class="box shape-circle">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/></svg>
+          <span class="badge-dot"></span>
+        </div>
+        <div class="lbl-wrap">
+          <div class="lbl-title">Sentinel-2 10m</div>
+          <div class="lbl-sub" id="sub-sentinel2">EPSG:3857 Grids</div>
+        </div>
+      </div>
+
+      <!-- 3. DB (Full Zone 1 Store & New-Data Compare) -->
+      <div class="n8n-node" data-id="db_persist" style="left: 470px; top: 205px;">
+        <div class="box shape-square">
+          <span class="port-in"></span>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.7"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>
+          <span class="port-out"></span>
+          <span class="badge-dot"></span>
+        </div>
+        <div class="lbl-wrap">
+          <div class="lbl-title">DB (Zone 1)</div>
+          <div class="lbl-sub" id="sub-db_persist">fieldshift.db</div>
+        </div>
+      </div>
+
+      <!-- 4. AI AGENT 2: Data Processing / Refining + RF/DT Prediction Algorithm -->
+      <div class="n8n-node" data-id="agent2_predict" style="left: 610px; top: 205px;">
+        <div class="box shape-agent">
+          <span class="port-in"></span>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f4f4f5" stroke-width="1.7"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4"/><circle cx="9" cy="13" r="1.2" fill="#f4f4f5"/><circle cx="15" cy="13" r="1.2" fill="#f4f4f5"/><path d="M9 16.5h6"/></svg>
+          <div>
+            <div class="agent-title">AI Agent 2</div>
+            <div class="agent-sub" id="sub-agent2_predict">Data Refining + ML</div>
+          </div>
+          <span class="port-out"></span>
+          <div class="agent-subports">
+            <span class="subport" data-sub="a2_mem"></span>
+            <span class="subport" data-sub="a2_tool"></span>
+          </div>
+          <span class="badge-dot"></span>
+        </div>
+        <div class="subport-text">
+          <span>5yr Baselines</span><span>RF/DT Algo</span>
+        </div>
+      </div>
+
+      <div class="n8n-node" data-id="sub_archive" data-inspect="agent2_predict" style="left: 600px; top: 382px;">
+        <div class="sub-top-tag">Artifacts</div>
+        <div class="box shape-circle">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="1.6"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6"/></svg>
+          <span class="badge-dot"></span>
+        </div>
+        <div class="lbl-wrap">
+          <div class="lbl-title">5yr Baselines</div>
+          <div class="lbl-sub">230k Rows</div>
+        </div>
+      </div>
+
+      <div class="n8n-node" data-id="sub_quad" data-inspect="agent2_predict" style="left: 720px; top: 382px;">
+        <div class="sub-top-tag">Algorithm</div>
+        <div class="box shape-circle">
+          <span style="font-family:monospace;font-size:17px;font-weight:700;color:#f59e0b;">{ }</span>
+          <span class="badge-dot"></span>
+        </div>
+        <div class="lbl-wrap">
+          <div class="lbl-title">RF/DT Predictor</div>
+          <div class="lbl-sub">92.9% Test Acc</div>
+        </div>
+      </div>
+
+      <!-- 5. AI AGENT 3: Rotation, Climate Change & Disasters -> Farmer Advisory -->
+      <div class="n8n-node" data-id="agent4_ollama" style="left: 905px; top: 205px;">
+        <div class="box shape-agent">
+          <span class="port-in"></span>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f4f4f5" stroke-width="1.7"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4"/><circle cx="9" cy="13" r="1.2" fill="#f4f4f5"/><circle cx="15" cy="13" r="1.2" fill="#f4f4f5"/><path d="M9 16.5h6"/></svg>
+          <div>
+            <div class="agent-title">AI Agent 3</div>
+            <div class="agent-sub" id="sub-agent4_ollama">Rotation &amp; Climate</div>
+          </div>
+          <span class="port-out"></span>
+          <div class="agent-subports">
+            <span class="subport" data-sub="a3_model"></span>
+            <span class="subport" data-sub="a3_rot"></span>
+            <span class="subport" data-sub="a3_parser"></span>
+          </div>
+          <span class="badge-dot"></span>
+        </div>
+        <div class="subport-text">
+          <span>Model</span><span>Rotation</span><span>Parser</span>
+        </div>
+      </div>
+
+      <div class="n8n-node" data-id="sub_ollama" data-inspect="agent4_ollama" style="left: 845px; top: 382px;">
+        <div class="sub-top-tag">Chat Model</div>
+        <div class="box shape-circle">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e4e4e7" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><text x="12" y="15.5" text-anchor="middle" font-size="9" fill="#e4e4e7" stroke="none" font-family="sans-serif" font-weight="700">OL</text></svg>
+          <span class="badge-dot"></span>
+        </div>
+        <div class="lbl-wrap">
+          <div class="lbl-title">Ollama</div>
+          <div class="lbl-sub">gemma3:4b</div>
+        </div>
+      </div>
+
+      <div class="n8n-node" data-id="agent3_rotate" style="left: 965px; top: 382px;">
+        <div class="sub-top-tag">Tool</div>
+        <div class="box shape-circle">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.8"><path d="M12 2v20"/><path d="M4 7h12l2-2-2-2H4z"/><path d="M20 13H8l-2 2 2 2h12z"/></svg>
+          <span class="badge-dot"></span>
+        </div>
+        <div class="lbl-wrap">
+          <div class="lbl-title">Rotation Engine</div>
+          <div class="lbl-sub" id="sub-agent3_rotate">11-Dist Scorecard</div>
+        </div>
+      </div>
+
+      <div class="n8n-node" data-id="sub_parser" data-inspect="main_agent" style="left: 1085px; top: 474px;">
+        <div class="sub-top-tag">Disaster Feed</div>
+        <div class="box shape-circle">
+          <span style="font-family:monospace;font-size:15px;font-weight:700;color:#c4b5fd;">⚡!</span>
+          <span class="badge-dot"></span>
+        </div>
+        <div class="lbl-wrap">
+          <div class="lbl-title">GDACS / EONET</div>
+          <div class="lbl-sub">Cyclone &amp; Storm</div>
+        </div>
+      </div>
+
+      <!-- 6. Output -->
+      <div class="n8n-node" data-id="respond" data-inspect="agent4_ollama" style="left: 1205px; top: 205px;">
+        <div class="box shape-square">
+          <span class="port-in"></span>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.8"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+          <span class="badge-dot"></span>
+        </div>
+        <div class="lbl-wrap">
+          <div class="lbl-title">Output</div>
+          <div class="lbl-sub">Farmer Brief</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Floating Execution Dock -->
+  <div class="exec-dock">
+    <select id="citySelect" title="Zone 1 City"></select>
+    <select id="farmerSelect" title="Area inside City"></select>
+    <button id="schedBtn">Auto: ON</button>
+    <button id="runBtn">Execute workflow</button>
+    <span class="exec-meta" id="execMeta">Idle</span>
+  </div>
+
+  <!-- Click-to-Inspect Slide Drawer -->
+  <aside id="drawer">
+    <div class="drawer-head">
+      <div>
+        <div id="dTitle" style="font-size:13.5px;font-weight:700;">Node Output</div>
+        <div id="dSub" style="font-size:11px;color:var(--muted);"></div>
+      </div>
+      <button class="close-btn" id="closeDrawer">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div id="dVisual" class="vis-box" style="display:none;"></div>
+      <pre id="dJson" class="json-view">{}</pre>
+    </div>
+  </aside>
+
+  <script>
+    const workflow = document.getElementById("workflow");
+    const wiresSvg = document.getElementById("wires");
+    const citySelect = document.getElementById("citySelect");
+    const farmerSelect = document.getElementById("farmerSelect");
+    const runBtn = document.getElementById("runBtn");
+    const schedBtn = document.getElementById("schedBtn");
+    const execMeta = document.getElementById("execMeta");
+    const drawer = document.getElementById("drawer");
+    const dTitle = document.getElementById("dTitle");
+    const dSub = document.getElementById("dSub");
+    const dVisual = document.getElementById("dVisual");
+    const dJson = document.getElementById("dJson");
+
+    let selectedId = null;
+    let activeRunZoneId = null;
+
+    const MAIN_EDGES = [
+      ["trigger", "agent1_hub", ""],
+      ["agent1_hub", "db_persist", "5 URLs"],
+      ["db_persist", "agent2_predict", "DB -> ML"],
+      ["agent2_predict", "agent4_ollama", "Diagnosis"],
+      ["agent4_ollama", "respond", "Action Plan"]
+    ];
+
+    const SUB_EDGES = [
+      ["a1_nasa", "nasa_power"],
+      ["a1_live", "live_weather"],
+      ["a1_dem", "dem_terrain"],
+      ["a1_soil", "soilgrids"],
+      ["a1_s2", "sentinel2"],
+      ["a2_mem", "sub_archive"],
+      ["a2_tool", "sub_quad"],
+      ["a3_model", "sub_ollama"],
+      ["a3_rot", "agent3_rotate"],
+      ["a3_parser", "sub_parser"]
+    ];
+
+    const SUPERVISOR_EDGES = [
+      ["sup_a1", "agent1_hub"],
+      ["sup_a2", "agent2_predict"],
+      ["sup_a3", "agent4_ollama"]
+    ];
+
+    function boxCenterPort(nodeId, side) {
+      const wr = workflow.getBoundingClientRect();
+      const el = workflow.querySelector(`[data-id="${nodeId}"] .box`);
+      const r = el.getBoundingClientRect();
+      const x = side === "left" ? r.left - wr.left : side === "right" ? r.right - wr.left : r.left + r.width / 2 - wr.left;
+      const y = side === "top" ? r.top - wr.top : side === "bottom" ? r.bottom - wr.top : r.top + r.height / 2 - wr.top;
+      return { x, y };
+    }
+
+    function drawWires(state) {
+      wiresSvg.innerHTML = "";
+      const wr = workflow.getBoundingClientRect();
+
+      // Main left-to-right backbone
+      for (const [src, dst, label] of MAIN_EDGES) {
+        const p1 = boxCenterPort(src, "right");
+        const p2 = boxCenterPort(dst, "left");
+        const dx = Math.max(30, Math.abs(p2.x - p1.x) * 0.45);
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M ${p1.x} ${p1.y} C ${p1.x + dx} ${p1.y}, ${p2.x - dx} ${p2.y}, ${p2.x} ${p2.y}`);
+        const sSt = getEffectiveStatus(src, state);
+        const dSt = getEffectiveStatus(dst, state);
+        let cls = "edge";
+        if (dSt === "running") cls += " active";
+        else if ((sSt === "success" || sSt === "degraded") && (dSt === "success" || dSt === "degraded")) cls += " done";
+        path.setAttribute("class", cls);
+        wiresSvg.appendChild(path);
+
+        if (label) {
+          const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          txt.setAttribute("x", (p1.x + p2.x) / 2);
+          txt.setAttribute("y", (p1.y + p2.y) / 2 - 7);
+          txt.setAttribute("text-anchor", "middle");
+          txt.setAttribute("class", "edge-label");
+          txt.textContent = label;
+          wiresSvg.appendChild(txt);
+        }
+      }
+
+      // Bidirectional DB compare arc: DB <-> AI Agent 1 ("Compare DB for new data only")
+      const dbTop = boxCenterPort("db_persist", "top");
+      const a1Top = boxCenterPort("agent1_hub", "top");
+      const arc = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      arc.setAttribute("d", `M ${dbTop.x - 10} ${dbTop.y} Q ${(dbTop.x + a1Top.x)/2} ${dbTop.y - 46} ${a1Top.x + 25} ${a1Top.y}`);
+      arc.setAttribute("class", "edge loop");
+      wiresSvg.appendChild(arc);
+      const loopLbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      loopLbl.setAttribute("x", (dbTop.x + a1Top.x) / 2 + 8);
+      loopLbl.setAttribute("y", dbTop.y - 28);
+      loopLbl.setAttribute("text-anchor", "middle");
+      loopLbl.setAttribute("class", "edge-label");
+      loopLbl.textContent = "Compare new only";
+      wiresSvg.appendChild(loopLbl);
+
+      // Supervisor edges from Main Agent down to Agent 1, Agent 2, Agent 3
+      for (const [subKey, targetId] of SUPERVISOR_EDGES) {
+        const portEl = workflow.querySelector(`.subport[data-sub="${subKey}"]`);
+        const pr = portEl.getBoundingClientRect();
+        const p1 = { x: pr.left + pr.width / 2 - wr.left, y: pr.bottom - wr.top };
+        const p2 = boxCenterPort(targetId, "top");
+        const dy = Math.abs(p2.y - p1.y) * 0.52;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M ${p1.x} ${p1.y} C ${p1.x} ${p1.y + dy}, ${p2.x} ${p2.y - dy}, ${p2.x} ${p2.y}`);
+        path.setAttribute("class", "edge supervisor");
+        wiresSvg.appendChild(path);
+      }
+
+      // Dashed downward curves from AI Agent subports to circular sub-nodes
+      for (const [subKey, targetId] of SUB_EDGES) {
+        const portEl = workflow.querySelector(`.subport[data-sub="${subKey}"]`);
+        const pr = portEl.getBoundingClientRect();
+        const p1 = { x: pr.left + pr.width / 2 - wr.left, y: pr.bottom - wr.top };
+        const p2 = boxCenterPort(targetId, "top");
+        const dy = Math.abs(p2.y - p1.y) * 0.55;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M ${p1.x} ${p1.y} C ${p1.x} ${p1.y + dy}, ${p2.x} ${p2.y - dy}, ${p2.x} ${p2.y}`);
+        path.setAttribute("class", "edge dashed");
+        wiresSvg.appendChild(path);
+      }
+    }
+
+    function getEffectiveStatus(id, state) {
+      if (state.nodes[id]) return state.nodes[id].status;
+      if (id === "agent1_hub") {
+        const a1 = ["nasa_power", "live_weather", "dem_terrain", "soilgrids", "sentinel2"]
+          .map(k => (state.nodes[k] || {}).status || "idle");
+        if (a1.includes("running")) return "running";
+        if (a1.includes("error")) return "error";
+        if (a1.every(s => s === "idle")) return "idle";
+        if (a1.includes("degraded")) return "degraded";
+        return "success";
+      }
+      const map = {
+        sub_archive: (state.nodes.agent2_predict || {}).status,
+        sub_quad: (state.nodes.agent2_predict || {}).status,
+        sub_ollama: (state.nodes.agent4_ollama || {}).status,
+        sub_parser: (state.nodes.main_agent || {}).status,
+        respond: (state.nodes.agent4_ollama || {}).status
+      };
+      return map[id] || "idle";
+    }
+
+    function applyState(state) {
+      if (state.active_farmer_id) activeRunZoneId = state.active_farmer_id;
+      const a1Lat = ["nasa_power", "live_weather", "dem_terrain", "soilgrids", "sentinel2"]
+        .reduce((acc, k) => acc + Number(((state.nodes[k] || {}).latency_ms) || 0), 0);
+
+      workflow.querySelectorAll(".n8n-node").forEach(el => {
+        const id = el.dataset.id;
+        const nd = state.nodes[id];
+        const status = getEffectiveStatus(id, state);
+        el.classList.remove("status-idle", "status-running", "status-success", "status-degraded", "status-error", "selected");
+        el.classList.add(`status-${status}`);
+        if (selectedId === id) el.classList.add("selected");
+
+        const dot = el.querySelector(".badge-dot");
+        if (dot) dot.textContent = status === "success" ? "✓" : status === "degraded" ? "!" : status === "error" ? "×" : "";
+
+        const subEl = document.getElementById(`sub-${id}`);
+        if (subEl) {
+          if (id === "agent1_hub" && a1Lat > 0) subEl.textContent = `${a1Lat.toFixed(0)} ms (5 URLs)`;
+          else if (nd && nd.latency_ms !== null) subEl.textContent = `${nd.latency_ms} ms`;
+        }
+      });
+
+      if (state.scheduler) {
+        schedBtn.textContent = `Auto: ${state.scheduler.enabled ? "ON" : "OFF"}`;
+      }
+      runBtn.disabled = state.status === "running";
+      execMeta.textContent = state.status === "running"
+        ? "Running..."
+        : state.total_duration_ms
+          ? `Done ${(state.total_duration_ms / 1000).toFixed(1)}s`
+          : "Idle";
+
+      requestAnimationFrame(() => drawWires(state));
+    }
+
+    function colorScale(val, min, max, mode) {
+      const t = Math.max(0, Math.min(1, (val - min) / (max - min || 1)));
+      if (mode === "ndwi") return [Math.round(210 * (1 - t)), Math.round(140 + 70 * t), Math.round(60 + 195 * t)];
+      if (mode === "bsi") return [Math.round(30 + 215 * t), Math.round(120 + 50 * t), Math.round(45 * (1 - t))];
+      if (mode === "dem") return [Math.round(30 + 200 * t), Math.round(90 + 130 * t), Math.round(160 - 70 * t)];
+      if (t < 0.5) return [220, Math.round(60 + 165 * (t * 2)), 50];
+      return [Math.round(220 * (1 - (t - 0.5) * 2) + 20), Math.round(225 - 35 * (t - 0.5) * 2), Math.round(50 + 60 * (t - 0.5) * 2)];
+    }
+
+    function paintCanvas(cid, matrix, min, max, mode) {
+      const c = document.getElementById(cid);
+      if (!c) return;
+      const rows = matrix.length, cols = matrix[0].length;
+      const off = document.createElement("canvas");
+      off.width = cols; off.height = rows;
+      const octx = off.getContext("2d");
+      const img = octx.createImageData(cols, rows);
+      for (let r = 0; r < rows; r++) {
+        for (let col = 0; col < cols; col++) {
+          const val = matrix[r][col];
+          const i = (r * cols + col) * 4;
+          if (val === null || val === undefined || Number.isNaN(val)) {
+            img.data[i+3] = 0;
+            continue;
+          }
+          const [R, G, B] = colorScale(val, min, max, mode);
+          img.data[i] = R; img.data[i+1] = G; img.data[i+2] = B; img.data[i+3] = 255;
+        }
+      }
+      octx.putImageData(img, 0, 0);
+
+      c.width = 400; c.height = 400;
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(off, 0, 0, c.width, c.height);
+    }
+
+    function classifyPixel(mode, val) {
+      if (mode === "ndvi") {
+        if (val < 0.25) return "Bare Soil/Built";
+        if (val < 0.45) return "Sparse Crop";
+        return "Active Canopy";
+      }
+      if (mode === "bsi") return val > 0.02 ? "Bare Soil" : "Covered Soil";
+      if (mode === "ndwi") return val > 0.05 ? "High Moisture" : "Moderate/Dry";
+      return "Elevation m";
+    }
+
+    function mountFieldCompositeViewer(container, mapZoneId, gridShape, sceneDate, layers, defaultIdx = 0) {
+      let currentLayer = layers[defaultIdx];
+      const legendGradients = {
+        ndvi: "linear-gradient(90deg, rgb(220,60,50), rgb(220,225,50), rgb(20,190,110))",
+        bsi:  "linear-gradient(90deg, rgb(30,120,45), rgb(140,145,25), rgb(245,170,0))",
+        ndwi: "linear-gradient(90deg, rgb(210,140,60), rgb(105,175,155), rgb(0,210,255))",
+        dem:  "linear-gradient(90deg, rgb(30,90,160), rgb(130,155,125), rgb(230,220,90))"
+      };
+
+      const rows = (gridShape && gridShape[0]) || 76;
+      const cols = (gridShape && gridShape[1]) || 78;
+
+      container.innerHTML = `
+        <div class="tabs" id="fcTabs"></div>
+        <div class="field-stage" id="fieldStage" style="aspect-ratio:${cols}/${rows};">
+          <img id="stagePhoto" class="aerial-bg" src="/api/zones/${encodeURIComponent(mapZoneId)}/aerial.jpg" alt="Parcel Satellite Image" />
+          <canvas id="fcCanvas" class="heatmap-layer" style="opacity:0.52;"></canvas>
+          <div class="quad-overlay" id="quadOverlay">
+            <div>NW</div><div>NE</div><div>SW</div><div>SE</div>
+          </div>
+          <div class="hover-hud" id="hoverHud">Hover over field pixel</div>
+          <div class="scale-chip">${cols}×${rows} • EPSG:3857</div>
+        </div>
+        <div class="overlay-controls">
+          <span>Photo (0%)</span>
+          <input id="opacitySlider" type="range" min="0" max="100" value="52" />
+          <span id="opacityVal">52% Data</span>
+          <button id="quadToggle" style="padding:3px 7px;font-size:10px;background:#27272a;color:#e4e4e7;border:1px solid #3f3f46;border-radius:4px;cursor:pointer;">Grid</button>
+        </div>
+        <div class="legend-bar" id="legendBar"></div>
+        <div class="legend-labels" id="legendLabels"></div>
+        <div style="margin-top:5px;font-size:10px;color:#a1a1aa;">Zone: <strong>${mapZoneId}</strong>${sceneDate ? ` • Overpass: ${sceneDate.slice(0,10)}` : ""}</div>`;
+
+      const tabs = document.getElementById("fcTabs");
+      const stagePhoto = document.getElementById("stagePhoto");
+      const canvas = document.getElementById("fcCanvas");
+      const opacitySlider = document.getElementById("opacitySlider");
+      const opacityVal = document.getElementById("opacityVal");
+      const quadOverlay = document.getElementById("quadOverlay");
+      const quadToggle = document.getElementById("quadToggle");
+      const hoverHud = document.getElementById("hoverHud");
+      const legendBar = document.getElementById("legendBar");
+      const legendLabels = document.getElementById("legendLabels");
+
+      function selectLayer(sp) {
+        currentLayer = sp;
+        if (sp.mode === "s2rgb") {
+          stagePhoto.src = `/api/zones/${encodeURIComponent(mapZoneId)}/sentinel_rgb.jpg?t=${Date.now()}`;
+          canvas.style.opacity = "0";
+          opacitySlider.value = "0";
+          opacityVal.textContent = "S2 RGB";
+          legendBar.style.display = "none";
+          legendLabels.innerHTML = "";
+        } else {
+          const wantAerial = `/api/zones/${encodeURIComponent(mapZoneId)}/aerial.jpg`;
+          if (!stagePhoto.src.endsWith(wantAerial)) stagePhoto.src = wantAerial;
+          if (sp.mode === "photo") {
+            canvas.style.opacity = "0";
+            opacitySlider.value = "0";
+            opacityVal.textContent = "Esri Photo";
+            legendBar.style.display = "none";
+            legendLabels.innerHTML = "";
+          } else {
+            if (Number(opacitySlider.value) === 0) opacitySlider.value = "52";
+            canvas.style.opacity = (Number(opacitySlider.value) / 100).toFixed(2);
+            opacityVal.textContent = `${opacitySlider.value}% Data`;
+            paintCanvas("fcCanvas", sp.matrix, sp.min, sp.max, sp.mode);
+            legendBar.style.display = "block";
+            legendBar.style.background = legendGradients[sp.mode] || legendGradients.ndvi;
+            legendLabels.innerHTML = `<span>${sp.lowLbl}</span><span>${sp.midLbl}</span><span>${sp.highLbl}</span>`;
+          }
+        }
+      }
+
+      layers.forEach((sp, idx) => {
+        const b = document.createElement("button");
+        b.textContent = sp.label;
+        if (idx === defaultIdx) b.classList.add("active");
+        b.onclick = () => {
+          [...tabs.children].forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          selectLayer(sp);
+        };
+        tabs.appendChild(b);
+      });
+
+      opacitySlider.oninput = () => {
+        canvas.style.opacity = (Number(opacitySlider.value) / 100).toFixed(2);
+        opacityVal.textContent = `${opacitySlider.value}% Data`;
+      };
+
+      quadToggle.onclick = () => {
+        quadOverlay.style.display = quadOverlay.style.display === "none" ? "grid" : "none";
+      };
+
+      canvas.onmousemove = (e) => {
+        if (!currentLayer.matrix) {
+          hoverHud.textContent = currentLayer.mode === "s2rgb" ? "Same-day Sentinel-2 RGB" : "High-res aerial photo";
+          return;
+        }
+        const rect = canvas.getBoundingClientRect();
+        const rLen = currentLayer.matrix.length;
+        const cLen = currentLayer.matrix[0].length;
+        const cIdx = Math.max(0, Math.min(cLen - 1, Math.floor(((e.clientX - rect.left) / rect.width) * cLen)));
+        const rIdx = Math.max(0, Math.min(rLen - 1, Math.floor(((e.clientY - rect.top) / rect.height) * rLen)));
+        const val = currentLayer.matrix[rIdx][cIdx];
+        if (val === null || val === undefined) {
+          hoverHud.textContent = `${currentLayer.mode.toUpperCase()}: Cloud/Shadow masked (${rIdx},${cIdx})`;
+          return;
+        }
+        hoverHud.textContent = `${currentLayer.mode.toUpperCase()}: ${val} • ${classifyPixel(currentLayer.mode, val)} (${rIdx},${cIdx})`;
+      };
+
+      selectLayer(currentLayer);
+    }
+
+    async function openInspector(domId, apiId) {
+      selectedId = domId;
+      drawer.classList.add("open");
+      const res = await fetch(`/api/workflow/node/${apiId}`);
+      if (!res.ok) return;
+      const nd = await res.json();
+      dTitle.textContent = nd.label;
+      dSub.textContent = `${nd.subtitle} • ${nd.status}${nd.latency_ms !== null ? ` (${nd.latency_ms} ms)` : ""}`;
+      dVisual.style.display = "none";
+      dVisual.innerHTML = "";
+      const out = nd.output;
+      const mapZoneId = (out && out.zone_id) || activeRunZoneId || farmerSelect.value || "FRM_MRT_DAURALA_01";
+
+      if (out && out.grids) {
+        dVisual.style.display = "block";
+        mountFieldCompositeViewer(dVisual, mapZoneId, out.grid_shape, out.scene_datetime, [
+          { mode: "ndvi", label: "NDVI + Aerial", matrix: out.grids.ndvi, min: 0.0, max: 0.85, lowLbl: "0.0 Bare", midLbl: "0.45 Crop", highLbl: "0.85 Dense" },
+          { mode: "bsi",  label: "Bare Soil (BSI)", matrix: out.grids.bsi, min: -0.3, max: 0.35, lowLbl: "-0.3 Covered", midLbl: "0.0 Mixed", highLbl: "+0.35 Tilled" },
+          { mode: "ndwi", label: "Moisture (NDWI)", matrix: out.grids.ndwi, min: -0.4, max: 0.4, lowLbl: "-0.4 Dry", midLbl: "0.0 Mid", highLbl: "+0.4 Moist" },
+          { mode: "s2rgb", label: "S2 RGB Pass", matrix: null },
+          { mode: "photo", label: "Aerial Photo", matrix: null }
+        ], 0);
+      } else if (out && out.elevation_grid) {
+        dVisual.style.display = "block";
+        mountFieldCompositeViewer(dVisual, mapZoneId, [8, 8], null, [
+          { mode: "dem", label: "Elevation + Aerial", matrix: out.elevation_grid, min: out.min_elevation_m, max: out.max_elevation_m, lowLbl: `${out.min_elevation_m}m Low`, midLbl: "Mid", highLbl: `${out.max_elevation_m}m Ridge` },
+          { mode: "photo", label: "Aerial Photo", matrix: null }
+        ], 0);
+      } else if (apiId === "main_agent" && out) {
+        dVisual.style.display = "block";
+        const haz = out.nearby_hazards || {};
+        const badgeCls = out.overall_integrity === "VERIFIED" ? "ok" : out.overall_integrity === "CAUTION_ANOMALIES" ? "warn" : "err";
+        const hasHighHaz = Boolean(haz.show_hazard_banner);
+        const hazCls = hasHighHaz ? "err" : "ok";
+        const hazLbl = hasHighHaz ? "HIGH SEVERITY HAZARD" : "NO SEVERE HAZARDS";
+        dVisual.innerHTML = `
+          <div style="margin-bottom:6px;"><span class="pill ${badgeCls}">${out.overall_integrity}</span><span class="pill ${hazCls}">${hazLbl}</span></div>
+          <div class="ai-text">
+            ${hasHighHaz ? `<p style="color:#fca5a5;"><strong>Disaster Warning:</strong> ${haz.summary || ""}</p>` : `<p style="color:#a1a1aa;">No active high-severity cyclones or extreme hazards near this zone.</p>`}
+            ${(out.anomalies || []).length ? `<p><strong>Anomalies / Notices:</strong></p><ul>${out.anomalies.map(a => `<li>${a}</li>`).join("")}</ul>` : `<p style="color:#86efac;">All 5 URL fetchers &amp; agents passed integrity checks cleanly.</p>`}
+          </div>`;
+      } else if (apiId === "agent2_predict" && out && out.stress_diagnosis) {
+        dVisual.style.display = "block";
+        const diag = out.stress_diagnosis;
+        const q = (out.parcel_quadrant_diagnostics || {}).quadrants || {};
+        dVisual.innerHTML = `
+          <div style="font-size:12px;font-weight:700;">${diag.predicted_driver} (${diag.confidence_pct}% ${diag.certainty_band})</div>
+          <div style="font-size:11px;color:#a1a1aa;margin:3px 0 6px;">${diag.model_used}</div>
+          <div class="ai-text"><ul>${(out.farmer_explanation_why || []).map(w => `<li>${w}</li>`).join("")}</ul></div>
+          <div class="quad-grid">${Object.entries(q).map(([k,v]) => `<div class="quad-item"><strong>${k}</strong><br/>NDVI ${v.mean_ndvi} | BSI ${v.mean_bsi}</div>`).join("")}</div>`;
+      } else if (apiId === "agent3_rotate" && out && out.ranked_4_rotations) {
+        dVisual.style.display = "block";
+        const fv = out.farmer_verdict || {};
+        dVisual.innerHTML = `
+          <div style="font-size:12px;font-weight:700;margin-bottom:5px;">${fv.suitability_status || ""} • Priority: ${out.priority_used}</div>
+          <div style="font-size:11px;color:#d4d4d8;margin-bottom:8px;">${fv.plain_english_summary || ""}</div>
+          ${out.ranked_4_rotations.map((s, i) => `<div class="rot-row ${i===1?"top":""}"><strong>#${s.rank} ${s.crop_rotation}</strong> (${s.role})<br/><span style="color:#a1a1aa">${s.tradeoffs.water} | ${s.tradeoffs.nitrogen_n2}</span></div>`).join("")}`;
+      } else if (apiId === "agent4_ollama" && out && out.advisory) {
+        dVisual.style.display = "block";
+        const a = out.advisory;
+        const chk = Array.isArray(a.immediate_farmer_checklist) ? a.immediate_farmer_checklist : [];
+        const hazHtml = out.show_hazard_banner && a.disaster_and_climate_alert
+          ? `<p style="color:#fca5a5;"><strong>Disaster Alert:</strong> ${a.disaster_and_climate_alert}</p>`
+          : (a.climate_outlook ? `<p><strong>Climate Outlook:</strong> ${a.climate_outlook}</p>` : "");
+        dVisual.innerHTML = `<div class="ai-text">
+          <p><strong>Overview:</strong> ${a.area_summary || ""}</p>
+          ${hazHtml}
+          <p><strong>Quadrant Action:</strong> ${a.quadrant_action || ""}</p>
+          <p><strong>Rotation Plan:</strong> ${a.rotation_rationale || ""}</p>
+          ${chk.length ? `<p><strong>Immediate Checklist:</strong></p><ul>${chk.map(c => `<li>${c}</li>`).join("")}</ul>` : ""}
+        </div>`;
+      }
+
+      dJson.textContent = JSON.stringify(out || { status: nd.status }, (k, v) => {
+        if ((k === "grids" || k === "elevation_grid" || k === "records") && v) {
+          return Array.isArray(v) ? `[${v.length} records]` : `[Raster Grid]`;
+        }
+        return v;
+      }, 2);
+    }
+
+    workflow.querySelectorAll(".n8n-node").forEach(el => {
+      el.onclick = async () => {
+        const apiId = el.dataset.inspect || el.dataset.id;
+        await openInspector(el.dataset.id, apiId);
+        await pollStatus();
+      };
+    });
+
+    document.getElementById("closeDrawer").onclick = () => {
+      selectedId = null;
+      drawer.classList.remove("open");
+      pollStatus();
+    };
+
+    let zonesByCity = {};
+
+    function populateAreas(cityName) {
+      const list = zonesByCity[cityName] || [];
+      farmerSelect.innerHTML = "";
+      for (const z of list) {
+        const opt = document.createElement("option");
+        opt.value = z.zone_id;
+        opt.textContent = z.area;
+        farmerSelect.appendChild(opt);
+      }
+      return list;
+    }
+
+    async function loadZones() {
+      const res = await fetch("/api/zones");
+      const data = await res.json();
+      zonesByCity = {};
+      for (const z of data.zones) {
+        const c = z.city || "Meerut";
+        if (!zonesByCity[c]) zonesByCity[c] = [];
+        zonesByCity[c].push(z);
+      }
+      const cities = Object.keys(zonesByCity).sort((a, b) => (a === "Meerut" ? -1 : b === "Meerut" ? 1 : a.localeCompare(b)));
+      citySelect.innerHTML = "";
+      for (const city of cities) {
+        const opt = document.createElement("option");
+        opt.value = city;
+        opt.textContent = city;
+        citySelect.appendChild(opt);
+      }
+      return populateAreas(citySelect.value);
+    }
+
+    citySelect.onchange = () => {
+      const list = populateAreas(citySelect.value);
+      if (list[0]) pollStatus(list[0].zone_id);
+    };
+
+    farmerSelect.onchange = () => pollStatus(farmerSelect.value);
+
+    let pollTimer = null;
+    async function pollStatus(loadCachedId = null) {
+      const url = loadCachedId
+        ? `/api/workflow/status?load_cached_for=${encodeURIComponent(loadCachedId)}`
+        : "/api/workflow/status";
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const st = await res.json();
+      applyState(st);
+
+      if (st.status === "running" && !pollTimer) {
+        pollTimer = setInterval(() => pollStatus(), 650);
+      } else if (st.status !== "running" && pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+        if (selectedId) {
+          const el = workflow.querySelector(`[data-id="${selectedId}"]`);
+          if (el) await openInspector(selectedId, el.dataset.inspect || selectedId);
+        }
+      }
+    }
+
+    runBtn.onclick = async () => {
+      const res = await fetch(`/api/workflow/run?farmer_id=${encodeURIComponent(farmerSelect.value)}`, { method: "POST" });
+      if (!res.ok) return;
+      if (pollTimer) clearInterval(pollTimer);
+      await pollStatus();
+      pollTimer = setInterval(() => pollStatus(), 650);
+    };
+
+    schedBtn.onclick = async () => {
+      await fetch("/api/scheduler/toggle", { method: "POST" });
+      await pollStatus();
+    };
+
+    window.addEventListener("resize", () => pollStatus());
+    loadZones().then(list => pollStatus(list[0]?.zone_id));
+  </script>
+</body>
+</html>

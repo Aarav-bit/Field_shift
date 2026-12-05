@@ -1,0 +1,132 @@
+{
+  "metadata": {
+    "region": "Zone 1 Western Uttar Pradesh (Upper Gangetic Plain)",
+    "purpose": "Agronomic rules and trade-off metrics for Field Shift multi-scenario crop rotation comparisons"
+  },
+  "crops": {
+    "sugarcane_monoculture": {
+      "display_name": "Sugarcane (Plant + Ratoon)",
+      "seasons": ["Year-Round (Feb/Oct Plant)"],
+      "water_demand_mm": 1850,
+      "nitrogen_balance_kg_ha": -160,
+      "soil_organic_matter_impact": "Neutral (high root residue if trash-mulched, negative if burned)",
+      "erosion_protection_score": 8,
+      "root_depth_cm": 150,
+      "heat_tolerance_C": 42.0,
+      "frost_tolerance_C": 2.0,
+      "functional_role": "Perennial Cash Crop (High Water Demand)",
+      "market_liquidity": "High (Mill Quota / FRP/SAP)",
+      "pest_risk_on_repeat": "High (Red Rot, Early Shoot Borer accumulation)"
+    },
+    "wheat_hd3086": {
+      "display_name": "Wheat (Rabi — Timely/Heat-Resilient)",
+      "seasons": ["Rabi (Nov - Apr)"],
+      "water_demand_mm": 420,
+      "nitrogen_balance_kg_ha": -110,
+      "soil_organic_matter_impact": "Moderate Negative without residue retention",
+      "erosion_protection_score": 7,
+      "root_depth_cm": 100,
+      "heat_tolerance_C": 34.0,
+      "frost_tolerance_C": -1.0,
+      "functional_role": "Staple Cereal (Vulnerable to March Terminal Heat >= 35C)",
+      "market_liquidity": "Very High (MSP Procurement + Open Mandi)",
+      "pest_risk_on_repeat": "Moderate (Phalaris minor weed buildup with Rice-Wheat)"
+    },
+    "paddy_non_basmati": {
+      "display_name": "Paddy / Flooded Rice (Kharif)",
+      "seasons": ["Kharif (Jun - Oct)"],
+      "water_demand_mm": 1400,
+      "nitrogen_balance_kg_ha": -120,
+      "soil_organic_matter_impact": "Compacts subsoil hardpan due to puddling",
+      "erosion_protection_score": 6,
+      "root_depth_cm": 40,
+      "heat_tolerance_C": 38.0,
+      "frost_tolerance_C": 8.0,
+      "functional_role": "Shallow-Rooted Flooded Cereal (High Aquifer Strain)",
+      "market_liquidity": "Very High (MSP)",
+      "pest_risk_on_repeat": "High (Brown Planthopper, Bacterial Leaf Blight)"
+    },
+    "mustard_pusa": {
+      "display_name": "Indian Mustard (Rabi Oilseed)",
+      "seasons": ["Rabi (Oct - Mar)"],
+      "water_demand_mm": 220,
+      "nitrogen_balance_kg_ha": -55,
+      "soil_organic_matter_impact": "Positive leaf-drop litter + breaks cereal weed cycle",
+      "erosion_protection_score": 7,
+      "root_depth_cm": 120,
+      "heat_tolerance_C": 35.0,
+      "frost_tolerance_C": 1.5,
+      "functional_role": "Drought-Tolerant Deep-Taproot Oilseed",
+      "market_liquidity": "High (MSP + Oil Mills)",
+      "pest_risk_on_repeat": "Moderate (Aphid & White Rust if repeated yearly)"
+    },
+    "moongbean_summer": {
+      "display_name": "Summer Moongbean / Green Gram (Zaid Legume)",
+      "seasons": ["Zaid (Mar - Jun) or Sugarcane Intercrop"],
+      "water_demand_mm": 190,
+      "nitrogen_balance_kg_ha": 55,
+      "soil_organic_matter_impact": "Strongly Positive (Atmospheric N-Fixation + Green Manure)",
+      "erosion_protection_score": 8,
+      "root_depth_cm": 60,
+      "heat_tolerance_C": 41.0,
+      "frost_tolerance_C": 6.0,
+      "functional_role": "Nitrogen-Fixing Cover & Pulse Crop",
+      "market_liquidity": "High (Short 65-day Cash Pulse)",
+      "pest_risk_on_repeat": "Low (Breaks Sugarcane & Cereal Pathogen Cycles)"
+    },
+    "maize_kharif": {
+      "display_name": "Kharif Maize (Direct-Seeded Rainfed/Minimal Irrig.)",
+      "seasons": ["Kharif (Jun - Oct)"],
+      "water_demand_mm": 480,
+      "nitrogen_balance_kg_ha": -85,
+      "soil_organic_matter_impact": "Maintains soil aeration (eliminates paddy puddling)",
+      "erosion_protection_score": 6,
+      "root_depth_cm": 110,
+      "heat_tolerance_C": 39.0,
+      "frost_tolerance_C": 4.0,
+      "functional_role": "Paddy Alternative (Saves ~920 mm Groundwater)",
+      "market_liquidity": "High (Poultry Feed, Starch & Ethanol Plants)",
+      "pest_risk_on_repeat": "Moderate (Fall Armyworm if uninterrupted)"
+    },
+    "berseem_fodder": {
+      "display_name": "Berseem / Sorghum Forage Legume",
+      "seasons": ["Rabi/Zaid Forage"],
+      "water_demand_mm": 350,
+      "nitrogen_balance_kg_ha": 70,
+      "soil_organic_matter_impact": "High organic biomass & dairy livestock integration",
+      "erosion_protection_score": 9,
+      "root_depth_cm": 90,
+      "heat_tolerance_C": 36.0,
+      "frost_tolerance_C": 0.0,
+      "functional_role": "Nitrogen-Fixing Cover & Forage Crop",
+      "market_liquidity": "High Local Dairy Demand (Zone 1 Buffalo/Dairy Belt)",
+      "pest_risk_on_repeat": "Very Low"
+    }
+  },
+  "rotation_scenarios": [
+    {
+      "scenario_id": "ROT_BASELINE_CANE_WHEAT",
+      "title": "Status Quo: Continuous Sugarcane-Wheat",
+      "sequence": ["sugarcane_monoculture", "wheat_hd3086"],
+      "description": "High-water traditional UP cash cycle; stresses aquifers and builds pest/weed carryover."
+    },
+    {
+      "scenario_id": "ROT_WATER_SMART_MAIZE_MUSTARD",
+      "title": "Water-Smart: Kharif Maize -> Mustard -> Summer Moong",
+      "sequence": ["maize_kharif", "mustard_pusa", "moongbean_summer"],
+      "description": "Replaces water-heavy paddy/cane with deep-rooted mustard, low-water maize, and N-fixing moong."
+    },
+    {
+      "scenario_id": "ROT_SOIL_REGEN_INTERCROP",
+      "title": "Soil Rebuilder: Sugarcane + Moong Intercrop -> Wheat -> Berseem",
+      "sequence": ["sugarcane_monoculture", "moongbean_summer", "wheat_hd3086", "berseem_fodder"],
+      "description": "Preserves sugarcane income while injecting atmospheric nitrogen, breaking pests, and supplying dairy forage."
+    },
+    {
+      "scenario_id": "ROT_HEAT_RESILIENT_EARLY",
+      "title": "Heat-Adapted Rabi: Early Mustard -> Summer Moong -> Maize",
+      "sequence": ["mustard_pusa", "moongbean_summer", "maize_kharif"],
+      "description": "Avoids late-March wheat terminal heat shock (>=35C) while lowering irrigation demand by >50%."
+    }
+  ]
+}

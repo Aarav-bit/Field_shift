@@ -1,11 +1,37 @@
 import React from 'react';
-import { IMPACT_METRICS } from '../data/nasaChallengeData';
+import { HealthResponse } from '../api/fieldshiftApi';
 
-export const ImpactNumbers: React.FC = () => {
+interface ImpactNumbersProps {
+  health: HealthResponse | null;
+}
+
+export const ImpactNumbers: React.FC<ImpactNumbersProps> = ({ health }) => {
+  const metrics = [
+    {
+      value: health ? String(health.database.parcels_registered) : '245',
+      label: health
+        ? `Zone 1 Farm Areas (${health.database.cities_covered} Cities)`
+        : 'Zone 1 Farm Areas (11 Cities)',
+    },
+    {
+      value: '92.9%',
+      label: 'RF Stress Model Future Accuracy',
+    },
+    {
+      value: '10m',
+      label: 'Sentinel-2 EPSG:3857 Resolution',
+    },
+    {
+      value: health
+        ? `${health.database.daily_telemetry_rows.toLocaleString()}+`
+        : '10,535+',
+      label: 'Verified Daily Telemetry Rows',
+    },
+  ];
+
   return (
     <section id="impact" className="bg-white py-12 sm:py-16 px-5 sm:px-8 border-t border-neutral-100">
       <div className="max-w-6xl mx-auto">
-        {/* Top Row: Two-Tone Heading + Short Explanation */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-6">
             <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-neutral-950">
@@ -16,16 +42,15 @@ export const ImpactNumbers: React.FC = () => {
 
           <div className="lg:col-span-6 lg:max-w-md lg:ml-auto">
             <p className="text-xs sm:text-sm leading-relaxed text-neutral-500">
-              Combining open NASA Earth observations with local soil profiles
-              and grower priorities drives measurable resilience—protecting
-              aquifers, living soils, and long-term harvests.
+              Combining NASA POWER, Open-Meteo, Sentinel-2, DEM, and ISRIC SoilGrids
+              with empirical Zone 1 scorecards empowers growers to save water,
+              protect soils, and stabilize yields.
             </p>
           </div>
         </div>
 
-        {/* Bottom Row: 4-Column Bold Metric Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 pt-10 sm:pt-12">
-          {IMPACT_METRICS.map((item) => (
+          {metrics.map((item) => (
             <div key={item.label} className="space-y-1.5">
               <div className="text-4xl sm:text-5xl font-bold tracking-[-0.03em] text-neutral-950">
                 {item.value}

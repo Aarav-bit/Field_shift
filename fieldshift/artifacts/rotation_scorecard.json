@@ -1,0 +1,807 @@
+{
+  "metrics": {
+    "train_rows_2021_2024": 144625,
+    "test_rows_2025_2026": 85500,
+    "total_districts": 11,
+    "total_clusters": 125,
+    "dt_train_acc": 0.9377,
+    "dt_future_test_acc": 0.8973,
+    "rf_train_acc": 0.9711,
+    "rf_future_test_acc": 0.9288
+  },
+  "rotations": [
+    {
+      "dominant_crop_system": "Basmati Rice / Wheat",
+      "total_records": 1841,
+      "districts_count": 1,
+      "districts": [
+        "Rampur"
+      ],
+      "soils": [
+        "Clayey Silt"
+      ],
+      "avg_ndvi": 0.5935,
+      "avg_vci_pct": 52.8277,
+      "avg_cwsi": 0.4852,
+      "avg_root_moisture": 0.5106,
+      "avg_et_demand": 1.7064,
+      "healthy_days_pct": 29.2776,
+      "drought_days_pct": 5.4318
+    },
+    {
+      "dominant_crop_system": "Mango / Orchards / Cane",
+      "total_records": 1841,
+      "districts_count": 1,
+      "districts": [
+        "Saharanpur"
+      ],
+      "soils": [
+        "Gravelly Loam"
+      ],
+      "avg_ndvi": 0.6357,
+      "avg_vci_pct": 54.2731,
+      "avg_cwsi": 0.4235,
+      "avg_root_moisture": 0.5603,
+      "avg_et_demand": 1.7799,
+      "healthy_days_pct": 40.3042,
+      "drought_days_pct": 4.2911
+    },
+    {
+      "dominant_crop_system": "Mango Orchards / Cane",
+      "total_records": 1841,
+      "districts_count": 1,
+      "districts": [
+        "Amroha"
+      ],
+      "soils": [
+        "Alluvial Loam"
+      ],
+      "avg_ndvi": 0.6367,
+      "avg_vci_pct": 54.4493,
+      "avg_cwsi": 0.5094,
+      "avg_root_moisture": 0.4936,
+      "avg_et_demand": 1.2386,
+      "healthy_days_pct": 32.5367,
+      "drought_days_pct": 10.2118
+    },
+    {
+      "dominant_crop_system": "Mustard / Wheat / Barley",
+      "total_records": 1841,
+      "districts_count": 1,
+      "districts": [
+        "Aligarh"
+      ],
+      "soils": [
+        "Sandy Loam"
+      ],
+      "avg_ndvi": 0.5864,
+      "avg_vci_pct": 51.615,
+      "avg_cwsi": 0.5719,
+      "avg_root_moisture": 0.4497,
+      "avg_et_demand": 1.1627,
+      "healthy_days_pct": 21.1841,
+      "drought_days_pct": 16.8387
+    },
+    {
+      "dominant_crop_system": "Mustard / Wheat / Pulses",
+      "total_records": 1841,
+      "districts_count": 1,
+      "districts": [
+        "Bulandshahr"
+      ],
+      "soils": [
+        "Sandy Loam"
+      ],
+      "avg_ndvi": 0.5874,
+      "avg_vci_pct": 51.783,
+      "avg_cwsi": 0.5511,
+      "avg_root_moisture": 0.4644,
+      "avg_et_demand": 1.2823,
+      "healthy_days_pct": 22.3791,
+      "drought_days_pct": 15.698
+    },
+    {
+      "dominant_crop_system": "Paddy / Fodder",
+      "total_records": 1841,
+      "districts_count": 1,
+      "districts": [
+        "Meerut"
+      ],
+      "soils": [
+        "River Alluvium"
+      ],
+      "avg_ndvi": 0.6046,
+      "avg_vci_pct": 52.9177,
+      "avg_cwsi": 0.5342,
+      "avg_root_moisture": 0.4763,
+      "avg_et_demand": 1.4365,
+      "healthy_days_pct": 27.3221,
+      "drought_days_pct": 14.2857
+    },
+    {
+      "dominant_crop_system": "Paddy / Sugarcane",
+      "total_records": 9205,
+      "districts_count": 5,
+      "districts": [
+        "Bijnor",
+        "Meerut",
+        "Moradabad",
+        "Muzaffarnagar",
+        "Rampur"
+      ],
+      "soils": [
+        "Clayey Loam",
+        "Deep Alluvium",
+        "River Alluvium"
+      ],
+      "avg_ndvi": 0.6063,
+      "avg_vci_pct": 53.1978,
+      "avg_cwsi": 0.5131,
+      "avg_root_moisture": 0.4911,
+      "avg_et_demand": 1.4987,
+      "healthy_days_pct": 29.0386,
+      "drought_days_pct": 12.0043
+    },
+    {
+      "dominant_crop_system": "Paddy / Sugarcane / Mentha",
+      "total_records": 1841,
+      "districts_count": 1,
+      "districts": [
+        "Meerut"
+      ],
+      "soils": [
+        "River Alluvium"
+      ],
+      "avg_ndvi": 0.6046,
+      "avg_vci_pct": 52.9177,
+      "avg_cwsi": 0.5342,
+      "avg_root_moisture": 0.4763,
+      "avg_et_demand": 1.4365,
+      "healthy_days_pct": 27.3221,
+      "drought_days_pct": 14.2857
+    },
+    {
+      "dominant_crop_system": "Paddy / Vegetables / Cane",
+      "total_records": 1841,
+      "districts_count": 1,
+      "districts": [
+        "Shamli"
+      ],
+      "soils": [
+        "River Alluvium"
+      ],
+      "avg_ndvi": 0.604,
+      "avg_vci_pct": 52.8212,
+      "avg_cwsi": 0.4795,
+      "avg_root_moisture": 0.5172,
+      "avg_et_demand": 1.6771,
+      "healthy_days_pct": 30.8528,
+      "drought_days_pct": 9.6143
+    },
+    {
+      "dominant_crop_system": "Paddy / Wheat / Cane",
+      "total_records": 7364,
+      "districts_count": 4,
+      "districts": [
+        "Amroha",
+        "Bijnor",
+        "Moradabad",
+        "Saharanpur"
+      ],
+      "soils": [
+        "Alluvial Loam",
+        "River Alluvium"
+      ],
+      "avg_ndvi": 0.6052,
+      "avg_vci_pct": 53.0149,
+      "avg_cwsi": 0.5116,
+      "avg_root_moisture": 0.4928,
+      "avg_et_demand": 1.4969,
+      "healthy_days_pct": 28.8838,
+      "drought_days_pct": 12.0451
+    },
+    {
+      "dominant_crop_system": "Paddy / Wheat / Mentha",
+      "total_records": 1841,
+      "districts_count": 1,
+      "districts": [
+        "Meerut"
+      ],
+      "soils": [
+        "River Alluvium"
+      ],
+      "avg_ndvi": 0.6046,
+      "avg_vci_pct": 52.9177,
+      "avg_cwsi": 0.5342,
+      "avg_root_moisture": 0.4763,
+      "avg_et_demand": 1.4365,
+      "healthy_days_pct": 27.3221,
+      "drought_days_pct": 14.2857
+    },
+    {
+      "dominant_crop_system": "Paddy / Wheat / Sugarcane",
+      "total_records": 1841,
+      "districts_count": 1,
+      "districts": [
+        "Meerut"
+      ],
+      "soils": [
+        "Ganga Basin Loam"
+      ],
+      "avg_ndvi": 0.6046,
+      "avg_vci_pct": 52.9177,
+      "avg_cwsi": 0.5342,
+      "avg_root_moisture": 0.4763,
+      "avg_et_demand": 1.4365,
+      "healthy_days_pct": 27.3221,
+      "drought_days_pct": 14.2857
+    },
+    {
+      "dominant_crop_system": "Potato / Barley / Mustard",
+      "total_records": 1841,
+      "districts_count": 1,
+      "districts": [
+        "Aligarh"
+      ],
+      "soils": [
+        "Sandy Loam"
+      ],
+      "avg_ndvi": 0.5852,
+      "avg_vci_pct": 51.4143,
+      "avg_cwsi": 0.58,
+      "avg_root_moisture": 0.4441,
+      "avg_et_demand": 1.0607,
+      "healthy_days_pct": 20.8582,
+      "drought_days_pct": 17.0559
+    },
+    {
+      "dominant_crop_system": "Potato / Sugarcane / Wheat",
+      "total_records": 1841,
+      "districts_count": 1,
+      "districts": [
+        "Bulandshahr"
+      ],
+      "soils": [
+        "Alluvial Loam"
+      ],
+      "avg_ndvi": 0.5874,
+      "avg_vci_pct": 51.783,
+      "avg_cwsi": 0.5511,
+      "avg_root_moisture": 0.4644,
+      "avg_et_demand": 1.2823,
+      "healthy_days_pct": 22.3791,
+      "drought_days_pct": 15.698
+    },
+    {
+      "dominant_crop_system": "Sugarcane / Agroforestry",
+      "total_records": 1841,
+      "districts_count": 1,
+      "districts": [
+        "Bijnor"
+      ],
+      "soils": [
+        "Coarse Loam"
+      ],
+      "avg_ndvi": 0.5917,
+      "avg_vci_pct": 52.5225,
+      "avg_cwsi": 0.5063,
+      "avg_root_moisture": 0.4959,
+      "avg_et_demand": 1.7898,
+      "healthy_days_pct": 26.1814,
+      "drought_days_pct": 12.6562
+    },
+    {
+      "dominant_crop_system": "Sugarcane / Fodder",
+      "total_records": 9205,
+      "districts_count": 2,
+      "districts": [
+        "Baghpat",
+        "Meerut"
+      ],
+      "soils": [
+        "Alluvial Loam",
+        "Sandy Loam"
+      ],
+      "avg_ndvi": 0.588,
+      "avg_vci_pct": 51.8939,
+      "avg_cwsi": 0.527,
+      "avg_root_moisture": 0.4818,
+      "avg_et_demand": 1.3667,
+      "healthy_days_pct": 22.9223,
+      "drought_days_pct": 13.6122
+    },
+    {
+      "dominant_crop_system": "Sugarcane / Mustard",
+      "total_records": 7364,
+      "districts_count": 3,
+      "districts": [
+        "Meerut",
+        "Muzaffarnagar",
+        "Shamli"
+      ],
+      "soils": [
+        "Alluvial Loam",
+        "Sandy Loam",
+        "Silt Loam"
+      ],
+      "avg_ndvi": 0.5882,
+      "avg_vci_pct": 51.9142,
+      "avg_cwsi": 0.5043,
+      "avg_root_moisture": 0.4987,
+      "avg_et_demand": 1.5539,
+      "healthy_days_pct": 24.484,
+      "drought_days_pct": 11.7599
+    },
+    {
+      "dominant_crop_system": "Sugarcane / Potato",
+      "total_records": 7364,
+      "districts_count": 1,
+      "districts": [
+        "Meerut"
+      ],
+      "soils": [
+        "Alluvial Loam"
+      ],
+      "avg_ndvi": 0.5878,
+      "avg_vci_pct": 51.8591,
+      "avg_cwsi": 0.5241,
+      "avg_root_moisture": 0.484,
+      "avg_et_demand": 1.425,
+      "healthy_days_pct": 23.0853,
+      "drought_days_pct": 13.5253
+    },
+    {
+      "dominant_crop_system": "Sugarcane / Potato / Wheat",
+      "total_records": 1841,
+      "districts_count": 1,
+      "districts": [
+        "Meerut"
+      ],
+      "soils": [
+        "Sandy Loam"
+      ],
+      "avg_ndvi": 0.5878,
+      "avg_vci_pct": 51.8591,
+      "avg_cwsi": 0.5241,
+      "avg_root_moisture": 0.484,
+      "avg_et_demand": 1.425,
+      "healthy_days_pct": 23.0853,
+      "drought_days_pct": 13.5253
+    },
+    {
+      "dominant_crop_system": "Sugarcane / Vegetables",
+      "total_records": 12887,
+      "districts_count": 1,
+      "districts": [
+        "Meerut"
+      ],
+      "soils": [
+        "Alluvial Loam",
+        "Alluvial Silt",
+        "Fertile Loam",
+        "Silt Loam"
+      ],
+      "avg_ndvi": 0.5883,
+      "avg_vci_pct": 51.9399,
+      "avg_cwsi": 0.5299,
+      "avg_root_moisture": 0.4796,
+      "avg_et_demand": 1.4316,
+      "healthy_days_pct": 23.3646,
+      "drought_days_pct": 13.9598
+    },
+    {
+      "dominant_crop_system": "Sugarcane / Wheat",
+      "total_records": 55230,
+      "districts_count": 8,
+      "districts": [
+        "Amroha",
+        "Bijnor",
+        "Meerut",
+        "Moradabad",
+        "Muzaffarnagar",
+        "Rampur",
+        "Saharanpur",
+        "Shamli"
+      ],
+      "soils": [
+        "Alluvial Loam",
+        "Alluvial Silt",
+        "Clayey Silt",
+        "Deep Alluvial",
+        "Deep Loam",
+        "Deep Silt",
+        "Sandy Loam",
+        "Silt Loam"
+      ],
+      "avg_ndvi": 0.5883,
+      "avg_vci_pct": 51.9441,
+      "avg_cwsi": 0.5157,
+      "avg_root_moisture": 0.4901,
+      "avg_et_demand": 1.479,
+      "healthy_days_pct": 24.1336,
+      "drought_days_pct": 12.5674
+    },
+    {
+      "dominant_crop_system": "Sugarcane / Wheat / Mustard",
+      "total_records": 1841,
+      "districts_count": 1,
+      "districts": [
+        "Baghpat"
+      ],
+      "soils": [
+        "Deep Alluvial"
+      ],
+      "avg_ndvi": 0.5878,
+      "avg_vci_pct": 51.8591,
+      "avg_cwsi": 0.5241,
+      "avg_root_moisture": 0.484,
+      "avg_et_demand": 1.425,
+      "healthy_days_pct": 23.0853,
+      "drought_days_pct": 13.5253
+    },
+    {
+      "dominant_crop_system": "Sugarcane Monoculture",
+      "total_records": 11046,
+      "districts_count": 5,
+      "districts": [
+        "Amroha",
+        "Bijnor",
+        "Meerut",
+        "Muzaffarnagar",
+        "Shamli"
+      ],
+      "soils": [
+        "Alluvial Loam",
+        "Clayey Silt",
+        "Deep Silt Loam",
+        "Sandy Loam",
+        "Silt Loam"
+      ],
+      "avg_ndvi": 0.6337,
+      "avg_vci_pct": 54.1793,
+      "avg_cwsi": 0.502,
+      "avg_root_moisture": 0.4999,
+      "avg_et_demand": 1.5438,
+      "healthy_days_pct": 33.6864,
+      "drought_days_pct": 10.8365
+    },
+    {
+      "dominant_crop_system": "Vegetables / Mustard",
+      "total_records": 1841,
+      "districts_count": 1,
+      "districts": [
+        "Meerut"
+      ],
+      "soils": [
+        "Alluvial Loam"
+      ],
+      "avg_ndvi": 0.5887,
+      "avg_vci_pct": 52.0005,
+      "avg_cwsi": 0.5342,
+      "avg_root_moisture": 0.4763,
+      "avg_et_demand": 1.4365,
+      "healthy_days_pct": 23.5741,
+      "drought_days_pct": 14.2857
+    },
+    {
+      "dominant_crop_system": "Vegetables / Sugarcane",
+      "total_records": 3682,
+      "districts_count": 1,
+      "districts": [
+        "Meerut"
+      ],
+      "soils": [
+        "Alluvial Loam",
+        "Fertile Loam"
+      ],
+      "avg_ndvi": 0.5883,
+      "avg_vci_pct": 51.9298,
+      "avg_cwsi": 0.5291,
+      "avg_root_moisture": 0.4801,
+      "avg_et_demand": 1.4308,
+      "healthy_days_pct": 23.3297,
+      "drought_days_pct": 13.9055
+    },
+    {
+      "dominant_crop_system": "Vegetables / Wheat",
+      "total_records": 12887,
+      "districts_count": 6,
+      "districts": [
+        "Amroha",
+        "Baghpat",
+        "Meerut",
+        "Moradabad",
+        "Rampur",
+        "Saharanpur"
+      ],
+      "soils": [
+        "Alluvial Loam",
+        "Deep Loam",
+        "Sandy Loam",
+        "Silt Loam"
+      ],
+      "avg_ndvi": 0.5888,
+      "avg_vci_pct": 52.02,
+      "avg_cwsi": 0.5034,
+      "avg_root_moisture": 0.499,
+      "avg_et_demand": 1.3958,
+      "healthy_days_pct": 25.0873,
+      "drought_days_pct": 10.7861
+    },
+    {
+      "dominant_crop_system": "Vegetables / Wheat / Cane",
+      "total_records": 5523,
+      "districts_count": 3,
+      "districts": [
+        "Baghpat",
+        "Bulandshahr",
+        "Meerut"
+      ],
+      "soils": [
+        "Alluvial Loam",
+        "Deep Loam",
+        "River Alluvium"
+      ],
+      "avg_ndvi": 0.5877,
+      "avg_vci_pct": 51.8337,
+      "avg_cwsi": 0.5331,
+      "avg_root_moisture": 0.4775,
+      "avg_et_demand": 1.3774,
+      "healthy_days_pct": 22.8499,
+      "drought_days_pct": 14.2495
+    },
+    {
+      "dominant_crop_system": "Wheat / Maize",
+      "total_records": 1841,
+      "districts_count": 1,
+      "districts": [
+        "Meerut"
+      ],
+      "soils": [
+        "Sandy Loam"
+      ],
+      "avg_ndvi": 0.5878,
+      "avg_vci_pct": 51.8591,
+      "avg_cwsi": 0.5241,
+      "avg_root_moisture": 0.484,
+      "avg_et_demand": 1.425,
+      "healthy_days_pct": 23.0853,
+      "drought_days_pct": 13.5253
+    },
+    {
+      "dominant_crop_system": "Wheat / Maize / Mustard",
+      "total_records": 3682,
+      "districts_count": 2,
+      "districts": [
+        "Bulandshahr",
+        "Meerut"
+      ],
+      "soils": [
+        "Sandy Loam",
+        "Silt Loam"
+      ],
+      "avg_ndvi": 0.5871,
+      "avg_vci_pct": 51.737,
+      "avg_cwsi": 0.548,
+      "avg_root_moisture": 0.4668,
+      "avg_et_demand": 1.2939,
+      "healthy_days_pct": 22.1347,
+      "drought_days_pct": 15.182
+    },
+    {
+      "dominant_crop_system": "Wheat / Mentha / Paddy",
+      "total_records": 1841,
+      "districts_count": 1,
+      "districts": [
+        "Rampur"
+      ],
+      "soils": [
+        "Alluvial Loam"
+      ],
+      "avg_ndvi": 0.6046,
+      "avg_vci_pct": 52.9101,
+      "avg_cwsi": 0.5069,
+      "avg_root_moisture": 0.4958,
+      "avg_et_demand": 1.4857,
+      "healthy_days_pct": 28.5714,
+      "drought_days_pct": 9.7773
+    },
+    {
+      "dominant_crop_system": "Wheat / Mustard",
+      "total_records": 7364,
+      "districts_count": 2,
+      "districts": [
+        "Aligarh",
+        "Meerut"
+      ],
+      "soils": [
+        "Alluvial Loam",
+        "Coarse Loam",
+        "Silt Loam"
+      ],
+      "avg_ndvi": 0.5877,
+      "avg_vci_pct": 51.8334,
+      "avg_cwsi": 0.5386,
+      "avg_root_moisture": 0.4735,
+      "avg_et_demand": 1.3623,
+      "healthy_days_pct": 22.7322,
+      "drought_days_pct": 14.5437
+    },
+    {
+      "dominant_crop_system": "Wheat / Mustard / Cane",
+      "total_records": 5523,
+      "districts_count": 3,
+      "districts": [
+        "Bulandshahr",
+        "Moradabad",
+        "Saharanpur"
+      ],
+      "soils": [
+        "Alluvial Loam",
+        "River Alluvium",
+        "Sandy Loam"
+      ],
+      "avg_ndvi": 0.5879,
+      "avg_vci_pct": 51.8712,
+      "avg_cwsi": 0.5019,
+      "avg_root_moisture": 0.5011,
+      "avg_et_demand": 1.4493,
+      "healthy_days_pct": 25.7469,
+      "drought_days_pct": 10.7369
+    },
+    {
+      "dominant_crop_system": "Wheat / Mustard / Fodder",
+      "total_records": 5523,
+      "districts_count": 2,
+      "districts": [
+        "Aligarh",
+        "Meerut"
+      ],
+      "soils": [
+        "Coarse Loam",
+        "Sandy Loam"
+      ],
+      "avg_ndvi": 0.5874,
+      "avg_vci_pct": 51.7777,
+      "avg_cwsi": 0.54,
+      "avg_root_moisture": 0.4726,
+      "avg_et_demand": 1.3376,
+      "healthy_days_pct": 22.4516,
+      "drought_days_pct": 14.6297
+    },
+    {
+      "dominant_crop_system": "Wheat / Mustard / Maize",
+      "total_records": 1841,
+      "districts_count": 1,
+      "districts": [
+        "Aligarh"
+      ],
+      "soils": [
+        "Alluvial Loam"
+      ],
+      "avg_ndvi": 0.5864,
+      "avg_vci_pct": 51.615,
+      "avg_cwsi": 0.5719,
+      "avg_root_moisture": 0.4497,
+      "avg_et_demand": 1.1627,
+      "healthy_days_pct": 21.1841,
+      "drought_days_pct": 16.8387
+    },
+    {
+      "dominant_crop_system": "Wheat / Mustard / Pulses",
+      "total_records": 3682,
+      "districts_count": 1,
+      "districts": [
+        "Meerut"
+      ],
+      "soils": [
+        "Coarse Loam",
+        "Sandy Loam"
+      ],
+      "avg_ndvi": 0.5883,
+      "avg_vci_pct": 51.9298,
+      "avg_cwsi": 0.5291,
+      "avg_root_moisture": 0.4801,
+      "avg_et_demand": 1.4308,
+      "healthy_days_pct": 23.3297,
+      "drought_days_pct": 13.9055
+    },
+    {
+      "dominant_crop_system": "Wheat / Potato / Maize",
+      "total_records": 1841,
+      "districts_count": 1,
+      "districts": [
+        "Bulandshahr"
+      ],
+      "soils": [
+        "Sandy Loam"
+      ],
+      "avg_ndvi": 0.5874,
+      "avg_vci_pct": 51.783,
+      "avg_cwsi": 0.5511,
+      "avg_root_moisture": 0.4644,
+      "avg_et_demand": 1.2823,
+      "healthy_days_pct": 22.3791,
+      "drought_days_pct": 15.698
+    },
+    {
+      "dominant_crop_system": "Wheat / Pulses",
+      "total_records": 5523,
+      "districts_count": 1,
+      "districts": [
+        "Meerut"
+      ],
+      "soils": [
+        "Alluvial Loam",
+        "Coarse Loam",
+        "Sandy Loam"
+      ],
+      "avg_ndvi": 0.5881,
+      "avg_vci_pct": 51.9062,
+      "avg_cwsi": 0.5275,
+      "avg_root_moisture": 0.4814,
+      "avg_et_demand": 1.4289,
+      "healthy_days_pct": 23.2482,
+      "drought_days_pct": 13.7787
+    },
+    {
+      "dominant_crop_system": "Wheat / Pulses / Mustard",
+      "total_records": 1841,
+      "districts_count": 1,
+      "districts": [
+        "Meerut"
+      ],
+      "soils": [
+        "Coarse Loam"
+      ],
+      "avg_ndvi": 0.5878,
+      "avg_vci_pct": 51.8591,
+      "avg_cwsi": 0.5241,
+      "avg_root_moisture": 0.484,
+      "avg_et_demand": 1.425,
+      "healthy_days_pct": 23.0853,
+      "drought_days_pct": 13.5253
+    },
+    {
+      "dominant_crop_system": "Wheat / Sugarcane",
+      "total_records": 14728,
+      "districts_count": 2,
+      "districts": [
+        "Baghpat",
+        "Meerut"
+      ],
+      "soils": [
+        "Alluvial Loam",
+        "Alluvial Silt",
+        "Coarse Loam",
+        "Sandy Loam"
+      ],
+      "avg_ndvi": 0.588,
+      "avg_vci_pct": 51.8944,
+      "avg_cwsi": 0.5266,
+      "avg_root_moisture": 0.4821,
+      "avg_et_demand": 1.4279,
+      "healthy_days_pct": 23.2075,
+      "drought_days_pct": 13.7154
+    },
+    {
+      "dominant_crop_system": "Wheat / Vegetables",
+      "total_records": 3682,
+      "districts_count": 2,
+      "districts": [
+        "Aligarh",
+        "Meerut"
+      ],
+      "soils": [
+        "Alluvial Loam"
+      ],
+      "avg_ndvi": 0.5871,
+      "avg_vci_pct": 51.737,
+      "avg_cwsi": 0.548,
+      "avg_root_moisture": 0.4668,
+      "avg_et_demand": 1.2939,
+      "healthy_days_pct": 22.1347,
+      "drought_days_pct": 15.182
+    }
+  ]
+}
