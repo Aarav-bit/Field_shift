@@ -325,7 +325,11 @@ class MultiAgentOrchestrator:
             emit(
                 node_id,
                 "error",
-                {"latency_ms": 0.0, "summary": f"Error: {exc}", "output": {"status": "error", "error": str(exc)}},
+                {
+                    "latency_ms": 0.0,
+                    "summary": "Node execution failed",
+                    "output": {"status": "error", "error": type(exc).__name__},
+                },
             )
             return None
 
@@ -449,7 +453,7 @@ class MultiAgentOrchestrator:
 
         return {
             "status": "ok",
-            "database_url": settings.database_url,
+            "database_engine": "sqlite" if settings.database_url.startswith("sqlite") else "sql",
             "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
             "telemetry_upserted": upserted,
             "heatmap_saved": heatmap_saved,

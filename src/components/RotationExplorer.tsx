@@ -294,9 +294,22 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
     }
   };
 
+  const [adminApiKey, setAdminApiKey] = useState<string>('');
+
+  const ensureAdminKey = (forcePrompt = false): string | null => {
+    if (!forcePrompt && adminApiKey) return adminApiKey;
+    const entered = window.prompt('Administrator API Key required for Ops controls:');
+    if (!entered || !entered.trim()) return null;
+    const cleaned = entered.trim();
+    setAdminApiKey(cleaned);
+    return cleaned;
+  };
+
   const handleToggleScheduler = async () => {
     try {
-      const res = await fieldshiftApi.toggleScheduler();
+      const key = ensureAdminKey();
+      if (!key) return;
+      const res = await fieldshiftApi.toggleScheduler(key);
       setWorkflowStatus((prev) =>
         prev
           ? {
@@ -310,21 +323,25 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
           : prev
       );
     } catch (err) {
+      setAdminApiKey('');
       setErrorMsg(err instanceof Error ? err.message : 'Could not toggle scheduler');
     }
   };
 
   const handleBatchSync = async () => {
     if (runningPipeline) return;
+    const key = ensureAdminKey();
+    if (!key) return;
     setErrorMsg(null);
     setBatchMessage(null);
     setRunningPipeline(true);
     try {
       const apiPrio = priority === 'auto' ? null : priority;
-      const res = await fieldshiftApi.triggerCityBatchSync(selectedCity, 3, apiPrio);
+      const res = await fieldshiftApi.triggerCityBatchSync(selectedCity, 3, apiPrio, key);
       setBatchMessage(`Queued ${res.city} batch sync (${res.queued_zones.length} areas): ${res.queued_zones.join(', ')}`);
       startStatusPolling(selectedZoneId);
     } catch (err) {
+      setAdminApiKey('');
       setRunningPipeline(false);
       setErrorMsg(err instanceof Error ? err.message : 'Could not start city batch sync');
     }

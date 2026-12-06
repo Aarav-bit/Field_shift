@@ -133,7 +133,7 @@ class OllamaAgronomistAgent:
                 "agent": f"AI Agent 3 — Climate, Rotation & Advisory ({settings.ollama_model})",
                 "status": "degraded",
                 "mode": "deterministic_fallback",
-                "error": str(exc),
+                "error": f"LLM advisory unavailable ({type(exc).__name__})",
                 "latency_ms": elapsed_ms,
                 "show_hazard_banner": show_hazard,
                 "advisory": fallback,

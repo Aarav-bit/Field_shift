@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import json
+import re
 import threading
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any
 
 import requests
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy import func
@@ -26,6 +30,21 @@ from phase2_backend.orchestrator import (
     seed_all_zone1_parcels,
 )
 from phase2_backend.rotation_engine import Agent3RotationAdvisor
+from phase2_backend.security import (
+    PriorityLiteral,
+    SESSION_COOKIE_NAME,
+    SessionCreateRequest,
+    authenticate_request,
+    build_principal,
+    clear_session_cookie,
+    client_ip_for,
+    enforce_https_and_headers_middleware,
+    rate_limiter,
+    require_admin_principal,
+    set_session_cookie,
+    verify_same_origin,
+    verify_session_token,
+)
 
 MONITOR_HTML = PROJECT_ROOT / "phase3_frontend" / "monitor.html"
 
@@ -205,19 +224,132 @@ async def lifespan(app: FastAPI):
     _scheduler.stop()
 
 
+def _compute_monitor_html_csp() -> str:
+    """Build strict script-hash CSP for monitor.html without unsafe-inline scripts."""
+    script_hashes: list[str] = []
+    if MONITOR_HTML.exists():
+        html_text = MONITOR_HTML.read_text(encoding="utf-8")
+        for match in re.finditer(r"<script>([\s\S]*?)</script>", html_text):
+            digest = hashlib.sha256(match.group(1).encode("utf-8")).digest()
+            b64 = base64.b64encode(digest).decode("ascii")
+            script_hashes.append(f"'sha256-{b64}'")
+    script_src = f"'self' {' '.join(script_hashes)}".strip()
+    return (
+        "default-src 'self'; "
+        f"script-src {script_src}; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: blob:; "
+        "connect-src 'self'; "
+        "font-src 'self'; "
+        "object-src 'none'; "
+        "base-uri 'self'; "
+        "frame-ancestors 'none'"
+    )
+
+
 app = FastAPI(
     title="Field Shift — Zone 1 Production Backend",
     version="1.0.0",
     lifespan=lifespan,
 )
 
+app.middleware("http")(enforce_https_and_headers_middleware(_compute_monitor_html_csp()))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.allowed_origins,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "X-CSRF-Token", "X-API-Key"],
 )
+
+
+@app.get("/api/auth/session")
+def get_auth_session(request: Request) -> JSONResponse:
+    """Return non-sensitive session metadata derived from the HttpOnly session cookie."""
+    principal = verify_session_token(request.cookies.get(SESSION_COOKIE_NAME))
+    if principal is None:
+        return JSONResponse(
+            {
+                "authenticated": False,
+                "role": None,
+                "zone_id": None,
+                "display_name": None,
+                "priority": None,
+                "csrf_token": None,
+            }
+        )
+    return JSONResponse(
+        {
+            "authenticated": True,
+            "role": principal.role,
+            "zone_id": principal.zone_id,
+            "display_name": principal.display_name,
+            "priority": principal.priority,
+            "csrf_token": principal.csrf_token,
+        }
+    )
+
+
+@app.post("/api/auth/session")
+def create_auth_session(body: SessionCreateRequest, request: Request) -> JSONResponse:
+    """Create a signed HttpOnly, SameSite=Lax session cookie for farmer or admin access."""
+    verify_same_origin(request)
+    rate_limiter.check(client_ip_for(request), "auth", limit=20, window_seconds=60)
+
+    if body.role == "admin":
+        if not settings.admin_api_key or not body.admin_key or not hmac.compare_digest(
+            body.admin_key.strip(), settings.admin_api_key
+        ):
+            raise HTTPException(status_code=401, detail="Invalid administrator credentials")
+        principal = build_principal(
+            role="admin",
+            zone_id="*",
+            display_name="Operator",
+            priority=None,
+        )
+    else:
+        clean_name = (body.name or "").strip()
+        if not clean_name:
+            raise HTTPException(status_code=400, detail="Farmer display name is required")
+        zone_id = (body.zone_id or "").strip()
+        try:
+            get_farmer_by_id(zone_id)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        principal = build_principal(
+            role="farmer",
+            zone_id=zone_id,
+            display_name=clean_name,
+            priority=body.priority,
+        )
+
+    resp = JSONResponse(
+        {
+            "authenticated": True,
+            "role": principal.role,
+            "zone_id": principal.zone_id,
+            "display_name": principal.display_name,
+            "priority": principal.priority,
+            "csrf_token": principal.csrf_token,
+        }
+    )
+    set_session_cookie(resp, request, principal)
+    return resp
+
+
+@app.post("/api/auth/logout")
+def clear_auth_session(request: Request) -> JSONResponse:
+    """Clear the HttpOnly session cookie (requires CSRF token when signed in)."""
+    verify_same_origin(request)
+    principal = verify_session_token(request.cookies.get(SESSION_COOKIE_NAME))
+    if principal is not None:
+        csrf_hdr = request.headers.get("x-csrf-token", "")
+        if not csrf_hdr or not hmac.compare_digest(csrf_hdr, principal.csrf_token):
+            raise HTTPException(status_code=403, detail="Missing or invalid CSRF token")
+    resp = JSONResponse({"authenticated": False})
+    clear_session_cookie(resp, request)
+    return resp
 
 
 @app.get("/")
@@ -252,7 +384,8 @@ def health_check() -> JSONResponse:
             "status": "healthy",
             "region": "Zone 1 — Western Uttar Pradesh",
             "database": {
-                "url": settings.database_url,
+                "engine": "sqlite" if settings.database_url.startswith("sqlite") else "sql",
+                "configured": True,
                 "parcels_registered": parcels_cnt,
                 "cities_covered": cities_cnt,
                 "daily_telemetry_rows": telemetry_cnt,
@@ -305,8 +438,8 @@ def zone1_cities_overview() -> JSONResponse:
 @app.get("/api/zones")
 @app.get("/api/farmers")
 def list_zones(
-    city: str | None = Query(default=None),
-    q: str | None = Query(default=None),
+    city: str | None = Query(default=None, max_length=64),
+    q: str | None = Query(default=None, max_length=80),
 ) -> JSONResponse:
     """List Zone 1 agricultural areas (Area + City only, zero personal names)."""
     init_db()
@@ -443,7 +576,7 @@ def get_zone_heatmap(zone_id: str) -> JSONResponse:
 @app.get("/api/zones/{zone_id}/rotations")
 def get_zone_rotations(
     zone_id: str,
-    priority: str | None = Query(default=None),
+    priority: PriorityLiteral | None = Query(default=None),
 ) -> JSONResponse:
     """Compute or retrieve crop rotation trade-off rankings for any Zone 1 area."""
     try:
@@ -475,11 +608,14 @@ def get_zone_rotations(
 
 @app.post("/api/zone1/batch-sync")
 def trigger_city_batch_sync(
-    city: str = Query(default="Meerut"),
+    request: Request,
+    city: str = Query(default="Meerut", min_length=1, max_length=64, pattern=r"^[A-Za-z0-9\s._-]+$"),
     limit: int = Query(default=3, ge=1, le=10),
-    priority: str | None = Query(default=None),
+    priority: PriorityLiteral | None = Query(default=None),
 ) -> JSONResponse:
     """Queue a sequential background refresh across up to `limit` un-synced areas in a city."""
+    require_admin_principal(request)
+    rate_limiter.check(client_ip_for(request), "batch_sync", limit=6, window_seconds=60)
     candidates = [
         z for z in load_farmers_registry()
         if (z.get("city") or z.get("district", "")).lower() == city.strip().lower()
@@ -531,10 +667,20 @@ def workflow_status(load_cached_for: str | None = Query(default=None)) -> JSONRe
 @app.post("/api/workflow/run")
 @app.post("/api/agent1/run")
 def trigger_workflow_run(
-    farmer_id: str = Query(...),
-    priority: str | None = Query(default=None),
+    request: Request,
+    farmer_id: str = Query(..., min_length=1, max_length=64),
+    priority: PriorityLiteral | None = Query(default=None),
 ) -> JSONResponse:
     """Trigger the full parallel multi-agent backend DAG asynchronously."""
+    principal = authenticate_request(request, require_csrf=True)
+    rate_limiter.check(client_ip_for(request), "workflow_run", limit=12, window_seconds=60)
+
+    if principal.role == "farmer" and principal.zone_id != farmer_id:
+        raise HTTPException(
+            status_code=403,
+            detail="Not authorized to trigger pipeline runs outside your registered farm zone",
+        )
+
     try:
         get_farmer_by_id(farmer_id)
     except KeyError as exc:
@@ -581,8 +727,9 @@ def list_recent_runs(limit: int = Query(default=15, ge=1, le=100)) -> JSONRespon
 
 
 @app.post("/api/scheduler/toggle")
-def toggle_scheduler() -> JSONResponse:
-    """Enable or pause the automatic round-robin background sync loop."""
+def toggle_scheduler(request: Request) -> JSONResponse:
+    """Enable or pause the automatic round-robin background sync loop (admin only)."""
+    require_admin_principal(request)
     _scheduler.enabled = not _scheduler.enabled
     return JSONResponse({"enabled": _scheduler.enabled, "interval_minutes": _scheduler.interval_minutes})
 
@@ -599,7 +746,7 @@ def serve_parcel_aerial_photo(farmer_id: str) -> FileResponse:
     try:
         img_path = fetch_stitched_aerial_photo(farmer_id=farmer_id, bbox=list(parcel["bbox"]))
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Aerial tile fetch failed: {exc}") from exc
+        raise HTTPException(status_code=502, detail="Aerial imagery upstream unavailable") from exc
     return FileResponse(img_path, media_type="image/jpeg")
 
 

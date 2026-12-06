@@ -533,6 +533,31 @@
 
     let selectedId = null;
     let activeRunZoneId = null;
+    let csrfToken = null;
+    let opsApiKey = "";
+
+    function esc(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    async function ensureFarmerSession(zoneId) {
+      const res = await fetch("/api/auth/session", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role: "farmer", name: "Ops Monitor", zone_id: zoneId }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        csrfToken = data.csrf_token || csrfToken;
+      }
+      return res.ok;
+    }
 
     const MAIN_EDGES = [
       ["trigger", "agent1_hub", ""],
@@ -571,7 +596,7 @@
     }
 
     function drawWires(state) {
-      wiresSvg.innerHTML = "";
+      wiresSvg.replaceChildren();
       const wr = workflow.getBoundingClientRect();
 
       // Main left-to-right backbone
@@ -758,8 +783,10 @@
         dem:  "linear-gradient(90deg, rgb(30,90,160), rgb(130,155,125), rgb(230,220,90))"
       };
 
-      const rows = (gridShape && gridShape[0]) || 76;
-      const cols = (gridShape && gridShape[1]) || 78;
+      const rows = Number((gridShape && gridShape[0]) || 76);
+      const cols = Number((gridShape && gridShape[1]) || 78);
+      const safeZoneId = esc(mapZoneId);
+      const safeDate = sceneDate ? esc(String(sceneDate).slice(0, 10)) : "";
 
       container.innerHTML = `
         <div class="tabs" id="fcTabs"></div>
@@ -780,7 +807,7 @@
         </div>
         <div class="legend-bar" id="legendBar"></div>
         <div class="legend-labels" id="legendLabels"></div>
-        <div style="margin-top:5px;font-size:10px;color:#a1a1aa;">Zone: <strong>${mapZoneId}</strong>${sceneDate ? ` • Overpass: ${sceneDate.slice(0,10)}` : ""}</div>`;
+        <div style="margin-top:5px;font-size:10px;color:#a1a1aa;">Zone: <strong>${safeZoneId}</strong>${safeDate ? ` • Overpass: ${safeDate}` : ""}</div>`;
 
       const tabs = document.getElementById("fcTabs");
       const stagePhoto = document.getElementById("stagePhoto");
@@ -801,7 +828,7 @@
           opacitySlider.value = "0";
           opacityVal.textContent = "S2 RGB";
           legendBar.style.display = "none";
-          legendLabels.innerHTML = "";
+          legendLabels.replaceChildren();
         } else {
           const wantAerial = `/api/zones/${encodeURIComponent(mapZoneId)}/aerial.jpg`;
           if (!stagePhoto.src.endsWith(wantAerial)) stagePhoto.src = wantAerial;
@@ -810,7 +837,7 @@
             opacitySlider.value = "0";
             opacityVal.textContent = "Esri Photo";
             legendBar.style.display = "none";
-            legendLabels.innerHTML = "";
+            legendLabels.replaceChildren();
           } else {
             if (Number(opacitySlider.value) === 0) opacitySlider.value = "52";
             canvas.style.opacity = (Number(opacitySlider.value) / 100).toFixed(2);
@@ -818,7 +845,7 @@
             paintCanvas("fcCanvas", sp.matrix, sp.min, sp.max, sp.mode);
             legendBar.style.display = "block";
             legendBar.style.background = legendGradients[sp.mode] || legendGradients.ndvi;
-            legendLabels.innerHTML = `<span>${sp.lowLbl}</span><span>${sp.midLbl}</span><span>${sp.highLbl}</span>`;
+            legendLabels.innerHTML = `<span>${esc(sp.lowLbl)}</span><span>${esc(sp.midLbl)}</span><span>${esc(sp.highLbl)}</span>`;
           }
         }
       }
@@ -868,13 +895,13 @@
     async function openInspector(domId, apiId) {
       selectedId = domId;
       drawer.classList.add("open");
-      const res = await fetch(`/api/workflow/node/${apiId}`);
+      const res = await fetch(`/api/workflow/node/${encodeURIComponent(apiId)}`);
       if (!res.ok) return;
       const nd = await res.json();
       dTitle.textContent = nd.label;
       dSub.textContent = `${nd.subtitle} • ${nd.status}${nd.latency_ms !== null ? ` (${nd.latency_ms} ms)` : ""}`;
       dVisual.style.display = "none";
-      dVisual.innerHTML = "";
+      dVisual.replaceChildren();
       const out = nd.output;
       const mapZoneId = (out && out.zone_id) || activeRunZoneId || farmerSelect.value || "FRM_MRT_DAURALA_01";
 
@@ -901,40 +928,40 @@
         const hazCls = hasHighHaz ? "err" : "ok";
         const hazLbl = hasHighHaz ? "HIGH SEVERITY HAZARD" : "NO SEVERE HAZARDS";
         dVisual.innerHTML = `
-          <div style="margin-bottom:6px;"><span class="pill ${badgeCls}">${out.overall_integrity}</span><span class="pill ${hazCls}">${hazLbl}</span></div>
+          <div style="margin-bottom:6px;"><span class="pill ${badgeCls}">${esc(out.overall_integrity)}</span><span class="pill ${hazCls}">${esc(hazLbl)}</span></div>
           <div class="ai-text">
-            ${hasHighHaz ? `<p style="color:#fca5a5;"><strong>Disaster Warning:</strong> ${haz.summary || ""}</p>` : `<p style="color:#a1a1aa;">No active high-severity cyclones or extreme hazards near this zone.</p>`}
-            ${(out.anomalies || []).length ? `<p><strong>Anomalies / Notices:</strong></p><ul>${out.anomalies.map(a => `<li>${a}</li>`).join("")}</ul>` : `<p style="color:#86efac;">All 5 URL fetchers &amp; agents passed integrity checks cleanly.</p>`}
+            ${hasHighHaz ? `<p style="color:#fca5a5;"><strong>Disaster Warning:</strong> ${esc(haz.summary || "")}</p>` : `<p style="color:#a1a1aa;">No active high-severity cyclones or extreme hazards near this zone.</p>`}
+            ${(out.anomalies || []).length ? `<p><strong>Anomalies / Notices:</strong></p><ul>${out.anomalies.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : `<p style="color:#86efac;">All 5 URL fetchers &amp; agents passed integrity checks cleanly.</p>`}
           </div>`;
       } else if (apiId === "agent2_predict" && out && out.stress_diagnosis) {
         dVisual.style.display = "block";
         const diag = out.stress_diagnosis;
         const q = (out.parcel_quadrant_diagnostics || {}).quadrants || {};
         dVisual.innerHTML = `
-          <div style="font-size:12px;font-weight:700;">${diag.predicted_driver} (${diag.confidence_pct}% ${diag.certainty_band})</div>
-          <div style="font-size:11px;color:#a1a1aa;margin:3px 0 6px;">${diag.model_used}</div>
-          <div class="ai-text"><ul>${(out.farmer_explanation_why || []).map(w => `<li>${w}</li>`).join("")}</ul></div>
-          <div class="quad-grid">${Object.entries(q).map(([k,v]) => `<div class="quad-item"><strong>${k}</strong><br/>NDVI ${v.mean_ndvi} | BSI ${v.mean_bsi}</div>`).join("")}</div>`;
+          <div style="font-size:12px;font-weight:700;">${esc(diag.predicted_driver)} (${esc(diag.confidence_pct)}% ${esc(diag.certainty_band)})</div>
+          <div style="font-size:11px;color:#a1a1aa;margin:3px 0 6px;">${esc(diag.model_used)}</div>
+          <div class="ai-text"><ul>${(out.farmer_explanation_why || []).map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>
+          <div class="quad-grid">${Object.entries(q).map(([k,v]) => `<div class="quad-item"><strong>${esc(k)}</strong><br/>NDVI ${esc(v.mean_ndvi)} | BSI ${esc(v.mean_bsi)}</div>`).join("")}</div>`;
       } else if (apiId === "agent3_rotate" && out && out.ranked_4_rotations) {
         dVisual.style.display = "block";
         const fv = out.farmer_verdict || {};
         dVisual.innerHTML = `
-          <div style="font-size:12px;font-weight:700;margin-bottom:5px;">${fv.suitability_status || ""} • Priority: ${out.priority_used}</div>
-          <div style="font-size:11px;color:#d4d4d8;margin-bottom:8px;">${fv.plain_english_summary || ""}</div>
-          ${out.ranked_4_rotations.map((s, i) => `<div class="rot-row ${i===1?"top":""}"><strong>#${s.rank} ${s.crop_rotation}</strong> (${s.role})<br/><span style="color:#a1a1aa">${s.tradeoffs.water} | ${s.tradeoffs.nitrogen_n2}</span></div>`).join("")}`;
+          <div style="font-size:12px;font-weight:700;margin-bottom:5px;">${esc(fv.suitability_status || "")} • Priority: ${esc(out.priority_used)}</div>
+          <div style="font-size:11px;color:#d4d4d8;margin-bottom:8px;">${esc(fv.plain_english_summary || "")}</div>
+          ${out.ranked_4_rotations.map((s, i) => `<div class="rot-row ${i===1?"top":""}"><strong>#${esc(s.rank)} ${esc(s.crop_rotation)}</strong> (${esc(s.role)})<br/><span style="color:#a1a1aa">${esc(s.tradeoffs.water)} | ${esc(s.tradeoffs.nitrogen_n2)}</span></div>`).join("")}`;
       } else if (apiId === "agent4_ollama" && out && out.advisory) {
         dVisual.style.display = "block";
         const a = out.advisory;
         const chk = Array.isArray(a.immediate_farmer_checklist) ? a.immediate_farmer_checklist : [];
         const hazHtml = out.show_hazard_banner && a.disaster_and_climate_alert
-          ? `<p style="color:#fca5a5;"><strong>Disaster Alert:</strong> ${a.disaster_and_climate_alert}</p>`
-          : (a.climate_outlook ? `<p><strong>Climate Outlook:</strong> ${a.climate_outlook}</p>` : "");
+          ? `<p style="color:#fca5a5;"><strong>Disaster Alert:</strong> ${esc(a.disaster_and_climate_alert)}</p>`
+          : (a.climate_outlook ? `<p><strong>Climate Outlook:</strong> ${esc(a.climate_outlook)}</p>` : "");
         dVisual.innerHTML = `<div class="ai-text">
-          <p><strong>Overview:</strong> ${a.area_summary || ""}</p>
+          <p><strong>Overview:</strong> ${esc(a.area_summary || "")}</p>
           ${hazHtml}
-          <p><strong>Quadrant Action:</strong> ${a.quadrant_action || ""}</p>
-          <p><strong>Rotation Plan:</strong> ${a.rotation_rationale || ""}</p>
-          ${chk.length ? `<p><strong>Immediate Checklist:</strong></p><ul>${chk.map(c => `<li>${c}</li>`).join("")}</ul>` : ""}
+          <p><strong>Quadrant Action:</strong> ${esc(a.quadrant_action || "")}</p>
+          <p><strong>Rotation Plan:</strong> ${esc(a.rotation_rationale || "")}</p>
+          ${chk.length ? `<p><strong>Immediate Checklist:</strong></p><ul>${chk.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
         </div>`;
       }
 
@@ -964,7 +991,7 @@
 
     function populateAreas(cityName) {
       const list = zonesByCity[cityName] || [];
-      farmerSelect.innerHTML = "";
+      farmerSelect.replaceChildren();
       for (const z of list) {
         const opt = document.createElement("option");
         opt.value = z.zone_id;
@@ -984,7 +1011,7 @@
         zonesByCity[c].push(z);
       }
       const cities = Object.keys(zonesByCity).sort((a, b) => (a === "Meerut" ? -1 : b === "Meerut" ? 1 : a.localeCompare(b)));
-      citySelect.innerHTML = "";
+      citySelect.replaceChildren();
       for (const city of cities) {
         const opt = document.createElement("option");
         opt.value = city;
@@ -1024,15 +1051,44 @@
     }
 
     runBtn.onclick = async () => {
-      const res = await fetch(`/api/workflow/run?farmer_id=${encodeURIComponent(farmerSelect.value)}`, { method: "POST" });
-      if (!res.ok) return;
+      const zoneId = farmerSelect.value;
+      const headers = {};
+      if (opsApiKey) {
+        headers["X-API-Key"] = opsApiKey;
+      } else {
+        await ensureFarmerSession(zoneId);
+        if (csrfToken) headers["X-CSRF-Token"] = csrfToken;
+      }
+      const res = await fetch(`/api/workflow/run?farmer_id=${encodeURIComponent(zoneId)}`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers,
+      });
+      if (!res.ok) {
+        execMeta.textContent = `HTTP ${res.status}`;
+        return;
+      }
       if (pollTimer) clearInterval(pollTimer);
       await pollStatus();
       pollTimer = setInterval(() => pollStatus(), 650);
     };
 
     schedBtn.onclick = async () => {
-      await fetch("/api/scheduler/toggle", { method: "POST" });
+      if (!opsApiKey) {
+        const entered = window.prompt("Admin API Key required to toggle scheduler:") || "";
+        if (!entered.trim()) return;
+        opsApiKey = entered.trim();
+      }
+      const res = await fetch("/api/scheduler/toggle", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "X-API-Key": opsApiKey },
+      });
+      if (res.status === 401 || res.status === 403) {
+        opsApiKey = "";
+        execMeta.textContent = "Admin auth required";
+        return;
+      }
       await pollStatus();
     };
 

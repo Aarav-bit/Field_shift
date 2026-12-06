@@ -19,14 +19,25 @@ def test_monitor_ui_and_farmers_endpoint():
     assert farmers[0]["label"] == f"{farmers[0]['area']}, {farmers[0]['city']}"
 
 
-def test_agent1_status_and_invalid_trigger():
+def test_agent1_status_and_invalid_trigger(monkeypatch):
+    from config.settings import settings
+
     status_resp = client.get("/api/agent1/status")
     assert status_resp.status_code == 200
     payload = status_resp.json()
     assert "nodes" in payload
     assert "sentinel2" in payload["nodes"]
 
-    bad_run = client.post("/api/agent1/run?farmer_id=NON_EXISTENT")
+    # Unauthenticated mutation must be rejected
+    unauth_run = client.post("/api/agent1/run?farmer_id=NON_EXISTENT")
+    assert unauth_run.status_code == 401
+
+    # Authenticated admin triggers unknown farmer_id -> 404
+    monkeypatch.setattr(settings, "admin_api_key", "test-admin-key-123")
+    bad_run = client.post(
+        "/api/agent1/run?farmer_id=NON_EXISTENT",
+        headers={"X-API-Key": "test-admin-key-123"},
+    )
     assert bad_run.status_code == 404
 
 

@@ -1,7 +1,9 @@
 """Centralized configuration for the Field Shift multi-resolution pipeline."""
 
 import os
+import secrets
 from pathlib import Path
+from urllib.parse import urlsplit
 from pydantic import BaseModel
 
 
@@ -20,12 +22,42 @@ def _load_dotenv(env_path: Path) -> None:
         os.environ.setdefault(key.strip(), value.strip())
 
 
+def _parse_csv_env(name: str, default: list[str]) -> list[str]:
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return list(default)
+    return [item.strip() for item in raw.split(",") if item.strip()]
+
+
+def _parse_bool_env(name: str, default: bool) -> bool:
+    raw = os.getenv(name)
+    if raw is None or not raw.strip():
+        return default
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _validated_ollama_url(raw_url: str, is_prod: bool) -> str:
+    parsed = urlsplit(raw_url.strip())
+    host = (parsed.hostname or "").lower()
+    is_loopback = host in {"127.0.0.1", "localhost", "::1"}
+    if parsed.scheme == "https":
+        return raw_url.strip()
+    if parsed.scheme == "http" and is_loopback and not is_prod:
+        return raw_url.strip()
+    if parsed.scheme == "http" and is_loopback:
+        return raw_url.strip()
+    raise ValueError("OLLAMA_BASE_URL must use https:// for non-loopback hosts.")
+
+
 _load_dotenv(PROJECT_ROOT / ".env")
+_ENV_NAME = os.getenv("FIELDSHIFT_ENV", "development").strip().lower()
+_IS_PROD = _ENV_NAME == "production"
 
 
 class Settings(BaseModel):
     """Typed runtime configuration loaded from environment variables or defaults."""
 
+    env: str = _ENV_NAME
     database_url: str = os.getenv(
         "DATABASE_URL",
         f"sqlite:///{(PROJECT_ROOT / 'data' / 'db' / 'fieldshift.db').as_posix()}",
@@ -38,21 +70,42 @@ class Settings(BaseModel):
     sentinel_max_cloud_pct: int = int(os.getenv("SENTINEL_MAX_CLOUD_PCT", "15"))
     sync_interval_minutes: int = int(os.getenv("SYNC_INTERVAL_MINUTES", "360"))
 
-    ollama_base_url: str = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
+    ollama_base_url: str = _validated_ollama_url(
+        os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434"), _IS_PROD
+    )
     ollama_model: str = os.getenv("OLLAMA_MODEL", "gemma3:4b")
     ollama_timeout_s: int = int(os.getenv("OLLAMA_TIMEOUT_S", "75"))
 
+    # Security, CORS, Session & SSRF controls
+    allowed_origins: list[str] = _parse_csv_env(
+        "ALLOWED_ORIGINS",
+        [
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:8000",
+            "http://127.0.0.1:8000",
+        ],
+    )
+    session_secret: str = os.getenv("FIELDSHIFT_SESSION_SECRET") or secrets.token_urlsafe(32)
+    session_ttl_seconds: int = int(os.getenv("SESSION_TTL_SECONDS", "43200"))
+    admin_api_key: str = os.getenv("ADMIN_API_KEY", "").strip()
+    cookie_secure: bool = _parse_bool_env("COOKIE_SECURE", _IS_PROD)
+    enforce_https: bool = _parse_bool_env("ENFORCE_HTTPS", _IS_PROD)
+    stac_allowed_asset_hosts: list[str] = _parse_csv_env(
+        "STAC_ALLOWED_ASSET_HOSTS",
+        [
+            "earth-search.aws.element84.com",
+            "sentinel-cogs.s3.us-west-2.amazonaws.com",
+            "sentinel-s2-l2a.s3.amazonaws.com",
+            "e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com",
+        ],
+    )
+
     legacy_zone1_csv_dir: Path = Path(
-        os.getenv(
-            "LEGACY_ZONE1_CSV_DIR",
-            r"C:\Users\devan\Downloads\ZONE1_SEPARATE_DISTRICTS_FULL",
-        )
+        os.getenv("LEGACY_ZONE1_CSV_DIR", str(PROJECT_ROOT / "data" / "legacy"))
     )
     legacy_meerut_csv: Path = Path(
-        os.getenv(
-            "LEGACY_MEERUT_CSV",
-            r"C:\Users\devan\Downloads\MEERUT_COMPLETE_DISTRICT_AGRICULTURAL_CENSUS_NASA_5YEARS.csv",
-        )
+        os.getenv("LEGACY_MEERUT_CSV", str(PROJECT_ROOT / "data" / "legacy" / "meerut.csv"))
     )
 
     farmers_registry_path: Path = PROJECT_ROOT / "config" / "zone1_farmers_registry.json"

@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import numpy as np
 from PIL import Image
@@ -56,6 +58,28 @@ def _compute_3857_grid(bbox: list[float], scale_mult: int = 1) -> tuple[Any, int
     return dst_transform, int(height), int(width)
 
 
+def _validate_stac_asset_url(href: str) -> str:
+    """Ensure Sentinel-2 STAC asset URLs are HTTPS from an allowlisted STAC/COG host."""
+    raw = str(href or "").strip()
+    if not raw or raw.startswith("/vsi"):
+        raise ValueError("Rejected non-HTTPS or VSI raster asset URI")
+    parsed = urlsplit(raw)
+    if parsed.scheme != "https" or parsed.username or parsed.password or not parsed.hostname:
+        raise ValueError(f"Invalid Sentinel-2 asset URL scheme or authority: {parsed.scheme!r}")
+    host = parsed.hostname.lower()
+    allowed = [h.lower() for h in settings.stac_allowed_asset_hosts]
+    if not any(host == a or host.endswith(f".{a}") for a in allowed):
+        raise ValueError(f"Disallowed Sentinel-2 asset host: {host}")
+    return raw
+
+
+def _validate_scene_id(scene_id: Any) -> str:
+    sid = str(scene_id or "").strip()
+    if not sid or not re.fullmatch(r"[A-Za-z0-9_.-]{1,120}", sid):
+        raise ValueError(f"Invalid Sentinel-2 scene identifier: {sid!r}")
+    return sid
+
+
 def _read_cog_3857(
     href: str,
     dst_transform: Any,
@@ -65,11 +89,12 @@ def _read_cog_3857(
     bands: int | list[int] = 1,
 ) -> np.ndarray:
     """Warp remote Sentinel-2 COG directly into EPSG:3857 parcel grid with bounded retries."""
+    safe_href = _validate_stac_asset_url(href)
     last_exc: Exception | None = None
     for attempt in range(2):
         try:
             with _gdal_env():
-                with rasterio.open(href) as src:
+                with rasterio.open(safe_href) as src:
                     with WarpedVRT(
                         src,
                         crs="EPSG:3857",
@@ -180,7 +205,7 @@ def fetch_sentinel2_parcel_grid(
         }
 
     feat = features[0]
-    scene_id = feat.get("id")
+    scene_id = _validate_scene_id(feat.get("id"))
     assets = feat.get("assets", {})
     props = feat.get("properties", {})
 

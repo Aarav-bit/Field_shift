@@ -4,7 +4,9 @@ export interface HealthResponse {
   status: string;
   region: string;
   database: {
-    url: string;
+    engine?: string;
+    configured?: boolean;
+    url?: string;
     parcels_registered: number;
     cities_covered: number;
     daily_telemetry_rows: number;
@@ -19,6 +21,15 @@ export interface HealthResponse {
     enabled: boolean;
     interval_minutes: number;
   };
+}
+
+export interface AuthSessionResponse {
+  authenticated: boolean;
+  role: 'farmer' | 'admin' | null;
+  zone_id: string | null;
+  display_name: string | null;
+  priority: BackendPriority | null;
+  csrf_token: string | null;
 }
 
 export interface CitySummary {
@@ -336,8 +347,19 @@ export interface WorkflowNodeResponse<T = Record<string, unknown>> {
 
 const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') ?? '';
 
+let inMemoryCsrfToken: string | null = null;
+
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, init);
+  const method = (init?.method ?? 'GET').toUpperCase();
+  const headers = new Headers(init?.headers ?? {});
+  if (method !== 'GET' && method !== 'HEAD' && inMemoryCsrfToken && !headers.has('X-CSRF-Token')) {
+    headers.set('X-CSRF-Token', inMemoryCsrfToken);
+  }
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    credentials: 'include',
+    headers,
+  });
   if (!res.ok) {
     let detail = `HTTP ${res.status}`;
     try {
@@ -352,6 +374,36 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const fieldshiftApi = {
+  getAuthSession: async () => {
+    const data = await requestJson<AuthSessionResponse>('/api/auth/session');
+    inMemoryCsrfToken = data.csrf_token;
+    return data;
+  },
+  createFarmerSession: async (payload: {
+    name: string;
+    zoneId: string;
+    priority?: BackendPriority | null;
+  }) => {
+    const data = await requestJson<AuthSessionResponse>('/api/auth/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        role: 'farmer',
+        name: payload.name,
+        zone_id: payload.zoneId,
+        priority: payload.priority ?? null,
+      }),
+    });
+    inMemoryCsrfToken = data.csrf_token;
+    return data;
+  },
+  logoutSession: async () => {
+    try {
+      await requestJson<{ authenticated: boolean }>('/api/auth/logout', { method: 'POST' });
+    } finally {
+      inMemoryCsrfToken = null;
+    }
+  },
   getHealth: () => requestJson<HealthResponse>('/api/health'),
   getCities: () => requestJson<{ cities_count: number; cities: CitySummary[] }>('/api/zone1/cities'),
   getZones: (city?: string, q?: string) => {
@@ -383,17 +435,26 @@ export const fieldshiftApi = {
       { method: 'POST' }
     );
   },
-  triggerCityBatchSync: (city: string, limit = 3, priority?: BackendPriority | null) => {
+  triggerCityBatchSync: (
+    city: string,
+    limit = 3,
+    priority?: BackendPriority | null,
+    adminApiKey?: string
+  ) => {
     const params = new URLSearchParams({ city, limit: String(limit) });
     if (priority) params.set('priority', priority);
     return requestJson<{ accepted: boolean; city: string; queued_zones: string[] }>(
       `/api/zone1/batch-sync?${params.toString()}`,
-      { method: 'POST' }
+      {
+        method: 'POST',
+        headers: adminApiKey ? { 'X-API-Key': adminApiKey } : undefined,
+      }
     );
   },
-  toggleScheduler: () =>
+  toggleScheduler: (adminApiKey?: string) =>
     requestJson<{ enabled: boolean; interval_minutes: number }>('/api/scheduler/toggle', {
       method: 'POST',
+      headers: adminApiKey ? { 'X-API-Key': adminApiKey } : undefined,
     }),
   getWorkflowNode: <T,>(nodeId: string) =>
     requestJson<WorkflowNodeResponse<T>>(`/api/workflow/node/${encodeURIComponent(nodeId)}`),

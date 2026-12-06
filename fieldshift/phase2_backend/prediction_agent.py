@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import time
 from datetime import datetime
@@ -49,14 +51,40 @@ class PredictionAgent:
     """Trained Decision Tree + Random Forest agricultural stress & anomaly predictor."""
 
     def __init__(self, artifacts_dir: str | Path = ARTIFACTS_DIR) -> None:
-        adir = Path(artifacts_dir)
-        self.dt_model = joblib.load(adir / "dt_stress_model.pkl")
-        self.rf_model = joblib.load(adir / "rf_stress_model.pkl")
-        self.feature_cols = joblib.load(adir / "model_features.pkl")
+        adir = Path(artifacts_dir).resolve()
+        checksums = self._load_checksums(adir)
+        self.dt_model = self._verified_joblib_load(adir, "dt_stress_model.pkl", checksums)
+        self.rf_model = self._verified_joblib_load(adir, "rf_stress_model.pkl", checksums)
+        self.feature_cols = self._verified_joblib_load(adir, "model_features.pkl", checksums)
         self.baselines = json.loads((adir / "district_month_baselines.json").read_text(encoding="utf-8"))
         scorecard = json.loads((adir / "rotation_scorecard.json").read_text(encoding="utf-8"))
         self.metrics = scorecard.get("metrics", {})
         self.known_crops = [r["dominant_crop_system"] for r in scorecard.get("rotations", [])]
+
+    @staticmethod
+    def _load_checksums(adir: Path) -> dict[str, str]:
+        manifest = adir / "checksums.sha256"
+        if not manifest.exists():
+            raise FileNotFoundError(f"Missing required artifact integrity manifest: {manifest}")
+        expected: dict[str, str] = {}
+        for line in manifest.read_text(encoding="utf-8").splitlines():
+            parts = line.strip().split()
+            if len(parts) == 2:
+                expected[parts[1]] = parts[0].lower()
+        return expected
+
+    @staticmethod
+    def _verified_joblib_load(adir: Path, filename: str, checksums: dict[str, str]) -> Any:
+        target = (adir / filename).resolve()
+        if not target.is_relative_to(adir):
+            raise ValueError(f"Artifact path escapes artifacts directory: {filename}")
+        expected_hash = checksums.get(filename)
+        if not expected_hash:
+            raise ValueError(f"Missing SHA-256 digest for model artifact: {filename}")
+        actual_hash = hashlib.sha256(target.read_bytes()).hexdigest().lower()
+        if not hmac.compare_digest(actual_hash, expected_hash):
+            raise ValueError(f"Artifact checksum mismatch for {filename}; refusing unsafe unpickle")
+        return joblib.load(target)
 
     def _get_baseline(self, district: str, month: int) -> dict[str, Any]:
         key = f"{district}|{int(month)}"

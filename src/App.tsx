@@ -15,51 +15,34 @@ import {
 } from './api/fieldshiftApi';
 import { FarmerLang, FarmerProfile } from './i18n/farmerTranslations';
 
-const PROFILE_STORAGE_KEY = 'fieldshift_farmer_profile';
 const LANG_STORAGE_KEY = 'fieldshift_lang';
-const SESSION_STORAGE_KEY = 'fieldshift_session_active';
+const LEGACY_PROFILE_KEY = 'fieldshift_farmer_profile';
+const LEGACY_SESSION_KEY = 'fieldshift_session_active';
 
-function isSessionActive(): boolean {
+function purgeLegacyClientPii(): void {
   try {
-    return sessionStorage.getItem(SESSION_STORAGE_KEY) === '1';
+    localStorage.removeItem(LEGACY_PROFILE_KEY);
+    sessionStorage.removeItem(LEGACY_SESSION_KEY);
   } catch {
-    return false;
+    // Ignore storage errors
   }
 }
 
-function readStoredProfile(): FarmerProfile | null {
-  try {
-    const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as FarmerProfile;
-    if (!parsed || typeof parsed.name !== 'string') return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-function readStoredLang(profile: FarmerProfile | null): FarmerLang {
+function readStoredLang(): FarmerLang {
   try {
     const stored = localStorage.getItem(LANG_STORAGE_KEY) as FarmerLang | null;
     if (stored && ['en', 'hi', 'pa', 'mr'].includes(stored)) return stored;
   } catch {
     // Ignore storage errors
   }
-  return profile?.language && ['en', 'hi', 'pa', 'mr'].includes(profile.language)
-    ? profile.language
-    : 'en';
+  return 'en';
 }
 
 export function App() {
-  const initialProfile = readStoredProfile();
-  // First page on opening the website is ALWAYS the Farmer Login page until user logs in
-  const [pageView, setPageView] = useState<'login' | 'home'>(() => {
-    if (!initialProfile || !isSessionActive()) return 'login';
-    return window.location.hash === '#login' ? 'login' : 'home';
-  });
-  const [lang, setLang] = useState<FarmerLang>(() => readStoredLang(initialProfile));
-  const [farmerProfile, setFarmerProfile] = useState<FarmerProfile | null>(initialProfile);
+  // First page on opening the website is ALWAYS the Farmer Login page until an authenticated session exists
+  const [pageView, setPageView] = useState<'login' | 'home'>('login');
+  const [lang, setLang] = useState<FarmerLang>(() => readStoredLang());
+  const [farmerProfile, setFarmerProfile] = useState<FarmerProfile | null>(null);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [activeDatasetId, setActiveDatasetId] = useState<string | null>(null);
@@ -67,12 +50,8 @@ export function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [cities, setCities] = useState<CitySummary[]>([]);
   const [zones, setZones] = useState<ZoneSummary[]>([]);
-  const [selectedZoneId, setSelectedZoneId] = useState<string>(
-    initialProfile?.zoneId ?? 'FRM_MRT_DAURALA_01'
-  );
-  const [preferredPriority, setPreferredPriority] = useState<BackendPriority | 'auto'>(
-    initialProfile?.priority ?? 'auto'
-  );
+  const [selectedZoneId, setSelectedZoneId] = useState<string>('FRM_MRT_DAURALA_01');
+  const [preferredPriority, setPreferredPriority] = useState<BackendPriority | 'auto'>('auto');
   const [backendOnline, setBackendOnline] = useState<boolean>(false);
 
   const handleChangeLang = (nextLang: FarmerLang) => {
@@ -98,13 +77,15 @@ export function App() {
 
   useEffect(() => {
     let active = true;
+    purgeLegacyClientPii();
 
     async function bootstrapBackend() {
       try {
-        const [h, c, z] = await Promise.all([
+        const [h, c, z, session] = await Promise.all([
           fieldshiftApi.getHealth(),
           fieldshiftApi.getCities(),
           fieldshiftApi.getZones(),
+          fieldshiftApi.getAuthSession().catch(() => null),
         ]);
         if (!active) return;
         setHealth(h);
@@ -112,9 +93,30 @@ export function App() {
         setZones(z.zones);
         setBackendOnline(true);
 
-        const preferredZoneId = initialProfile?.zoneId;
-        const matched = preferredZoneId
-          ? z.zones.find((item) => item.zone_id === preferredZoneId)
+        const sessionZoneId = session?.authenticated && session.zone_id ? session.zone_id : null;
+        if (session?.authenticated && session.display_name && sessionZoneId) {
+          const zObj = z.zones.find((item) => item.zone_id === sessionZoneId);
+          setFarmerProfile({
+            name: session.display_name,
+            phone: '',
+            city: zObj?.city ?? 'Meerut',
+            zoneId: sessionZoneId,
+            areaName: zObj?.area ?? 'Daurala Sugar Basin Central',
+            farmSize: '',
+            irrigationType: '',
+            currentCrop: zObj?.current_rotation ?? 'Sugarcane / Wheat',
+            priority: session.priority ?? 'save_water',
+            language: readStoredLang(),
+            savedAt: new Date().toISOString(),
+          });
+          setPreferredPriority(session.priority ?? 'save_water');
+          if (window.location.hash !== '#login') {
+            setPageView('home');
+          }
+        }
+
+        const matched = sessionZoneId
+          ? z.zones.find((item) => item.zone_id === sessionZoneId)
           : null;
         const defaultZone =
           matched ??
@@ -149,16 +151,23 @@ export function App() {
   };
 
   // After login, land on the Main Website starting at the Hero Page -> Main Contents
-  const handleSaveProfile = (profile: FarmerProfile) => {
-    setFarmerProfile(profile);
+  const handleSaveProfile = async (profile: FarmerProfile) => {
+    const nonPiiProfile: FarmerProfile = { ...profile, phone: '' };
+    setFarmerProfile(nonPiiProfile);
     handleChangeLang(profile.language);
     setSelectedZoneId(profile.zoneId);
     setPreferredPriority(profile.priority);
-    try {
-      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
-      sessionStorage.setItem(SESSION_STORAGE_KEY, '1');
-    } catch {
-      // Ignore storage errors
+    purgeLegacyClientPii();
+    if (backendOnline) {
+      try {
+        await fieldshiftApi.createFarmerSession({
+          name: profile.name,
+          zoneId: profile.zoneId,
+          priority: profile.priority,
+        });
+      } catch {
+        // Keep UI usable while surfaced backend errors handle protected calls
+      }
     }
     goToMainSiteHero();
   };
@@ -166,12 +175,8 @@ export function App() {
   const handleSignOut = () => {
     setFarmerProfile(null);
     setPreferredPriority('auto');
-    try {
-      localStorage.removeItem(PROFILE_STORAGE_KEY);
-      sessionStorage.removeItem(SESSION_STORAGE_KEY);
-    } catch {
-      // Ignore storage errors
-    }
+    purgeLegacyClientPii();
+    void fieldshiftApi.logoutSession().catch(() => undefined);
     openLoginPage();
   };
 
