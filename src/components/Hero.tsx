@@ -95,16 +95,16 @@ export const Hero: React.FC<HeroProps> = ({
           {/* Left Column */}
           <div className="lg:col-span-6 space-y-6">
             {farmerProfile ? (
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/20 backdrop-blur-md border border-emerald-300/30 text-xs font-semibold text-emerald-100">
-                <UserCheck className="w-3.5 h-3.5 text-[#7CE055]" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#4A7C3E]/25 backdrop-blur-md border border-[#B6CE9F]/30 text-xs font-semibold text-[#DFEBD9]">
+                <UserCheck className="w-3.5 h-3.5 text-[#B6CE9F]" />
                 <span>
                   {copy.hero.loggedInPrefix} <strong>{farmerProfile.name}</strong> ·{' '}
                   {farmerProfile.areaName}, {farmerProfile.city}
                 </span>
               </div>
             ) : (
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-medium tracking-wide text-emerald-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#63C13B] animate-pulse" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-medium tracking-wide text-[#D3E0C7]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#6B9956] animate-pulse" />
                 {backendOnline
                   ? `Connected · ${health?.region ?? 'Zone 1 Farm Advisory'}`
                   : 'NASA Space Apps Challenge 2026 · Field Shift'}
@@ -132,10 +132,10 @@ export const Hero: React.FC<HeroProps> = ({
               <Magnet magnetStrength={4.5}>
                 <button
                   onClick={() => scrollTo('simulator')}
-                  className="inline-flex items-center gap-3 bg-[#53A532] hover:bg-[#469128] text-white text-sm font-semibold pl-5 pr-2 py-2 rounded-full shadow-[0_10px_28px_rgba(83,165,50,0.38)] transition-all duration-200 cursor-pointer active:scale-[0.98]"
+                  className="inline-flex items-center gap-3 bg-[#356B2B] hover:bg-[#2A5622] text-white text-sm font-semibold pl-5 pr-2 py-2 rounded-full shadow-[0_10px_28px_rgba(53, 107, 43,0.38)] transition-all duration-200 cursor-pointer active:scale-[0.98]"
                 >
                   <span>{copy.hero.openLab}</span>
-                  <span className="w-8 h-8 rounded-full bg-white text-[#53A532] flex items-center justify-center">
+                  <span className="w-8 h-8 rounded-full bg-white text-[#356B2B] flex items-center justify-center">
                     <ArrowRight className="w-4 h-4" />
                   </span>
                 </button>
@@ -151,7 +151,7 @@ export const Hero: React.FC<HeroProps> = ({
 
               <div className="flex items-center gap-2 text-white pl-1">
                 <CountUp value={String(parcelsCount)} className="text-xl font-bold tracking-tight" />
-                <Star className="w-4 h-4 text-[#63C13B] fill-[#63C13B]" />
+                <Star className="w-4 h-4 text-[#6B9956] fill-[#6B9956]" />
                 <span className="text-xs text-white/80 font-medium">
                   {copy.hero.areasLabel} ({citiesCount} Cities)
                 </span>
@@ -190,7 +190,7 @@ export const Hero: React.FC<HeroProps> = ({
             </TiltedCard>
 
             <SpotlightCard
-              spotlightColor="rgba(124, 224, 85, 0.25)"
+              spotlightColor="rgba(182, 206, 159, 0.16)"
               className="w-full sm:w-64 rounded-2xl backdrop-blur-xl bg-white/10 border border-white/15 p-4 text-white shadow-2xl"
             >
               <div className="w-9 h-9 rounded-full bg-white text-[#142619] flex items-center justify-center mb-3 shadow-sm">
@@ -218,7 +218,7 @@ export const Hero: React.FC<HeroProps> = ({
                 className="flex items-center justify-center lg:justify-start gap-2.5 text-white/65 hover:text-white transition-colors group cursor-pointer py-1"
                 title={`${ds.name}: ${ds.mission}`}
               >
-                <span className="w-7 h-7 rounded-lg bg-white/10 group-hover:bg-[#53A532]/30 border border-white/10 flex items-center justify-center text-white/80 group-hover:text-[#7CE055] transition-colors">
+                <span className="w-7 h-7 rounded-lg bg-white/10 group-hover:bg-[#356B2B]/30 border border-white/10 flex items-center justify-center text-white/80 group-hover:text-[#B6CE9F] transition-colors">
                   {datasetIcons[ds.id]}
                 </span>
                 <span className="text-xs sm:text-[13px] font-semibold tracking-tight whitespace-nowrap">

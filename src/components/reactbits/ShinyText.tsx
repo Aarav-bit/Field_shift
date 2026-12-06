@@ -18,7 +18,7 @@ export const ShinyText: React.FC<ShinyTextProps> = ({
 }) => {
   const gradient =
     tone === 'emerald'
-      ? 'linear-gradient(120deg, #2b6817 38%, #7ce055 50%, #2b6817 62%)'
+      ? 'linear-gradient(120deg, #234B1C 38%, #B6CE9F 50%, #234B1C 62%)'
       : 'linear-gradient(120deg, rgba(255,255,255,0.72) 38%, rgba(255,255,255,1) 50%, rgba(255,255,255,0.72) 62%)';
 
   return (

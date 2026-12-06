@@ -85,8 +85,8 @@ export const TelemetryTrendChart: React.FC<TelemetryTrendChartProps> = ({ record
   return (
     <div className="rounded-2xl bg-black/30 border border-white/10 p-3.5 space-y-2.5">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-200">
-          <TrendingUp className="w-3.5 h-3.5 text-[#8CE667]" />
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#D3E0C7]">
+          <TrendingUp className="w-3.5 h-3.5 text-[#B6CE9F]" />
           <span>{series.length}-Day Weather & Moisture</span>
         </div>
         <div className="flex gap-1">
@@ -103,7 +103,7 @@ export const TelemetryTrendChart: React.FC<TelemetryTrendChartProps> = ({ record
               onClick={() => setMetric(t.id)}
               className={`px-2 py-0.5 rounded-md text-[10px] font-semibold cursor-pointer transition-colors ${
                 metric === t.id
-                  ? 'bg-[#53A532] text-white'
+                  ? 'bg-[#356B2B] text-white'
                   : 'bg-white/10 text-white/65 hover:bg-white/20'
               }`}
             >
@@ -127,7 +127,7 @@ export const TelemetryTrendChart: React.FC<TelemetryTrendChartProps> = ({ record
             <path
               d={secondaryPath}
               fill="none"
-              stroke={metric === 'temp' ? '#7dd3fc' : '#38bdf8'}
+              stroke={metric === 'temp' ? '#88ACC0' : '#6897B0'}
               strokeWidth="1.6"
               strokeLinecap="round"
               strokeOpacity="0.75"
@@ -136,7 +136,7 @@ export const TelemetryTrendChart: React.FC<TelemetryTrendChartProps> = ({ record
           <path
             d={primaryPath}
             fill="none"
-            stroke={metric === 'temp' ? '#fbbf24' : '#8CE667'}
+            stroke={metric === 'temp' ? '#D49B38' : '#B6CE9F'}
             strokeWidth="2.2"
             strokeLinecap="round"
           />
@@ -167,7 +167,7 @@ export const TelemetryTrendChart: React.FC<TelemetryTrendChartProps> = ({ record
 
       {activePoint && (
         <div className="flex items-center justify-between gap-2 text-[10px] text-white/80 bg-white/5 rounded-lg px-2.5 py-1.5">
-          <span className="font-semibold text-emerald-300">
+          <span className="font-semibold text-[#B6CE9F]">
             {activePoint.r.date} ({activePoint.r.source === 'nasa_nrt' ? 'NASA NRT' : 'Forecast'})
           </span>
           <span className="tabular-nums">

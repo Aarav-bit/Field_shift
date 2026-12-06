@@ -80,7 +80,7 @@ const THEMES = {
     '--cn-text': '#18181b',
     '--cn-muted': 'rgba(24, 24, 27, 0.60)',
     '--cn-hover': 'rgba(24, 24, 27, 0.05)',
-    '--cn-ring': 'rgba(83, 165, 50, 0.55)',
+    '--cn-ring': 'rgba(53, 107, 43, 0.55)',
     '--cn-tile': 'linear-gradient(180deg, #ffffff 0%, #f6f9f6 100%)',
     '--cn-tile-rim':
       'inset 0 0 0 1px rgba(24, 24, 27, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1), 0 4px 10px -5px rgba(24, 24, 27, 0.22)',

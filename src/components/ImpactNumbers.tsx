@@ -43,8 +43,8 @@ export const ImpactNumbers: React.FC<ImpactNumbersProps> = ({ health, lang }) =>
           {metrics.map((item) => (
             <SpotlightCard
               key={item.label}
-              spotlightColor="rgba(83, 165, 50, 0.14)"
-              className="rounded-2xl p-4 sm:p-5 border border-neutral-100 bg-neutral-50/40 hover:border-emerald-200/80 transition-colors"
+              spotlightColor="rgba(53, 107, 43, 0.14)"
+              className="rounded-2xl p-4 sm:p-5 border border-neutral-100 bg-neutral-50/40 hover:border-[#C5D8BE]/80 transition-colors"
             >
               <div className="space-y-1.5">
                 <div className="text-4xl sm:text-5xl font-bold tracking-[-0.03em] text-neutral-950">

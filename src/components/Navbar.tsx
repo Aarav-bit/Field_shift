@@ -120,9 +120,9 @@ export const Navbar: React.FC<NavbarProps> = ({
     <span className="inline-flex items-center gap-2">
       <span className="w-8 h-8 rounded-full bg-[#132518] text-white flex items-center justify-center shadow-inner">
         <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8">
-          <path d="M7 16c0-4.5 3.5-8 9-8 0 5.5-3.5 9-9 9Z" fill="#53A532" fillOpacity="0.25" stroke="#7CE055" />
+          <path d="M7 16c0-4.5 3.5-8 9-8 0 5.5-3.5 9-9 9Z" fill="#356B2B" fillOpacity="0.25" stroke="#B6CE9F" />
           <path d="M4 13a8.5 8.5 0 0 1 14-5.5" strokeLinecap="round" stroke="#FFFFFF" strokeOpacity="0.85" />
-          <circle cx="18.5" cy="7.5" r="1.5" fill="#7CE055" stroke="none" />
+          <circle cx="18.5" cy="7.5" r="1.5" fill="#B6CE9F" stroke="none" />
         </svg>
       </span>
       <span className="font-bold text-[15px] sm:text-base tracking-tight text-neutral-950">
@@ -131,11 +131,11 @@ export const Navbar: React.FC<NavbarProps> = ({
       <span
         className={`hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
           backendOnline
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80'
+            ? 'bg-[#EEF4EC] text-[#2E5D25] border-[#C5D8BE]/80'
             : 'bg-neutral-100 text-neutral-500 border-neutral-200'
         }`}
       >
-        <span className={`w-1.5 h-1.5 rounded-full ${backendOnline ? 'bg-emerald-500' : 'bg-neutral-400'}`} />
+        <span className={`w-1.5 h-1.5 rounded-full ${backendOnline ? 'bg-[#356B2B]' : 'bg-neutral-400'}`} />
         {currentLangObj.nativeName}
       </span>
     </span>
@@ -155,7 +155,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           }}
           theme="light"
           surface="glass"
-          accentColor="#53A532"
+          accentColor="#356B2B"
           cardEffect="rise"
           openOn="click"
           maxWidth={1120}
@@ -201,13 +201,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                         onSelectZone(z.zone_id);
                         scrollTo('simulator');
                       }}
-                      className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-emerald-50 flex items-center justify-between gap-2 text-xs cursor-pointer"
+                      className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#EEF4EC] flex items-center justify-between gap-2 text-xs cursor-pointer"
                     >
                       <span className="flex items-center gap-1.5 font-semibold text-neutral-900 truncate">
-                        <MapPin className="w-3.5 h-3.5 text-[#53A532] shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-[#356B2B] shrink-0" />
                         <span className="truncate">{z.area}</span>
                       </span>
-                      <span className="text-[11px] text-emerald-700 font-medium shrink-0">
+                      <span className="text-[11px] text-[#2E5D25] font-medium shrink-0">
                         {z.city} {z.has_persisted_run ? '· Synced' : ''}
                       </span>
                     </button>
@@ -227,7 +227,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         onSelectDataset(ds.id);
                         setSearchOpen(false);
                       }}
-                      className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-emerald-50 flex items-center justify-between text-xs cursor-pointer"
+                      className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#EEF4EC] flex items-center justify-between text-xs cursor-pointer"
                     >
                       <span className="font-semibold text-neutral-900">{ds.name}</span>
                       <span className="text-[11px] text-neutral-500">{ds.resolution}</span>

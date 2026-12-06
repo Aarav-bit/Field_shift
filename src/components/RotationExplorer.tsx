@@ -3,9 +3,12 @@ import {
   Activity,
   AlertTriangle,
   ArrowRight,
+  Award,
   Bot,
+  Bug,
   CheckCircle2,
   CloudRain,
+  Coins,
   Cpu,
   Droplets,
   History,
@@ -17,6 +20,7 @@ import {
   Play,
   RefreshCw,
   ShieldCheck,
+  Sparkles,
   Sprout,
   ThermometerSun,
   UserCheck,
@@ -341,7 +345,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
         {/* Header & Controls */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-emerald-200 text-[11px] font-semibold uppercase tracking-wider text-[#469128] mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#D3E0C7] text-[11px] font-semibold uppercase tracking-wider text-[#2A5622] mb-3">
               <Sprout className="w-3.5 h-3.5" />
               {backendOnline ? (
                 <ShinyText text={copy.lab.badge} tone="emerald" speed={4} />
@@ -371,9 +375,9 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                 value={selectedCity}
                 onChange={handleCityChange}
                 surfaceColor="#ffffff"
-                highlightColor="#e6f4ea"
+                highlightColor="#E8F0E6"
                 textColor="#111827"
-                accentColor="#53A532"
+                accentColor="#356B2B"
                 size="md"
                 radius={14}
                 menuWidth={190}
@@ -389,9 +393,9 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                 value={selectedZoneId}
                 onChange={(val) => onSelectZone(val)}
                 surfaceColor="#ffffff"
-                highlightColor="#e6f4ea"
+                highlightColor="#E8F0E6"
                 textColor="#111827"
-                accentColor="#53A532"
+                accentColor="#356B2B"
                 size="md"
                 radius={14}
                 menuWidth={280}
@@ -403,7 +407,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                   type="button"
                   onClick={handleRunWorkflow}
                   disabled={runningPipeline || !selectedZoneId}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#53A532] hover:bg-[#469128] disabled:opacity-60 text-white text-xs font-semibold shadow-sm transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#356B2B] hover:bg-[#2A5622] disabled:opacity-60 text-white text-xs font-semibold shadow-sm transition-all cursor-pointer"
                 >
                   {runningPipeline ? (
                     <>
@@ -430,15 +434,15 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
         )}
 
         {farmerProfile ? (
-          <div className="mb-6 rounded-2xl bg-white border border-emerald-200/90 px-4 sm:px-5 py-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div className="mb-6 rounded-2xl bg-white border border-[#C5D8BE]/90 px-4 sm:px-5 py-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="w-9 h-9 rounded-full bg-emerald-50 text-[#469128] flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-full bg-[#EEF4EC] text-[#2A5622] flex items-center justify-center shrink-0">
                 <UserCheck className="w-4 h-4" />
               </span>
               <div>
                 <div className="text-xs sm:text-sm font-bold text-neutral-950">
                   {langInfo.greeting}, {farmerProfile.name}! ·{' '}
-                  <span className="text-[#469128]">{copy.lab.welcomeBanner}</span>
+                  <span className="text-[#2A5622]">{copy.lab.welcomeBanner}</span>
                 </div>
                 <div className="text-[11px] text-neutral-600">
                   <strong>{copy.lab.yourFarm}:</strong> {farmerProfile.farmSize} ·{' '}
@@ -451,7 +455,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
               <button
                 type="button"
                 onClick={onOpenLogin}
-                className="px-3.5 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-[#469128] text-xs font-semibold transition-colors cursor-pointer"
+                className="px-3.5 py-1.5 rounded-full bg-[#EEF4EC] hover:bg-[#DFEBD9] text-[#2A5622] text-xs font-semibold transition-colors cursor-pointer"
               >
                 {copy.lab.editDetails}
               </button>
@@ -472,7 +476,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
             <button
               type="button"
               onClick={onOpenLogin}
-              className="px-4 py-1.5 rounded-full bg-[#53A532] hover:bg-[#469128] text-white text-xs font-semibold transition-colors cursor-pointer"
+              className="px-4 py-1.5 rounded-full bg-[#356B2B] hover:bg-[#2A5622] text-white text-xs font-semibold transition-colors cursor-pointer"
             >
               {copy.hero.farmerCta}
             </button>
@@ -482,12 +486,12 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
         {!backendOnline ? (
           <div className="bg-white rounded-3xl border border-neutral-200 p-8 sm:p-10 text-center space-y-3 shadow-sm">
             <h3 className="text-lg font-bold text-neutral-950">
-              FastAPI Backend Not Reachable at <code className="text-[#469128]">127.0.0.1:8000</code>
+              FastAPI Backend Not Reachable at <code className="text-[#2A5622]">127.0.0.1:8000</code>
             </h3>
             <p className="text-xs sm:text-sm text-neutral-600 max-w-xl mx-auto">
               Start the FieldShift backend inside <code className="bg-neutral-100 px-1.5 py-0.5 rounded">E:\Space_App\fieldshift</code> to enable all 245 Zone 1 areas, Sentinel-2 10m heatmaps, RF/DT stress models, and live multi-agent orchestration:
             </p>
-            <pre className="inline-block text-left text-xs bg-[#122217] text-emerald-200 px-4 py-3 rounded-2xl overflow-x-auto">
+            <pre className="inline-block text-left text-xs bg-[#122217] text-[#D3E0C7] px-4 py-3 rounded-2xl overflow-x-auto">
               python -m uvicorn phase2_backend.monitor_app:app --host 127.0.0.1 --port 8000
             </pre>
           </div>
@@ -497,7 +501,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
               {/* Left Dark Emerald Panel: Zone Info, Telemetry, 14-Day Trend & Spatial Inspector */}
               <div className="lg:col-span-5 bg-[#122217] text-white p-6 sm:p-7 flex flex-col justify-between gap-5">
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between text-xs text-emerald-300/90 font-medium">
+                  <div className="flex items-center justify-between text-xs text-[#C7D9B7]/90 font-medium">
                     <span className="inline-flex items-center gap-1">
                       <MapPin className="w-3.5 h-3.5" />
                       {selectedZone?.city ?? selectedCity} · Tehsil {selectedZone?.tehsil ?? '—'}
@@ -525,7 +529,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                   <div className="grid grid-cols-2 gap-2.5">
                     <div className="rounded-2xl bg-white/8 border border-white/10 p-3">
                       <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-white/60 font-semibold">
-                        <Droplets className="w-3.5 h-3.5 text-[#8CE667]" />
+                        <Droplets className="w-3.5 h-3.5 text-[#B6CE9F]" />
                         Soil Moisture
                       </div>
                       <div className="mt-1 text-base font-bold text-white">
@@ -533,7 +537,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                           ? `${(latestTelemetry.rootzone_wetness * 100).toFixed(0)}%`
                           : 'Synced'}
                       </div>
-                      <div className="text-[11px] text-emerald-200/80">
+                      <div className="text-[11px] text-[#C5D8BE]/80">
                         {latestTelemetry?.rootzone_wetness != null
                           ? latestTelemetry.rootzone_wetness >= 0.4
                             ? 'Good Moisture'
@@ -561,7 +565,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
 
                     <div className="rounded-2xl bg-white/8 border border-white/10 p-3">
                       <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-white/60 font-semibold">
-                        <Activity className="w-3.5 h-3.5 text-emerald-300" />
+                        <Activity className="w-3.5 h-3.5 text-[#B6CE9F]" />
                         Crop Greenness
                       </div>
                       <div className="mt-1 text-base font-bold text-white">
@@ -597,7 +601,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                     <div className="rounded-2xl bg-white/8 border border-white/10 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/80">
                       {surfSoil && (
                         <span>
-                          <strong className="text-[#8CE667]">SoilGrids:</strong> pH {surfSoil.ph} · SOC{' '}
+                          <strong className="text-[#B6CE9F]">SoilGrids:</strong> pH {surfSoil.ph} · SOC{' '}
                           {surfSoil.soil_organic_carbon_g_kg} g/kg
                         </span>
                       )}
@@ -623,7 +627,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                       ? `Latest record: ${latestTelemetry.date} (${latestTelemetry.source})`
                       : 'Syncing telemetry...'}
                   </span>
-                  {loadingZoneData && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#8CE667]" />}
+                  {loadingZoneData && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#B6CE9F]" />}
                 </div>
               </div>
 
@@ -636,60 +640,78 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-6">
+                  {/* 5 Visual Icon-Badge Goal Cards */}
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-6">
                     {PRIORITY_OPTIONS.map((p) => {
                       const active = priority === p.key;
                       const localizedTitle =
-                        p.key === 'auto'
-                          ? p.label
-                          : copy.login.priorities[p.key].title;
+                        p.key === 'auto' ? p.label : copy.login.priorities[p.key].title;
+                      const icon =
+                        p.key === 'auto' ? (
+                          <Sparkles className="w-4 h-4" />
+                        ) : p.key === 'save_water' ? (
+                          <Droplets className="w-4 h-4" />
+                        ) : p.key === 'soil_n2' ? (
+                          <Sprout className="w-4 h-4" />
+                        ) : p.key === 'pest_break' ? (
+                          <Bug className="w-4 h-4" />
+                        ) : (
+                          <Coins className="w-4 h-4" />
+                        );
                       return (
-                        <button
+                        <SpotlightCard
                           key={p.key}
-                          type="button"
                           onClick={() => setPriority(p.key)}
-                          className={`p-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                          spotlightColor={
+                            active ? 'rgba(255, 255, 255, 0.16)' : 'rgba(53, 107, 43, 0.14)'
+                          }
+                          className={`rounded-2xl border transition-all cursor-pointer ${
                             active
-                              ? 'bg-[#53A532] border-[#53A532] text-white shadow-sm'
-                              : 'bg-neutral-50 border-neutral-200/80 text-neutral-800 hover:bg-emerald-50/60'
+                              ? 'bg-[#356B2B] border-[#356B2B] text-white shadow-md'
+                              : 'bg-[#FAFBF9] border-neutral-200/90 text-neutral-800 hover:border-[#9CB894]'
                           }`}
                         >
-                          <div
-                            className={`text-[9px] font-semibold uppercase tracking-wider ${
-                              active ? 'text-white/80' : 'text-[#53A532]'
-                            }`}
-                          >
-                            {p.badge}
+                          <div className="p-3 flex flex-col justify-between gap-2.5 h-full">
+                            <span
+                              className={`w-8 h-8 rounded-xl flex items-center justify-center ${
+                                active
+                                  ? 'bg-white/20 text-white'
+                                  : 'bg-[#EEF4EC] text-[#356B2B]'
+                              }`}
+                            >
+                              {icon}
+                            </span>
+                            <div className="text-[11.5px] font-bold leading-snug">
+                              {localizedTitle}
+                            </div>
                           </div>
-                          <div className="mt-0.5 text-[11px] font-bold leading-snug">
-                            {localizedTitle}
-                          </div>
-                        </button>
+                        </SpotlightCard>
                       );
                     })}
                   </div>
 
-                  {/* Section Tabs */}
-                  <div className="flex flex-wrap gap-2 border-b border-neutral-200 pb-3 mb-5">
+                  {/* Clean Full-Label Segmented Tab Bar */}
+                  <div className="rounded-2xl bg-neutral-100/90 p-1.5 flex flex-wrap items-center gap-1.5 mb-5">
                     {(
                       [
-                        { id: 'rotations', label: copy.lab.tabs.rotations },
-                        { id: 'stress', label: copy.lab.tabs.stress },
-                        { id: 'advisory', label: copy.lab.tabs.advisory },
-                        { id: 'pipeline', label: copy.lab.tabs.pipeline },
+                        { id: 'rotations', label: copy.lab.tabs.rotations, icon: <Sprout className="w-3.5 h-3.5 shrink-0" /> },
+                        { id: 'stress', label: copy.lab.tabs.stress, icon: <Activity className="w-3.5 h-3.5 shrink-0" /> },
+                        { id: 'advisory', label: copy.lab.tabs.advisory, icon: <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> },
+                        { id: 'pipeline', label: copy.lab.tabs.pipeline, icon: <History className="w-3.5 h-3.5 shrink-0" /> },
                       ] as const
                     ).map((tab) => (
                       <button
                         key={tab.id}
                         type="button"
                         onClick={() => setActiveTab(tab.id)}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`flex-1 min-w-fit inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-[11.5px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
                           activeTab === tab.id
-                            ? 'bg-[#122217] text-white'
-                            : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200/70'
+                            ? 'bg-[#122217] text-white shadow-sm'
+                            : 'text-neutral-600 hover:text-neutral-950 hover:bg-white/60'
                         }`}
                       >
-                        {tab.label}
+                        {tab.icon}
+                        <span>{tab.label}</span>
                       </button>
                     ))}
                   </div>
@@ -699,88 +721,165 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                     <div className="space-y-4">
                       {rotations ? (
                         <>
-                          <div className="rounded-2xl bg-[#FAFDF9] border border-emerald-200/70 p-4">
-                            <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                              <span
-                                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                                  suitability === 'SUITABLE'
-                                    ? 'bg-emerald-100 text-emerald-800'
+                          {/* Clean Farmer-Friendly Verdict Banner */}
+                          <SpotlightCard
+                            spotlightColor="rgba(53, 107, 43, 0.10)"
+                            className="rounded-2xl bg-[#F7FAF6] border border-[#C5D8BE] p-4 sm:p-5"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                              <div className="inline-flex items-center gap-2">
+                                <CheckCircle2
+                                  className={`w-4 h-4 ${
+                                    suitability === 'SUITABLE'
+                                      ? 'text-[#356B2B]'
+                                      : suitability === 'MODERATE RISK'
+                                      ? 'text-amber-600'
+                                      : 'text-red-600'
+                                  }`}
+                                />
+                                <span
+                                  className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-wider ${
+                                    suitability === 'SUITABLE'
+                                      ? 'bg-[#DFEBD9] text-[#234A1D]'
+                                      : suitability === 'MODERATE RISK'
+                                      ? 'bg-amber-100 text-amber-800'
+                                      : 'bg-red-100 text-red-800'
+                                  }`}
+                                >
+                                  {suitability === 'SUITABLE'
+                                    ? 'Good Fit for Your Area'
                                     : suitability === 'MODERATE RISK'
-                                    ? 'bg-amber-100 text-amber-800'
-                                    : 'bg-red-100 text-red-800'
-                                }`}
-                              >
-                                {suitability === 'SUITABLE'
-                                  ? 'Good Fit'
-                                  : suitability === 'MODERATE RISK'
-                                  ? 'Take Care'
-                                  : suitability === 'NOT IDEAL'
-                                  ? 'Risky Right Now'
-                                  : suitability}
-                              </span>
-                              <span className="text-[11px] text-neutral-500">
-                                {rotations.agent} · {rotations.latency_ms} ms
+                                    ? 'Take Care This Season'
+                                    : suitability === 'NOT IDEAL'
+                                    ? 'Risky Right Now'
+                                    : suitability}
+                                </span>
+                              </div>
+                              <span className="text-[11px] font-medium text-neutral-500">
+                                Based on 5-year village crop data
                               </span>
                             </div>
-                            <p className="text-xs sm:text-[13px] text-neutral-800 leading-relaxed font-medium">
+                            <p className="text-sm text-neutral-900 leading-relaxed font-semibold">
                               {rotations.farmer_verdict.plain_english_summary}
                             </p>
                             {rotations.farmer_verdict.soilgrids_note && (
-                              <p className="mt-1.5 text-[11px] text-amber-700">
+                              <p className="mt-2 text-xs text-amber-800 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-1.5">
                                 {rotations.farmer_verdict.soilgrids_note}
                               </p>
                             )}
-                            <p className="mt-1.5 text-[11px] text-neutral-500">
-                              {rotations.priority_rationale}
-                            </p>
-                          </div>
+                          </SpotlightCard>
 
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {/* Visual Crop Rotation Cards */}
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             {rotations.ranked_4_rotations.map((rot) => {
-                              const isTopAlt = rot.rank === 2;
+                              const isBaseline = rot.rank === 1;
+                              const isBestAlt = rot.rank === 2;
+                              const crops = rot.crop_rotation.split('/').map((c) => c.trim()).filter(Boolean);
+                              const healthyPct = Math.round(rot.evidence?.healthy_days_pct ?? 70);
+                              const savesWater = typeof rot.et_savings_pct === 'number' && rot.et_savings_pct > 0;
+
                               return (
                                 <SpotlightCard
                                   key={`${rot.rank}-${rot.crop_rotation}`}
                                   spotlightColor={
-                                    isTopAlt
-                                      ? 'rgba(83, 165, 50, 0.20)'
-                                      : 'rgba(16, 185, 129, 0.12)'
+                                    isBestAlt
+                                      ? 'rgba(53, 107, 43, 0.16)'
+                                      : 'rgba(53, 107, 43, 0.09)'
                                   }
-                                  className={`rounded-2xl border p-4 ${
-                                    isTopAlt
-                                      ? 'border-[#53A532] bg-emerald-50/40'
-                                      : 'border-neutral-200/80 bg-white'
+                                  className={`rounded-2xl border p-4 transition-all ${
+                                    isBestAlt
+                                      ? 'border-[#356B2B] bg-[#F7FAF6] shadow-sm'
+                                      : isBaseline
+                                      ? 'border-neutral-200 bg-neutral-50/60'
+                                      : 'border-neutral-200/90 bg-white'
                                   }`}
                                 >
-                                  <div className="flex flex-col justify-between gap-3 h-full">
-                                    <div>
-                                      <div className="flex items-center justify-between gap-2 mb-1">
-                                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#469128]">
-                                          #{rot.rank} · {rot.role}
+                                  <div className="flex flex-col justify-between gap-3.5 h-full">
+                                    <div className="space-y-2.5">
+                                      {/* Card Top Bar */}
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span
+                                          className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider ${
+                                            isBestAlt
+                                              ? 'text-[#356B2B]'
+                                              : isBaseline
+                                              ? 'text-neutral-500'
+                                              : 'text-[#2A5622]'
+                                          }`}
+                                        >
+                                          {isBestAlt && <Award className="w-3.5 h-3.5" />}
+                                          {isBaseline
+                                            ? 'Your Current Crop'
+                                            : isBestAlt
+                                            ? 'Best Switch'
+                                            : `Option #${rot.rank}`}
                                         </span>
-                                        {typeof rot.et_savings_pct === 'number' && rot.et_savings_pct > 0 && (
-                                          <span className="px-2 py-0.5 rounded-full bg-[#53A532] text-white text-[10px] font-bold">
+
+                                        {savesWater && (
+                                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#356B2B] text-white text-[10px] font-bold whitespace-nowrap shrink-0">
+                                            <Droplets className="w-3 h-3" />
                                             Saves {rot.et_savings_pct}% Water
                                           </span>
                                         )}
                                       </div>
-                                      <div className="text-sm font-bold text-neutral-950">
-                                        {rot.crop_rotation}
+
+                                      {/* Visual Crop Cycle Sequence Pills */}
+                                      <div className="flex flex-wrap items-center gap-1.5">
+                                        {crops.map((crop, idx) => (
+                                          <React.Fragment key={`${crop}-${idx}`}>
+                                            <span
+                                              className={`px-2.5 py-1 rounded-xl text-xs font-bold ${
+                                                isBestAlt
+                                                  ? 'bg-white text-neutral-950 border border-[#C5D8BE]'
+                                                  : 'bg-white text-neutral-900 border border-neutral-200'
+                                              }`}
+                                            >
+                                              {crop}
+                                            </span>
+                                            {idx < crops.length - 1 && (
+                                              <ArrowRight className="w-3 h-3 text-[#6B9956] shrink-0" />
+                                            )}
+                                          </React.Fragment>
+                                        ))}
                                       </div>
-                                      <p className="mt-1 text-[11px] text-neutral-500 leading-snug">
-                                        {rot.why_suggested}
-                                      </p>
                                     </div>
 
-                                    <div className="space-y-1 text-[11px] text-neutral-600 pt-2 border-t border-neutral-100">
-                                      <div>
-                                        <strong className="text-neutral-800">Water:</strong> {rot.tradeoffs.water}
+                                    {/* Visual Comparison Indicators */}
+                                    <div className="space-y-2 pt-2.5 border-t border-neutral-200/70">
+                                      {/* Healthy Days Bar */}
+                                      <div className="space-y-1">
+                                        <div className="flex items-center justify-between text-[11px]">
+                                          <span className="text-neutral-500 font-medium">
+                                            Healthy Growing Days
+                                          </span>
+                                          <span className="font-bold text-neutral-900 tabular-nums">
+                                            {healthyPct}%
+                                          </span>
+                                        </div>
+                                        <div className="h-1.5 w-full rounded-full bg-neutral-200/80 overflow-hidden">
+                                          <div
+                                            className={`h-full rounded-full ${
+                                              isBaseline ? 'bg-neutral-500' : 'bg-[#356B2B]'
+                                            }`}
+                                            style={{ width: `${Math.min(100, Math.max(15, healthyPct))}%` }}
+                                          />
+                                        </div>
                                       </div>
-                                      <div>
-                                        <strong className="text-neutral-800">Soil N₂:</strong> {rot.tradeoffs.nitrogen_n2}
-                                      </div>
-                                      <div>
-                                        <strong className="text-neutral-800">Pests:</strong> {rot.tradeoffs.pest_cycle}
+
+                                      {/* 2 Compact Visual Trade-off Chips */}
+                                      <div className="flex flex-wrap gap-1.5 pt-0.5 text-[10.5px]">
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white border border-neutral-200/80 text-neutral-700 font-medium">
+                                          <Droplets className="w-3 h-3 text-[#356B2B]" />
+                                          {savesWater ? `${rot.et_savings_pct}% less water` : rot.tradeoffs.water}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white border border-neutral-200/80 text-neutral-700 font-medium">
+                                          <Sprout className="w-3 h-3 text-[#356B2B]" />
+                                          {rot.tradeoffs.nitrogen_n2.toLowerCase().includes('restore')
+                                            ? 'Boosts Soil Strength'
+                                            : rot.tradeoffs.nitrogen_n2.toLowerCase().includes('deplete')
+                                            ? 'Needs Fertilizer'
+                                            : 'Balanced Soil'}
+                                        </span>
                                       </div>
                                     </div>
                                   </div>
@@ -794,11 +893,11 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                             <div className="rounded-2xl bg-neutral-50 border border-neutral-200/80 p-4 space-y-2.5">
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-neutral-700">
-                                  <Info className="w-3.5 h-3.5 text-[#53A532]" />
+                                  <Info className="w-3.5 h-3.5 text-[#356B2B]" />
                                   Model Transparency & Local Review
                                 </span>
                                 {meta?.rf_future_test_acc != null && (
-                                  <span className="text-[11px] font-semibold text-[#469128]">
+                                  <span className="text-[11px] font-semibold text-[#2A5622]">
                                     RF {(meta.rf_future_test_acc * 100).toFixed(2)}% · DT{' '}
                                     {((meta.dt_future_test_acc ?? 0) * 100).toFixed(2)}% (
                                     {meta.test_rows_2025_2026?.toLocaleString()} test rows)
@@ -828,7 +927,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                         <>
                           <div className="rounded-2xl bg-neutral-50 border border-neutral-200/80 p-4 flex flex-wrap items-center justify-between gap-4">
                             <div>
-                              <div className="text-[10px] font-bold uppercase tracking-wider text-[#469128]">
+                              <div className="text-[10px] font-bold uppercase tracking-wider text-[#2A5622]">
                                 What Our Field Check Found
                               </div>
                               <div className="text-lg font-bold text-neutral-950 mt-0.5">
@@ -845,7 +944,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                               <div className="text-2xl font-bold text-neutral-950">
                                 {prediction.climate_stress_index_0_100}/100
                               </div>
-                              <div className="text-[11px] text-[#469128] font-medium">
+                              <div className="text-[11px] text-[#2A5622] font-medium">
                                 Watering: {prediction.irrigation_urgency}
                               </div>
                             </div>
@@ -862,7 +961,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                                     key={reason}
                                     className="text-xs text-neutral-600 flex items-start gap-2 bg-neutral-50 rounded-xl px-3 py-2 border border-neutral-100"
                                   >
-                                    <CheckCircle2 className="w-3.5 h-3.5 text-[#53A532] mt-0.5 shrink-0" />
+                                    <CheckCircle2 className="w-3.5 h-3.5 text-[#356B2B] mt-0.5 shrink-0" />
                                     <span>{reason}</span>
                                   </li>
                                 ))}
@@ -875,7 +974,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                             {soilgrids?.surface_0_5cm && (
                               <div className="rounded-2xl border border-neutral-200 p-3.5 bg-white space-y-1.5">
                                 <div className="flex items-center gap-1.5 text-[11px] font-bold text-neutral-900">
-                                  <Layers className="w-3.5 h-3.5 text-[#53A532]" />
+                                  <Layers className="w-3.5 h-3.5 text-[#356B2B]" />
                                   Soil Test (Top Layer)
                                 </div>
                                 <div className="text-[11px] text-neutral-600">
@@ -892,7 +991,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                             {demTerrain && (
                               <div className="rounded-2xl border border-neutral-200 p-3.5 bg-white space-y-1.5">
                                 <div className="flex items-center gap-1.5 text-[11px] font-bold text-neutral-900">
-                                  <Mountain className="w-3.5 h-3.5 text-[#53A532]" />
+                                  <Mountain className="w-3.5 h-3.5 text-[#356B2B]" />
                                   Field Slope &amp; Height
                                 </div>
                                 <div className="text-[11px] text-neutral-600">
@@ -907,7 +1006,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                             {liveWeather && (
                               <div className="rounded-2xl border border-neutral-200 p-3.5 bg-white space-y-1.5">
                                 <div className="flex items-center gap-1.5 text-[11px] font-bold text-neutral-900">
-                                  <CloudRain className="w-3.5 h-3.5 text-[#53A532]" />
+                                  <CloudRain className="w-3.5 h-3.5 text-[#356B2B]" />
                                   Next 14 Days Rain &amp; Heat
                                 </div>
                                 <div className="text-[11px] text-neutral-600">
@@ -977,10 +1076,10 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                           className={`rounded-2xl border p-4 flex items-start gap-3 ${
                             mainAudit.nearby_hazards?.show_hazard_banner
                               ? 'bg-red-50 border-red-200 text-red-900'
-                              : 'bg-emerald-50/60 border-emerald-200 text-neutral-800'
+                              : 'bg-[#EEF4EC]/60 border-[#D3E0C7] text-neutral-800'
                           }`}
                         >
-                          <ShieldCheck className="w-5 h-5 text-[#469128] shrink-0 mt-0.5" />
+                          <ShieldCheck className="w-5 h-5 text-[#2A5622] shrink-0 mt-0.5" />
                           <div className="space-y-1 text-xs">
                             <div className="font-bold">
                               Storm &amp; Weather Safety:{' '}
@@ -997,7 +1096,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                         <div className="rounded-2xl border border-neutral-200 p-4 sm:p-5 space-y-3 bg-[#FAFDF9]">
                           <div className="flex items-center justify-between flex-wrap gap-2">
                             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#122217]">
-                              <Bot className="w-4 h-4 text-[#53A532]" />
+                              <Bot className="w-4 h-4 text-[#356B2B]" />
                               {advisory.agent}
                             </span>
                             <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-neutral-200 text-neutral-600">
@@ -1036,14 +1135,14 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
 
                           {Array.isArray(advisory.advisory.immediate_farmer_checklist) &&
                             advisory.advisory.immediate_farmer_checklist.length > 0 && (
-                              <div className="pt-2 border-t border-emerald-200/60">
-                                <div className="text-[11px] font-bold uppercase tracking-wider text-[#469128] mb-2">
+                              <div className="pt-2 border-t border-[#C5D8BE]/60">
+                                <div className="text-[11px] font-bold uppercase tracking-wider text-[#2A5622] mb-2">
                                   7-Day Farmer Action Checklist
                                 </div>
                                 <ul className="space-y-1.5">
                                   {advisory.advisory.immediate_farmer_checklist.map((item) => (
                                     <li key={item} className="text-xs text-neutral-700 flex items-start gap-2">
-                                      <CheckCircle2 className="w-3.5 h-3.5 text-[#53A532] mt-0.5 shrink-0" />
+                                      <CheckCircle2 className="w-3.5 h-3.5 text-[#356B2B] mt-0.5 shrink-0" />
                                       <span>{item}</span>
                                     </li>
                                   ))}
@@ -1073,7 +1172,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                           <button
                             type="button"
                             onClick={handleToggleScheduler}
-                            className="px-3 py-1.5 rounded-full bg-white border border-neutral-200 hover:border-[#53A532] text-[11px] font-semibold text-neutral-800 cursor-pointer"
+                            className="px-3 py-1.5 rounded-full bg-white border border-neutral-200 hover:border-[#356B2B] text-[11px] font-semibold text-neutral-800 cursor-pointer"
                           >
                             {workflowStatus?.scheduler?.enabled ? 'Pause Scheduler' : 'Enable Scheduler'}
                           </button>
@@ -1090,7 +1189,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                       </div>
 
                       {batchMessage && (
-                        <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-[11px] text-emerald-800">
+                        <div className="rounded-xl bg-[#EEF4EC] border border-[#D3E0C7] px-3 py-2 text-[11px] text-[#234A1D]">
                           {batchMessage}
                         </div>
                       )}
@@ -1109,7 +1208,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                                 <span
                                   className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${
                                     nd.status === 'success'
-                                      ? 'bg-emerald-100 text-emerald-800'
+                                      ? 'bg-[#DFEBD9] text-[#234A1D]'
                                       : nd.status === 'running'
                                       ? 'bg-amber-100 text-amber-800'
                                       : nd.status === 'error'
@@ -1129,7 +1228,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                       )}
 
                       {workflowStatus?.logs && workflowStatus.logs.length > 0 && (
-                        <pre className="rounded-2xl bg-[#122217] text-emerald-200 text-[11px] p-3.5 max-h-44 overflow-y-auto leading-relaxed">
+                        <pre className="rounded-2xl bg-[#122217] text-[#D3E0C7] text-[11px] p-3.5 max-h-44 overflow-y-auto leading-relaxed">
                           {workflowStatus.logs.join('\n')}
                         </pre>
                       )}
@@ -1138,7 +1237,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                       {recentRuns.length > 0 && (
                         <div className="space-y-2">
                           <div className="flex items-center gap-1.5 text-xs font-bold text-neutral-800">
-                            <History className="w-3.5 h-3.5 text-[#53A532]" />
+                            <History className="w-3.5 h-3.5 text-[#356B2B]" />
                             Recent Persisted Runs (Click to Inspect)
                           </div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-1">
@@ -1149,7 +1248,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                                 onClick={() => onSelectZone(run.zone_id)}
                                 className={`text-left px-3 py-2 rounded-xl border text-[11px] transition-colors cursor-pointer flex items-center justify-between gap-2 ${
                                   run.zone_id === selectedZoneId
-                                    ? 'bg-emerald-50 border-[#53A532]'
+                                    ? 'bg-[#EEF4EC] border-[#356B2B]'
                                     : 'bg-white border-neutral-200 hover:bg-neutral-50'
                                 }`}
                               >
@@ -1160,7 +1259,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                                     {run.priority} · {run.trigger_type}
                                   </div>
                                 </div>
-                                <span className="text-[10px] font-semibold text-[#469128] shrink-0">
+                                <span className="text-[10px] font-semibold text-[#2A5622] shrink-0">
                                   {run.duration_ms ? `${(run.duration_ms / 1000).toFixed(1)}s` : run.status}
                                 </span>
                               </button>
@@ -1183,7 +1282,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                     href="https://www.spaceappschallenge.org/2026/challenges/adapting-farms-with-nasa-data/"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 font-semibold text-neutral-800 hover:text-[#53A532]"
+                    className="inline-flex items-center gap-1.5 font-semibold text-neutral-800 hover:text-[#356B2B]"
                   >
                     Official NASA Challenge Brief
                     <ArrowRight className="w-3.5 h-3.5" />

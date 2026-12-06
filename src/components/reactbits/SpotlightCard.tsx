@@ -13,7 +13,7 @@ interface SpotlightCardProps {
 export const SpotlightCard: React.FC<SpotlightCardProps> = ({
   children,
   className = '',
-  spotlightColor = 'rgba(99, 193, 59, 0.18)',
+  spotlightColor = 'rgba(53, 107, 43, 0.12)',
   onClick,
 }) => {
   const ref = useRef<HTMLDivElement | null>(null);

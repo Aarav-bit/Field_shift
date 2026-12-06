@@ -178,7 +178,7 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
             <button
               type="button"
               onClick={onBackHome}
-              className="inline-flex items-center gap-2.5 text-sm font-bold text-neutral-900 hover:text-[#469128] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2.5 text-sm font-bold text-neutral-900 hover:text-[#2A5622] transition-colors cursor-pointer"
             >
               <span className="w-8 h-8 rounded-full bg-[#132518] text-white flex items-center justify-center">
                 <ArrowLeft className="w-4 h-4" />
@@ -189,9 +189,9 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
             <div className="flex items-center gap-2.5 pl-1">
               <span className="w-9 h-9 rounded-full bg-[#132518] text-white flex items-center justify-center shadow-inner">
                 <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <path d="M7 16c0-4.5 3.5-8 9-8 0 5.5-3.5 9-9 9Z" fill="#53A532" fillOpacity="0.25" stroke="#7CE055" />
+                  <path d="M7 16c0-4.5 3.5-8 9-8 0 5.5-3.5 9-9 9Z" fill="#356B2B" fillOpacity="0.25" stroke="#B6CE9F" />
                   <path d="M4 13a8.5 8.5 0 0 1 14-5.5" strokeLinecap="round" stroke="#FFFFFF" strokeOpacity="0.85" />
-                  <circle cx="18.5" cy="7.5" r="1.5" fill="#7CE055" stroke="none" />
+                  <circle cx="18.5" cy="7.5" r="1.5" fill="#B6CE9F" stroke="none" />
                 </svg>
               </span>
               <span className="font-bold text-base tracking-tight text-neutral-950">FieldShift</span>
@@ -200,7 +200,7 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
 
           {/* Instant Language Quick Switcher */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <Globe className="w-4 h-4 text-[#53A532] mr-1 hidden sm:inline" />
+            <Globe className="w-4 h-4 text-[#356B2B] mr-1 hidden sm:inline" />
             {LANGUAGE_OPTIONS.map((opt) => {
               const active = opt.code === lang;
               return (
@@ -210,8 +210,8 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
                   onClick={() => onChangeLang(opt.code)}
                   className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#53A532] text-white shadow-sm'
-                      : 'bg-neutral-100 text-neutral-700 hover:bg-emerald-50'
+                      ? 'bg-[#356B2B] text-white shadow-sm'
+                      : 'bg-neutral-100 text-neutral-700 hover:bg-[#EEF4EC]'
                   }`}
                 >
                   {opt.nativeName}
@@ -229,16 +229,16 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
           <aside className="relative overflow-hidden lg:col-span-5 bg-[#122217] text-white rounded-3xl p-6 sm:p-8 space-y-7 shadow-xl">
             <div
               aria-hidden="true"
-              className="botanical-orb pointer-events-none -top-16 -right-16 absolute w-64 h-64 rounded-full bg-[#53A532]/25 blur-3xl"
+              className="botanical-orb pointer-events-none -top-16 -right-16 absolute w-64 h-64 rounded-full bg-[#356B2B]/25 blur-3xl"
             />
             <div
               aria-hidden="true"
-              className="botanical-orb pointer-events-none -bottom-20 -left-16 absolute w-64 h-64 rounded-full bg-emerald-400/15 blur-3xl"
+              className="botanical-orb pointer-events-none -bottom-20 -left-16 absolute w-64 h-64 rounded-full bg-[#8AA979]/15 blur-3xl"
             />
 
             <div className="relative z-10 space-y-4">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold">
-                <span className="w-2 h-2 rounded-full bg-[#63C13B]" />
+                <span className="w-2 h-2 rounded-full bg-[#6B9956]" />
                 <ShinyText text={copy.login.badge} tone="light" speed={4.2} />
               </div>
 
@@ -253,18 +253,18 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
 
             {/* 3 Simple Steps Guide */}
             <SpotlightCard
-              spotlightColor="rgba(140, 230, 103, 0.2)"
+              spotlightColor="rgba(182, 206, 159, 0.16)"
               className="relative z-10 rounded-2xl bg-white/8 border border-white/12 p-5"
             >
               <div className="space-y-4">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-[#8CE667]">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[#B6CE9F]">
                   {copy.login.howTitle}
                 </h2>
 
                 <div className="space-y-4">
                   {copy.login.steps.map((step, index) => (
                     <div key={step.title} className="flex items-start gap-3">
-                      <span className="w-7 h-7 rounded-full bg-[#53A532] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                      <span className="w-7 h-7 rounded-full bg-[#356B2B] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                         {index + 1}
                       </span>
                       <div>
@@ -281,11 +281,11 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
 
             {/* Live Selected Farm Preview */}
             <SpotlightCard
-              spotlightColor="rgba(124, 224, 85, 0.18)"
+              spotlightColor="rgba(182, 206, 159, 0.15)"
               className="relative z-10 rounded-2xl bg-black/30 border border-white/10 p-4"
             >
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between text-xs font-bold text-emerald-300">
+                <div className="flex items-center justify-between text-xs font-bold text-[#B6CE9F]">
                   <span className="inline-flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5" />
                     {copy.login.previewTitle}
@@ -309,7 +309,7 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
                   </span>
                 </div>
 
-                <div className="pt-1 flex items-center gap-2 text-[11px] text-[#8CE667]">
+                <div className="pt-1 flex items-center gap-2 text-[11px] text-[#B6CE9F]">
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                   <span>
                     {backendOnline && selectedZoneObj?.has_persisted_run
@@ -328,14 +328,14 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
           >
             {/* Top Helper Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-neutral-100">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#469128]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#2A5622]">
                 {copy.login.sec1Title}
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handleFillSample}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-[#469128] text-xs font-semibold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EEF4EC] hover:bg-[#DFEBD9] text-[#2A5622] text-xs font-semibold transition-colors cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   {copy.login.demoFillBtn}
@@ -364,8 +364,8 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
                     onClick={() => onChangeLang(opt.code)}
                     className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer ${
                       active
-                        ? 'border-[#53A532] bg-emerald-50/70 shadow-sm'
-                        : 'border-neutral-200 bg-neutral-50/60 hover:border-emerald-300'
+                        ? 'border-[#356B2B] bg-[#EEF4EC]/70 shadow-sm'
+                        : 'border-neutral-200 bg-neutral-50/60 hover:border-[#B6CE9F]'
                     }`}
                   >
                     <div className="text-base font-bold text-neutral-950">
@@ -381,7 +381,7 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
 
             {/* Step 2: Farmer & Field Details */}
             <div className="space-y-4">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#469128]">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#2A5622]">
                 {copy.login.sec2Title}
               </div>
 
@@ -389,7 +389,7 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
                 {/* Name */}
                 <label className="block space-y-1.5">
                   <span className="flex items-center gap-1.5 text-sm font-bold text-neutral-900">
-                    <User className="w-4 h-4 text-[#53A532]" />
+                    <User className="w-4 h-4 text-[#356B2B]" />
                     {copy.login.nameLabel} *
                   </span>
                   <input
@@ -400,7 +400,7 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
                       if (errorMsg) setErrorMsg(null);
                     }}
                     placeholder={copy.login.namePlaceholder}
-                    className="w-full px-4 py-3 rounded-2xl border border-neutral-300 bg-neutral-50/50 text-sm text-neutral-950 placeholder:text-neutral-400 focus:outline-none focus:border-[#53A532] focus:bg-white"
+                    className="w-full px-4 py-3 rounded-2xl border border-neutral-300 bg-neutral-50/50 text-sm text-neutral-950 placeholder:text-neutral-400 focus:outline-none focus:border-[#356B2B] focus:bg-white"
                   />
                   <span className="block text-[11px] text-neutral-500">
                     {copy.login.nameHint}
@@ -410,7 +410,7 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
                 {/* Mobile Number */}
                 <label className="block space-y-1.5">
                   <span className="flex items-center gap-1.5 text-sm font-bold text-neutral-900">
-                    <Phone className="w-4 h-4 text-[#53A532]" />
+                    <Phone className="w-4 h-4 text-[#356B2B]" />
                     {copy.login.phoneLabel}
                   </span>
                   <input
@@ -419,7 +419,7 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                     placeholder={copy.login.phonePlaceholder}
-                    className="w-full px-4 py-3 rounded-2xl border border-neutral-300 bg-neutral-50/50 text-sm text-neutral-950 placeholder:text-neutral-400 focus:outline-none focus:border-[#53A532] focus:bg-white"
+                    className="w-full px-4 py-3 rounded-2xl border border-neutral-300 bg-neutral-50/50 text-sm text-neutral-950 placeholder:text-neutral-400 focus:outline-none focus:border-[#356B2B] focus:bg-white"
                   />
                   <span className="block text-[11px] text-neutral-500">
                     {copy.login.phoneHint}
@@ -442,9 +442,9 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
                     onChange={handleCitySelect}
                     ariaLabel={copy.login.cityLabel}
                     surfaceColor="#f4f7f4"
-                    highlightColor="#dcfce7"
+                    highlightColor="#E6EFE3"
                     textColor="#111827"
-                    accentColor="#53A532"
+                    accentColor="#356B2B"
                     size="lg"
                     radius={14}
                     menuWidth={260}
@@ -468,9 +468,9 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
                       onChange={handleZoneSelect}
                       ariaLabel={copy.login.areaLabel}
                       surfaceColor="#f4f7f4"
-                      highlightColor="#dcfce7"
+                      highlightColor="#E6EFE3"
                       textColor="#111827"
-                      accentColor="#53A532"
+                      accentColor="#356B2B"
                       size="lg"
                       radius={14}
                       menuWidth={300}
@@ -506,7 +506,7 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
                         className={`px-3 py-2.5 rounded-2xl border text-xs font-semibold transition-all cursor-pointer ${
                           active
                             ? 'bg-[#122217] border-[#122217] text-white'
-                            : 'bg-neutral-50 border-neutral-200 text-neutral-700 hover:border-emerald-300'
+                            : 'bg-neutral-50 border-neutral-200 text-neutral-700 hover:border-[#B6CE9F]'
                         }`}
                       >
                         {sz}
@@ -532,8 +532,8 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
                           onClick={() => setIrrigationType(irr)}
                           className={`px-3 py-2 rounded-xl border text-[11.5px] font-semibold transition-all cursor-pointer text-left ${
                             active
-                              ? 'bg-emerald-50 border-[#53A532] text-[#2B6817]'
-                              : 'bg-neutral-50 border-neutral-200 text-neutral-700 hover:border-emerald-300'
+                              ? 'bg-[#EEF4EC] border-[#356B2B] text-[#234B1C]'
+                              : 'bg-neutral-50 border-neutral-200 text-neutral-700 hover:border-[#B6CE9F]'
                           }`}
                         >
                           {irr}
@@ -558,9 +558,9 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
                     onChange={(val) => setCurrentCrop(val)}
                     ariaLabel={copy.login.cropLabel}
                     surfaceColor="#f4f7f4"
-                    highlightColor="#dcfce7"
+                    highlightColor="#E6EFE3"
                     textColor="#111827"
-                    accentColor="#53A532"
+                    accentColor="#356B2B"
                     size="lg"
                     radius={14}
                     menuWidth={260}
@@ -572,7 +572,7 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
 
             {/* Step 3: Farmer Priority Cards */}
             <div className="space-y-3 pt-2">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#469128]">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#2A5622]">
                 {copy.login.sec3Title}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -586,13 +586,13 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
                       onClick={() => setPriority(key)}
                       className={`p-4 rounded-2xl border-2 text-left transition-all cursor-pointer flex items-start gap-3 ${
                         active
-                          ? 'bg-[#53A532] border-[#53A532] text-white shadow-md'
-                          : 'bg-neutral-50/80 border-neutral-200 text-neutral-900 hover:border-emerald-300'
+                          ? 'bg-[#356B2B] border-[#356B2B] text-white shadow-md'
+                          : 'bg-neutral-50/80 border-neutral-200 text-neutral-900 hover:border-[#B6CE9F]'
                       }`}
                     >
                       <span
                         className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                          active ? 'bg-white/20 text-white' : 'bg-white text-[#53A532] border border-neutral-200'
+                          active ? 'bg-white/20 text-white' : 'bg-white text-[#356B2B] border border-neutral-200'
                         }`}
                       >
                         {icon}
@@ -624,12 +624,12 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
               <Magnet magnetStrength={4.5} className="w-full sm:w-auto">
                 <button
                   type="submit"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-[#53A532] hover:bg-[#469128] text-white text-sm sm:text-base font-bold pl-6 pr-2.5 py-2.5 rounded-full shadow-[0_12px_30px_rgba(83,165,50,0.35)] transition-all cursor-pointer active:scale-[0.99]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-[#356B2B] hover:bg-[#2A5622] text-white text-sm sm:text-base font-bold pl-6 pr-2.5 py-2.5 rounded-full shadow-[0_12px_30px_rgba(53, 107, 43,0.35)] transition-all cursor-pointer active:scale-[0.99]"
                 >
                   <span>
                     {existingProfile ? copy.login.updateBtn : copy.login.submitBtn}
                   </span>
-                  <span className="w-9 h-9 rounded-full bg-white text-[#53A532] flex items-center justify-center">
+                  <span className="w-9 h-9 rounded-full bg-white text-[#356B2B] flex items-center justify-center">
                     <ArrowRight className="w-4 h-4" />
                   </span>
                 </button>

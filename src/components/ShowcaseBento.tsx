@@ -40,7 +40,7 @@ export const ShowcaseBento: React.FC<ShowcaseBentoProps> = ({ lang }) => {
               <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
 
               <div className="absolute bottom-4 left-4 right-4 rounded-2xl backdrop-blur-md bg-[#121D15]/75 border border-white/15 p-4 sm:p-5 text-white">
-                <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#8CE667] mb-1.5">
+                <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#B6CE9F] mb-1.5">
                   {copy.cards[0].tag}
                 </div>
                 <p className="text-xs sm:text-[13.5px] leading-relaxed text-white/95">
@@ -67,7 +67,7 @@ export const ShowcaseBento: React.FC<ShowcaseBentoProps> = ({ lang }) => {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
 
                 <div className="absolute bottom-4 left-4 right-4 rounded-2xl backdrop-blur-md bg-[#121D15]/75 border border-white/15 p-4 sm:p-5 text-white">
-                  <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#8CE667] mb-1.5">
+                  <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#B6CE9F] mb-1.5">
                     {copy.cards[1].tag}
                   </div>
                   <p className="text-xs sm:text-[13.5px] leading-relaxed text-white/95">
@@ -93,7 +93,7 @@ export const ShowcaseBento: React.FC<ShowcaseBentoProps> = ({ lang }) => {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
 
                   <div className="absolute bottom-3.5 left-3.5 right-3.5 rounded-2xl backdrop-blur-md bg-[#121D15]/75 border border-white/15 p-4 text-white">
-                    <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#8CE667] mb-1">
+                    <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#B6CE9F] mb-1">
                       {copy.cards[2].tag}
                     </div>
                     <p className="text-xs sm:text-[13px] leading-relaxed text-white/95">
@@ -117,7 +117,7 @@ export const ShowcaseBento: React.FC<ShowcaseBentoProps> = ({ lang }) => {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
 
                   <div className="absolute bottom-3.5 left-3.5 right-3.5 rounded-2xl backdrop-blur-md bg-[#121D15]/75 border border-white/15 p-4 text-white">
-                    <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#8CE667] mb-1">
+                    <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#B6CE9F] mb-1">
                       {copy.cards[3].tag}
                     </div>
                     <p className="text-xs sm:text-[13px] leading-relaxed text-white/95">

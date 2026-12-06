@@ -12,22 +12,20 @@ interface FieldHeatmapCanvasProps {
 function colorScale(val: number, min: number, max: number, mode: LayerMode): [number, number, number] {
   const t = Math.max(0, Math.min(1, (val - min) / (max - min || 1)));
   if (mode === 'ndwi') {
-    return [Math.round(210 * (1 - t)), Math.round(140 + 70 * t), Math.round(60 + 195 * t)];
+    return [Math.round(184 - 126 * t), Math.round(125 + 9 * t), Math.round(68 + 100 * t)];
   }
   if (mode === 'bsi') {
-    return [Math.round(30 + 215 * t), Math.round(120 + 50 * t), Math.round(45 * (1 - t))];
+    return [Math.round(45 + 156 * t), Math.round(105 + 33 * t), Math.round(52 - 4 * t)];
   }
   if (mode === 'dem') {
-    return [Math.round(30 + 200 * t), Math.round(90 + 130 * t), Math.round(160 - 70 * t)];
+    return [Math.round(46 + 152 * t), Math.round(92 + 92 * t), Math.round(145 - 65 * t)];
   }
   if (t < 0.5) {
-    return [220, Math.round(60 + 165 * (t * 2)), 50];
+    const k = t * 2;
+    return [Math.round(185 + 19 * k), Math.round(75 + 103 * k), Math.round(58 + 8 * k)];
   }
-  return [
-    Math.round(220 * (1 - (t - 0.5) * 2) + 20),
-    Math.round(225 - 35 * (t - 0.5) * 2),
-    Math.round(50 + 60 * (t - 0.5) * 2),
-  ];
+  const k = (t - 0.5) * 2;
+  return [Math.round(204 - 151 * k), Math.round(178 - 50 * k), Math.round(66 + 3 * k)];
 }
 
 function classifyPixel(mode: LayerMode, val: number): string {
@@ -76,7 +74,7 @@ export const FieldHeatmapCanvas: React.FC<FieldHeatmapCanvasProps> = ({ zoneId, 
         matrix: heatmap.grids?.ndvi,
         min: 0.0,
         max: 0.85,
-        gradient: 'linear-gradient(90deg, rgb(220,60,50), rgb(220,225,50), rgb(20,190,110))',
+        gradient: 'linear-gradient(90deg, rgb(185, 75, 58), rgb(204, 178, 66), rgb(53, 128, 69))',
         labels: ['Bare Soil', 'Medium Growth', 'Lush Green'],
       },
       bsi: {
@@ -84,7 +82,7 @@ export const FieldHeatmapCanvas: React.FC<FieldHeatmapCanvasProps> = ({ zoneId, 
         matrix: heatmap.grids?.bsi,
         min: -0.3,
         max: 0.35,
-        gradient: 'linear-gradient(90deg, rgb(30,120,45), rgb(140,145,25), rgb(245,170,0))',
+        gradient: 'linear-gradient(90deg, rgb(45, 105, 52), rgb(142, 135, 54), rgb(201, 138, 48))',
         labels: ['Well Covered', 'Mixed', 'Open Soil'],
       },
       ndwi: {
@@ -92,7 +90,7 @@ export const FieldHeatmapCanvas: React.FC<FieldHeatmapCanvasProps> = ({ zoneId, 
         matrix: heatmap.grids?.ndwi,
         min: -0.4,
         max: 0.4,
-        gradient: 'linear-gradient(90deg, rgb(210,140,60), rgb(105,175,155), rgb(0,210,255))',
+        gradient: 'linear-gradient(90deg, rgb(184, 125, 68), rgb(108, 152, 140), rgb(58, 134, 168))',
         labels: ['Dry', 'Moderate', 'Moist'],
       },
       dem: {
@@ -189,8 +187,8 @@ export const FieldHeatmapCanvas: React.FC<FieldHeatmapCanvasProps> = ({ zoneId, 
   return (
     <div className="rounded-2xl bg-black/30 border border-white/10 p-3.5 space-y-3">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-200">
-          <Layers className="w-3.5 h-3.5 text-[#8CE667]" />
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#D3E0C7]">
+          <Layers className="w-3.5 h-3.5 text-[#B6CE9F]" />
           <span>Your Field Map (From Space)</span>
         </div>
         <div className="flex flex-wrap gap-1">
@@ -212,7 +210,7 @@ export const FieldHeatmapCanvas: React.FC<FieldHeatmapCanvasProps> = ({ zoneId, 
                 onClick={() => setMode(tab.id)}
                 className={`px-2 py-1 rounded-lg text-[10px] font-semibold transition-colors cursor-pointer ${
                   mode === tab.id
-                    ? 'bg-[#53A532] text-white'
+                    ? 'bg-[#356B2B] text-white'
                     : 'bg-white/10 text-white/70 hover:bg-white/20'
                 }`}
               >
@@ -268,7 +266,7 @@ export const FieldHeatmapCanvas: React.FC<FieldHeatmapCanvasProps> = ({ zoneId, 
             {hoverText}
           </span>
           {heatmap && (
-            <span className="px-2 py-0.5 rounded-md bg-black/65 backdrop-blur-sm text-[10px] text-emerald-300 shrink-0">
+            <span className="px-2 py-0.5 rounded-md bg-black/65 backdrop-blur-sm text-[10px] text-[#B6CE9F] shrink-0">
               {cols}×{rows} · EPSG:3857
             </span>
           )}
@@ -286,7 +284,7 @@ export const FieldHeatmapCanvas: React.FC<FieldHeatmapCanvasProps> = ({ zoneId, 
               max={100}
               value={opacity}
               onChange={(e) => setOpacity(Number(e.target.value))}
-              className="w-full accent-[#53A532] cursor-pointer"
+              className="w-full accent-[#356B2B] cursor-pointer"
             />
             <span className="w-8 text-right tabular-nums">{opacity}%</span>
           </div>
