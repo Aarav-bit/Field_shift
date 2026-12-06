@@ -12,6 +12,42 @@
   }
 }
 
+@keyframes shiny-sweep {
+  0% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+.reactbits-shiny-text {
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shiny-sweep var(--shiny-speed, 4.5s) linear infinite;
+}
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(12px, -10px, 0) scale(1.04);
+  }
+}
+
+.botanical-orb {
+  animation: float-slow 12s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reactbits-shiny-text,
+  .botanical-orb {
+    animation: none;
+  }
+}
+
 /* Subtle custom scrollbar for clean editorial polish */
 ::-webkit-scrollbar {
   width: 8px;

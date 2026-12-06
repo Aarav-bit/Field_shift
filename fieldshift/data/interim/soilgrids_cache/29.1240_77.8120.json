@@ -1,0 +1,1 @@
+{"source": "ISRIC SoilGrids v2.0 (250m)", "status": "ok", "cached": false, "latency_ms": 8084.7, "surface_0_5cm": {"clay_pct": 20.9, "sand_pct": 36.6, "silt_pct": 42.6, "soil_organic_carbon_g_kg": 19.6, "ph": 7.3}, "rootzone_15_30cm": {"clay_pct": 27.7, "sand_pct": 31.8, "soil_organic_carbon_g_kg": 7.2, "ph": 7.4}}

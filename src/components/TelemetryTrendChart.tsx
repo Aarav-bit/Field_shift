@@ -87,14 +87,14 @@ export const TelemetryTrendChart: React.FC<TelemetryTrendChartProps> = ({ record
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-200">
           <TrendingUp className="w-3.5 h-3.5 text-[#8CE667]" />
-          <span>{series.length}-Day Telemetry Series</span>
+          <span>{series.length}-Day Weather & Moisture</span>
         </div>
         <div className="flex gap-1">
           {(
             [
-              { id: 'temp', label: 'Temp' },
-              { id: 'water', label: 'ET₀/Rain' },
-              { id: 'moisture', label: 'Wetness' },
+              { id: 'temp', label: 'Heat (°C)' },
+              { id: 'water', label: 'Rain & Water' },
+              { id: 'moisture', label: 'Soil Moisture' },
             ] as const
           ).map((t) => (
             <button

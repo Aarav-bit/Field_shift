@@ -46,7 +46,7 @@ export const FieldHeatmapCanvas: React.FC<FieldHeatmapCanvasProps> = ({ zoneId, 
   const [mode, setMode] = useState<LayerMode>(heatmap ? 'ndvi' : 'photo');
   const [opacity, setOpacity] = useState<number>(58);
   const [showGrid, setShowGrid] = useState<boolean>(true);
-  const [hoverText, setHoverText] = useState<string>('Hover field to inspect 10m EPSG:3857 pixels');
+  const [hoverText, setHoverText] = useState<string>('Move finger/mouse over map to check each corner');
   const [imgError, setImgError] = useState<boolean>(false);
 
   useEffect(() => {
@@ -72,31 +72,31 @@ export const FieldHeatmapCanvas: React.FC<FieldHeatmapCanvasProps> = ({ zoneId, 
       }
     > = {
       ndvi: {
-        label: 'NDVI',
+        label: 'Crop Health',
         matrix: heatmap.grids?.ndvi,
         min: 0.0,
         max: 0.85,
         gradient: 'linear-gradient(90deg, rgb(220,60,50), rgb(220,225,50), rgb(20,190,110))',
-        labels: ['0.0 Bare', '0.45 Crop', '0.85 Dense'],
+        labels: ['Bare Soil', 'Medium Growth', 'Lush Green'],
       },
       bsi: {
-        label: 'BSI',
+        label: 'Bare Soil',
         matrix: heatmap.grids?.bsi,
         min: -0.3,
         max: 0.35,
         gradient: 'linear-gradient(90deg, rgb(30,120,45), rgb(140,145,25), rgb(245,170,0))',
-        labels: ['-0.3 Covered', '0.0 Mixed', '+0.35 Tilled'],
+        labels: ['Well Covered', 'Mixed', 'Open Soil'],
       },
       ndwi: {
-        label: 'NDWI',
+        label: 'Field Wetness',
         matrix: heatmap.grids?.ndwi,
         min: -0.4,
         max: 0.4,
         gradient: 'linear-gradient(90deg, rgb(210,140,60), rgb(105,175,155), rgb(0,210,255))',
-        labels: ['-0.4 Dry', '0.0 Mid', '+0.4 Moist'],
+        labels: ['Dry', 'Moderate', 'Moist'],
       },
       dem: {
-        label: 'DEM',
+        label: 'Ground Slope',
         matrix: heatmap.elevation?.elevation_grid,
         min: heatmap.elevation?.min_elevation_m ?? 200,
         max: heatmap.elevation?.max_elevation_m ?? 230,
@@ -104,7 +104,7 @@ export const FieldHeatmapCanvas: React.FC<FieldHeatmapCanvasProps> = ({ zoneId, 
         labels: [
           `${heatmap.elevation?.min_elevation_m ?? '--'}m Low`,
           'Slope',
-          `${heatmap.elevation?.max_elevation_m ?? '--'}m Ridge`,
+          `${heatmap.elevation?.max_elevation_m ?? '--'}m High`,
         ],
       },
     };
@@ -191,16 +191,16 @@ export const FieldHeatmapCanvas: React.FC<FieldHeatmapCanvasProps> = ({ zoneId, 
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-200">
           <Layers className="w-3.5 h-3.5 text-[#8CE667]" />
-          <span>Parcel Spatial Inspector</span>
+          <span>Your Field Map (From Space)</span>
         </div>
         <div className="flex flex-wrap gap-1">
           {(
             [
-              { id: 'ndvi', label: 'NDVI', needsHm: true },
-              { id: 'bsi', label: 'BSI', needsHm: true },
-              { id: 'ndwi', label: 'NDWI', needsHm: true },
-              { id: 'dem', label: 'DEM', needsHm: true },
-              { id: 's2rgb', label: 'S2 RGB', needsHm: true },
+              { id: 'ndvi', label: 'Crop Health', needsHm: true },
+              { id: 'bsi', label: 'Bare Soil', needsHm: true },
+              { id: 'ndwi', label: 'Wetness', needsHm: true },
+              { id: 'dem', label: 'Slope', needsHm: true },
+              { id: 's2rgb', label: 'Satellite', needsHm: true },
               { id: 'photo', label: 'Aerial', needsHm: false },
             ] as const
           )

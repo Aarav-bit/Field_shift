@@ -1,13 +1,23 @@
 import React from 'react';
-import { ArrowRight, Play, Star, Wind, CloudRain, Droplets, Layers, Sun, Activity } from 'lucide-react';
+import { ArrowRight, Play, Star, Wind, CloudRain, Droplets, Layers, Sun, Activity, UserCheck } from 'lucide-react';
 import { Navbar } from './Navbar';
 import { NASA_DATASETS } from '../data/nasaChallengeData';
 import { HealthResponse, ZoneSummary } from '../api/fieldshiftApi';
+import { FARMER_COPY, FarmerLang, FarmerProfile } from '../i18n/farmerTranslations';
+import { BlurText } from './reactbits/BlurText';
+import { Magnet } from './reactbits/Magnet';
+import { SpotlightCard } from './reactbits/SpotlightCard';
+import { TiltedCard } from './reactbits/TiltedCard';
+import { CountUp } from './reactbits/CountUp';
 
 interface HeroProps {
   health: HealthResponse | null;
   zones: ZoneSummary[];
   backendOnline: boolean;
+  lang: FarmerLang;
+  onChangeLang: (lang: FarmerLang) => void;
+  farmerProfile: FarmerProfile | null;
+  onOpenLogin: () => void;
   onOpenBriefModal: () => void;
   onSelectZone: (zoneId: string) => void;
   onSelectDataset: (id: string) => void;
@@ -26,6 +36,10 @@ export const Hero: React.FC<HeroProps> = ({
   health,
   zones,
   backendOnline,
+  lang,
+  onChangeLang,
+  farmerProfile,
+  onOpenLogin,
   onOpenBriefModal,
   onSelectZone,
   onSelectDataset,
@@ -35,6 +49,7 @@ export const Hero: React.FC<HeroProps> = ({
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const copy = FARMER_COPY[lang] ?? FARMER_COPY.en;
   const parcelsCount = health?.database?.parcels_registered ?? 245;
   const citiesCount = health?.database?.cities_covered ?? 11;
 
@@ -67,6 +82,10 @@ export const Hero: React.FC<HeroProps> = ({
       <Navbar
         zones={zones}
         backendOnline={backendOnline}
+        lang={lang}
+        onChangeLang={onChangeLang}
+        farmerProfile={farmerProfile}
+        onOpenLogin={onOpenLogin}
         onSelectZone={onSelectZone}
         onSelectDataset={onSelectDataset}
       />
@@ -75,44 +94,66 @@ export const Hero: React.FC<HeroProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-end">
           {/* Left Column */}
           <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-medium tracking-wide text-emerald-200">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#63C13B] animate-pulse" />
-              {backendOnline
-                ? `Connected · ${health?.region ?? 'Zone 1 Multi-Agent Backend'}`
-                : 'NASA Space Apps Challenge 2026 · Field Shift'}
-            </div>
+            {farmerProfile ? (
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/20 backdrop-blur-md border border-emerald-300/30 text-xs font-semibold text-emerald-100">
+                <UserCheck className="w-3.5 h-3.5 text-[#7CE055]" />
+                <span>
+                  {copy.hero.loggedInPrefix} <strong>{farmerProfile.name}</strong> ·{' '}
+                  {farmerProfile.areaName}, {farmerProfile.city}
+                </span>
+              </div>
+            ) : (
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-medium tracking-wide text-emerald-200">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#63C13B] animate-pulse" />
+                {backendOnline
+                  ? `Connected · ${health?.region ?? 'Zone 1 Farm Advisory'}`
+                  : 'NASA Space Apps Challenge 2026 · Field Shift'}
+              </div>
+            )}
 
-            <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-[-0.03em] leading-[1.06] text-white">
-              Adapting Farms
-              <br />
-              with NASA Earth
-              <br />
-              Observation Data
+            <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-[-0.03em] leading-[1.1] text-white space-y-0.5">
+              <span className="block">
+                <BlurText text={copy.hero.titleLine1} delay={55} />
+              </span>
+              <span className="block">
+                <BlurText text={copy.hero.titleLine2} delay={65} />
+              </span>
+              <span className="block">
+                <BlurText text={copy.hero.titleLine3} delay={75} />
+              </span>
             </h1>
 
-            <p className="text-sm sm:text-[15px] leading-relaxed text-white/80 max-w-md font-normal">
-              We empower farmers with NASA satellite insights, climate-resilient crop
-              rotation models, and soil moisture intelligence to protect harvests,
-              conserve water, and strengthen food security.
+            <p className="text-sm sm:text-[15px] leading-relaxed text-white/85 max-w-md font-normal">
+              {copy.hero.subtitle}
             </p>
 
-            {/* Primary CTA + Live Zone Metric */}
-            <div className="flex flex-wrap items-center gap-6 pt-1">
+            {/* Primary CTA + Farmer Edit Button + Live Zone Metric */}
+            <div className="flex flex-wrap items-center gap-3.5 pt-1">
+              <Magnet magnetStrength={4.5}>
+                <button
+                  onClick={() => scrollTo('simulator')}
+                  className="inline-flex items-center gap-3 bg-[#53A532] hover:bg-[#469128] text-white text-sm font-semibold pl-5 pr-2 py-2 rounded-full shadow-[0_10px_28px_rgba(83,165,50,0.38)] transition-all duration-200 cursor-pointer active:scale-[0.98]"
+                >
+                  <span>{copy.hero.openLab}</span>
+                  <span className="w-8 h-8 rounded-full bg-white text-[#53A532] flex items-center justify-center">
+                    <ArrowRight className="w-4 h-4" />
+                  </span>
+                </button>
+              </Magnet>
+
               <button
-                onClick={() => scrollTo('simulator')}
-                className="inline-flex items-center gap-3 bg-[#53A532] hover:bg-[#469128] text-white text-sm font-semibold pl-5 pr-2 py-2 rounded-full shadow-[0_10px_28px_rgba(83,165,50,0.38)] transition-all duration-200 cursor-pointer active:scale-[0.98]"
+                type="button"
+                onClick={onOpenLogin}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer"
               >
-                <span>Open Rotation Lab</span>
-                <span className="w-8 h-8 rounded-full bg-white text-[#53A532] flex items-center justify-center">
-                  <ArrowRight className="w-4 h-4" />
-                </span>
+                {copy.hero.farmerCta}
               </button>
 
-              <div className="flex items-center gap-2.5 text-white">
-                <span className="text-2xl font-bold tracking-tight">{parcelsCount}</span>
+              <div className="flex items-center gap-2 text-white pl-1">
+                <CountUp value={String(parcelsCount)} className="text-xl font-bold tracking-tight" />
                 <Star className="w-4 h-4 text-[#63C13B] fill-[#63C13B]" />
-                <span className="text-xs sm:text-[13px] text-white/80 font-medium">
-                  Zone 1 Areas · {citiesCount} Cities
+                <span className="text-xs text-white/80 font-medium">
+                  {copy.hero.areasLabel} ({citiesCount} Cities)
                 </span>
               </div>
             </div>
@@ -120,43 +161,48 @@ export const Hero: React.FC<HeroProps> = ({
 
           {/* Right Column */}
           <div className="lg:col-span-6 flex flex-col sm:flex-row lg:justify-end items-stretch sm:items-end gap-4">
-            <button
-              type="button"
-              onClick={onOpenBriefModal}
-              aria-label="Watch FieldShift NASA Space Apps Challenge brief"
-              className="relative group w-full sm:w-52 h-40 rounded-2xl overflow-hidden shadow-2xl border border-white/20 cursor-pointer text-left shrink-0"
+            <TiltedCard
+              rotateAmplitude={7}
+              scaleOnHover={1.03}
+              className="w-full sm:w-52 h-40 rounded-2xl shadow-2xl border border-white/20 shrink-0"
             >
-              <img
-                src="/images/hero-farmer-tablet.jpg"
-                alt="Agronomist reviewing satellite crop rotation insights in wheat field"
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-colors" />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="w-12 h-12 rounded-full bg-white/85 group-hover:bg-white text-[#142619] flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:scale-110">
-                  <Play className="w-4 h-4 fill-current ml-0.5" />
+              <button
+                type="button"
+                onClick={onOpenBriefModal}
+                aria-label="Watch FieldShift NASA Space Apps Challenge brief"
+                className="relative group w-full h-full cursor-pointer text-left"
+              >
+                <img
+                  src="/images/hero-farmer-tablet.jpg"
+                  alt="Farmer reviewing crop advice on a tablet in wheat field"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-colors" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="w-12 h-12 rounded-full bg-white/85 group-hover:bg-white text-[#142619] flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:scale-110">
+                    <Play className="w-4 h-4 fill-current ml-0.5" />
+                  </span>
+                </div>
+                <span className="absolute bottom-2.5 left-3 right-3 text-[11px] font-semibold text-white drop-shadow">
+                  {copy.hero.briefLabel}
                 </span>
-              </div>
-              <span className="absolute bottom-2.5 left-3 right-3 text-[11px] font-semibold text-white drop-shadow">
-                Challenge Brief · Architecture
-              </span>
-            </button>
+              </button>
+            </TiltedCard>
 
-            <div className="w-full sm:w-64 rounded-2xl backdrop-blur-xl bg-white/10 border border-white/15 p-4 text-white shadow-2xl">
+            <SpotlightCard
+              spotlightColor="rgba(124, 224, 85, 0.25)"
+              className="w-full sm:w-64 rounded-2xl backdrop-blur-xl bg-white/10 border border-white/15 p-4 text-white shadow-2xl"
+            >
               <div className="w-9 h-9 rounded-full bg-white text-[#142619] flex items-center justify-center mb-3 shadow-sm">
                 <Wind className="w-4 h-4" />
               </div>
               <h2 className="text-sm font-bold leading-snug tracking-tight">
-                Climate-Smart
-                <br />
-                Rotation Intelligence
+                {copy.hero.cardTitle}
               </h2>
-              <p className="mt-2 text-[11.5px] leading-relaxed text-white/75">
-                {health
-                  ? `${health.database.daily_telemetry_rows.toLocaleString()} telemetry rows, 10m Sentinel-2 grids & RF stress diagnosis.`
-                  : 'Fuse NASA POWER climate, Sentinel-2 10m indices, SoilGrids & ML stress diagnosis to adapt rotations.'}
+              <p className="mt-2 text-[11.5px] leading-relaxed text-white/80">
+                {copy.hero.cardDesc}
               </p>
-            </div>
+            </SpotlightCard>
           </div>
         </div>
       </div>
