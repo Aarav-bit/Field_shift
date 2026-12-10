@@ -65,10 +65,15 @@ class OllamaAgronomistAgent:
                 f"{a['title']} ({a['distance_km']}km)" for a in (haz.get("active_disaster_alerts") or [])[:2]
             ] + [f"{d['date']}: {', '.join(d['hazards'])}" for d in (haz.get("local_14d_severe_weather") or [])[:2]]
 
+        temp_delta_val = climate_delta.get("delta_temp_max_C")
         hazard_instruction = (
             '- "disaster_and_climate_alert": 1-2 sentences warning farmers about high_severity_alerts + temp_delta_C.'
             if show_hazard
-            else '- "climate_outlook": 1 concise sentence explaining temp_delta_C vs 5-yr normal (no severe hazards active).'
+            else (
+                f'- "climate_outlook": 1 concise sentence explaining the {temp_delta_val}°C temperature delta vs the 5-year normal (no severe hazards active).'
+                if temp_delta_val is not None
+                else '- "climate_outlook": 1 concise sentence summarizing seasonal weather stability (no severe hazards active).'
+            )
         )
 
         prompt = (

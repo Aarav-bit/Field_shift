@@ -1,18 +1,181 @@
 # FieldShift — Adapting Farms with NASA Data
 
-Farmer-friendly multi-language web platform and Zone 1 agricultural intelligence backend built for the **2026 NASA International Space Apps Challenge**: [Adapting Farms with NASA Data](https://www.spaceappschallenge.org/2026/challenges/adapting-farms-with-nasa-data/).
-
-## Features
-- **Login-First Farmer Onboarding (`#login`)**: Supports **English**, **हिन्दी**, **ਪੰਜਾਬੀ**, and **मराठी**, with simple 3-step guidance, district/village selection across all **11 Zone 1 cities and 245 agricultural areas**, farm size, irrigation source, and seasonal priority selection.
-- **Simple Farmer-Readable Main Site**: Built with React Bits UI components (`CardNav`, `GlideSelect`, `BlurText`, `ShinyText`, `Magnet`, `SpotlightCard`, `TiltedCard`, `CountUp`) and plain-language farm & weather metrics.
-- **Live FastAPI Multi-Agent Backend (`fieldshift/`)**: Connects to `NASA POWER`, `Open-Meteo` 14-day forecast, `Copernicus DEM`, `ISRIC SoilGrids`, `Sentinel-2 10m` (`NDVI`/`BSI`/`NDWI`), Random Forest / Decision Tree stress diagnosis, empirical crop-rotation ranking, and `GDACS`/`NASA EONET` hazard checks.
+> **2026 NASA International Space Apps Challenge:** [Adapting Farms with NASA Data](https://www.spaceappschallenge.org/2026/challenges/adapting-farms-with-nasa-data/)  
+> **Live Deployment:** [https://nasa-five-flax.vercel.app](https://nasa-five-flax.vercel.app)
 
 ---
 
-## How to Run (Both Backend + Frontend)
+## Application Screenshots & Overview
 
-### 1. Start the Backend (Terminal 1)
-Requires **Python 3.11+**.
+### 1. Home Page (`Hero.tsx` + `LeftSidebarNav.tsx`)
+![FieldShift Home Page](docs/screenshots/home.jpg)
+- **Fit-to-Screen Botanical Glass Bento**: Designed to fit completely inside desktop (`1440x900`) and laptop (`1280x720`) viewports with zero vertical scrolling.
+- **Left Vertical Navigation Bar**: Houses only the 6 core controls — **FieldShift Logo**, **Home**, **Dashboard**, **EN** / **हिं** instant language toggles, and **User Profile** (with live backend connection indicator).
+- **Center 4-Stage Rotation Loop**: Animated seasonal crop-rotation showcase cycling through **01 Paddy Rice**, **02 Pulses Break**, **03 Maize Shift**, and **04 Wheat Harvest** alongside transparent crop cutouts.
+- **Farmer Benefits & Quick Access**: Explains root-zone water saving, early weak-corner detection, and direct access to the **Dashboard** and **Farmer Access Portal** for Zone 1.
+
+---
+
+### 2. Spatial GIS Dashboard (`FarmerDashboard.tsx`)
+![FieldShift Spatial GIS Dashboard](docs/screenshots/dashboard.jpg)
+- **10m Georeferenced Parcel Map (`EPSG:3857`)**: Overlays Sentinel-2 L2A `NDVI` (Crop Health), `BSI` (Bare Soil), `NDWI` (Wetness), `DEM` (30m Copernicus Elevation/Slope), and Sentinel-2 True Color `RGB` pixel-for-pixel onto sub-meter Esri World Imagery tiles.
+- **4-Quadrant Precision Diagnostics**: Splits every farm polygon into interactive **NW / NE / SW / SE** sectors highlighting the weakest quadrant (e.g., `NW Sector · NDVI 0.34 · Weakest`) with hover pixel inspection.
+- **Floating Field Inspection Card**: Shows live grid dimensions (`78x76`), last update date, **Crop Stress Index** (`0–100`), **Soil Moisture**, **Water Need (`ET₀`)**, **Temperature**, **Soil pH**, irrigation urgency banner, layer cycle toggle, and **Run Check** pipeline trigger.
+- **Right Telemetry Panel & Drawers**:
+  - **Headline Advisory & 7-Day Action Checklist**: Dynamic farmer checklist and plain-language summary tailored to the active Zone 1 area.
+  - **Farm Overview & Weather Cards**: ISRIC SoilGrids pH, organic carbon (`SOC`), soil texture, slope/elevation range, min/max temperature, humidity, wind gusts, and 14-day cumulative rainfall.
+  - **Crop Rotations & Live Telemetry Tiles**: 22-segment comparison bars for ranked Zone 1 rotations (showing water savings `-% H₂O` vs baseline fit), **Soil Moisture**, **NDVI Greenness**, and **Evaporation Rate**.
+  - **AI Insights, Stress & Water Windows**: Quick-switch thumbnails (`NDVI Health`, `NDWI Water`, `Sentinel RGB`), quadrant-focused agronomic recommendation, stress gauge, and 14-day `ET₀` demand sparkline.
+  - **Slide-Over Drawers**: Switch any of the **11 districts and 245 areas** (`Search`), adjust seasonal priorities (`Crop Rotations`), view ML explanation bullets (`Weather & Stress`), or inspect multi-agent node status and Ops controls (`System`).
+
+---
+
+### 3. Multilingual Farmer Login (`FarmerLoginPage.tsx` + `LanguageMenu.tsx`)
+![FieldShift Farmer Login Page](docs/screenshots/login.jpg)
+- **Split Botanical Design**: Organic light-sage left illustration panel joined via a smooth SVG S-curve divider to a dark-olive form panel.
+- **Complete English & Hindi (`हिन्दी`) Experience**: Instant global switching via the left navbar (**EN** / **हिं**) or the header **LanguageMenu** converts UI labels, crop names, soil textures, stress drivers, Zone 1 cities, and all 245 agricultural areas into clean Devanagari (`Noto Sans Devanagari`) alongside English (`Plus Jakarta Sans` / `Inter`). Also includes Punjabi (`ਪੰਜਾਬੀ`) and Marathi (`मराठी`) UI support in login onboarding.
+- **Guided Farm Setup**: Captures farmer name, District/City, Village/Farm Area, Approximate Farm Size, Main Water Source, Current Crop System, and Main Goal (`Save Water`, `Strong Soil`, `Break Pests`, `Best Income`), backed by signed `HttpOnly` cookie sessions.
+
+---
+
+## Team Members
+
+| Name | University Roll Number |
+| :--- | :--- |
+| **Aarav Srivastava** | `12515000010` |
+| **Devansh Goyal** | `2415000507` |
+| **Kirti Vardhan Gupta** | `2415000825` |
+| **Harshit Trivedi** | `2415000669` |
+
+---
+
+## System Architecture
+
+```text
+                             ┌──────────────────────────────────────────────┐
+                             │                 Main Agent                   │
+                             │ (Pipeline Audit • Anomalies • High-Severity  │
+                             │  GDACS/EONET Cyclones & 14d Storm Radar)     │
+                             └──────┬───────────────┬───────────────┬───────┘
+                                    │               │               │
+┌───────┐     ┌─────────────┐  new  ▼    ┌──────┐   ▼    ┌──────────▼─┐     ┌───────────▼──────────┐     ┌────────┐
+│ Start │ ──► │ AI Agent 1  │ ◄────────► │  DB  │ ─────► │ AI Agent 2 │ ──► │      AI Agent 3      │ ──► │ Output │
+└───────┘     │ 5 Essential │  delta     │Zone 1│        │Refining +  │     │ Rotation + Climate + │     │ Brief  │
+              │URL Fetchers │  only      │SQLite│        │RF/DT Model │     │ Disasters (Gemini /  │     └────────┘
+              └──────┬──────┘            └──────┘        └────────────┘     │  Ollama / Fallback)  │
+                     │                                                      └──────────────────────┘
+       ┌─────────────┼─────────────┬─────────────┬─────────────┐
+       ▼             ▼             ▼             ▼             ▼
+  NASA POWER    Open-Meteo   Copernicus DEM  ISRIC Soil    Sentinel-2 10m
+  (Climate/     (14d Storms   (30m Slope &    Grids 250m   (EPSG:3857 NDVI,
+   MERRA-2)      & ET0 Gap)    Elevation)    (Clay/SOC/pH)  BSI, NDWI, RGB)
+```
+
+### Multi-Agent Backend Pipeline (`fieldshift/`)
+1. **AI Agent 1 (`phase1_ingest/` & `phase2_backend/delta_sync.py`)** — Concurrently synchronizes NASA POWER daily agroclimatology/MERRA-2 soil moisture, Open-Meteo 14-day forecasts & storm gusts, Copernicus 30m DEM elevation grids, ISRIC SoilGrids 250m profiles, Esri World Imagery aerial tiles (with thread-safe locking & atomic disk writes), and Sentinel-2 L2A 10m COGs warped pixel-for-pixel into `EPSG:3857` with cloud masking (`SCL`), caching verified grids in SQLite (`WAL`).
+2. **AI Agent 2 (`phase2_backend/prediction_agent.py`)** — Bridges CERES solar lag with Open-Meteo irradiance, evaluates SHA-256-verified **Random Forest** and **Decision Tree** stress models, computes 5-year climate anomalies, and performs **NW / NE / SW / SE** quadrant diagnostics.
+3. **Main Supervisor Agent (`phase2_backend/main_agent.py`)** — Audits pipeline outputs for missing feeds/anomalies and cross-verifies active (`<=72h`) high-severity hazards across **GDACS**, **NASA EONET v3**, and local 14-day storm data.
+4. **AI Agent 3 (`phase2_backend/rotation_engine.py`, `ollama_advisor.py`)** — Ranks 4 Zone 1 crop rotations against empirical water/nitrogen/pest/cash-income tradeoffs and synthesizes farmer checklists via **Google Gemini** (`GEMINI_API_KEY`), local **Ollama** (`gemma3:4b`), or deterministic fallback.
+
+---
+
+## Verified ML & Geospatial Metrics
+
+- **Dataset Split**: **230,125** Zone 1 agricultural records across **11 districts and 245 areas** (`2021–2024` train `144,625` rows | `2025–2026` future test `85,500` rows).
+- **Random Forest (`n=100, max_depth=10`)**: **`92.88%`** future test accuracy (`92.86%` weighted F1).
+- **Decision Tree (`max_depth=7`)**: **`89.73%`** future test accuracy.
+- **Spatial Alignment**: `1:1` `EPSG:3857` parcel canvas alignment with Esri World Imagery basemaps.
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 18, TypeScript 5.6, Vite 6, Tailwind CSS v4, React Bits, Hugeicons, Lucide React |
+| **Localization** | Bilingual English + full Devanagari Hindi (`farmerTranslations.ts`, `localizeDomainData.ts`, `Noto Sans Devanagari`) |
+| **Backend API** | Python 3.11+, FastAPI, Uvicorn, Pydantic v2, SQLAlchemy 2, SQLite (`WAL`) |
+| **ML & Geospatial** | `scikit-learn==1.9.0`, `joblib`, `pandas`, `numpy`, `scipy`, `rasterio`, `Pillow`, `pystac-client` |
+| **External Data & LLM** | NASA POWER, Open-Meteo, Copernicus Sentinel-2 (Element84 STAC), Copernicus DEM, ISRIC SoilGrids, Esri Imagery, GDACS, NASA EONET v3, Google Gemini / Ollama |
+| **Hosting** | Vercel (Frontend + `/api/*` Proxy Rewrite), Railway (FastAPI Backend) |
+
+---
+
+## Repository Structure
+
+```text
+Field_shift/
+├── docs/screenshots/                   # UI screenshots embedded in README
+│   ├── home.jpg
+│   ├── dashboard.jpg
+│   └── login.jpg
+├── index.html                          # Vite entry point, Plus Jakarta Sans / Inter / Noto Sans Devanagari
+├── package.json                        # dev, typecheck, build & preview scripts
+├── vite.config.ts                      # Vite dev server (/api proxy) & security headers
+├── vercel.json                         # Production /api/* rewrite & HTTP security headers
+├── README.md                           # Project documentation
+├── src/
+│   ├── App.tsx                         # Auth session hydration, routing & EN/HI language sync
+│   ├── main.tsx                        # React mount wrapped in AppErrorBoundary
+│   ├── api/fieldshiftApi.ts            # Typed API client with credentials & CSRF header
+│   ├── i18n/
+│   │   ├── farmerTranslations.ts       # Multilingual dictionaries (heroBento, dashboard, login)
+│   │   └── localizeDomainData.ts       # Hindi localizers for 245 Zone 1 areas, crops, soils & ML states
+│   └── components/
+│       ├── LeftSidebarNav.tsx          # Left-docked 6-item navigation sidebar
+│       ├── Hero.tsx                    # Fit-to-screen glass bento Home Page
+│       ├── FarmerDashboard.tsx         # Interactive 10m spatial GIS cockpit & drawers
+│       ├── FarmerLoginPage.tsx         # Split botanical farmer onboarding page
+│       ├── LanguageMenu.tsx            # Compact header language dropdown
+│       ├── AppErrorBoundary.tsx        # Bilingual runtime fallback boundary
+│       ├── BrandLogo.tsx               # Botanical FieldShift brand mark
+│       └── reactbits/                  # GlideSelect, Magnet, etc.
+└── fieldshift/
+    ├── artifacts/                      # RF/DT .pkl models, baselines, scorecard & checksums.sha256
+    ├── config/                         # settings.py, Zone 1 registry (245 areas), crop KB
+    ├── data/db/fieldshift.db           # Pre-seeded Zone 1 SQLite database
+    ├── phase1_ingest/                  # NASA POWER, Open-Meteo, DEM, SoilGrids, Sentinel-2, Esri (locked cache)
+    ├── phase2_backend/                 # monitor_app.py, security.py, orchestrator.py, delta_sync.py, agents
+    ├── phase3_frontend/monitor.html    # Live DAG workflow canvas & spatial inspector
+    ├── tests/                          # pytest unit, integration, Gemini & security tests
+    ├── .env.example                    # Environment variable template
+    └── requirements.txt                # Constrained Python dependencies
+```
+
+---
+
+## Security Controls
+
+- **Sessions, CSRF & Role/IDOR Guards (`fieldshift/phase2_backend/security.py`)**: HMAC-SHA256 `HttpOnly`, `SameSite=Lax` cookies; CSRF + `Origin`/`Referer` verification; zone-scoped farmer sessions (`403` IDOR block); `admin` / `X-API-Key` Ops gating (via inline form without browser `window.prompt`); per-IP sliding-window rate limits; zero farmer PII in `localStorage`/`sessionStorage`.
+- **Headers, CORS & SSRF**: Origin allowlisting (`ALLOWED_ORIGINS`), strict CSP (`vercel.json` / `monitor.html`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `STAC_ALLOWED_ASSET_HOSTS` validation, and SHA-256 checksum checks (`artifacts/checksums.sha256`) prior to loading ML pickles.
+
+---
+
+## API Endpoints
+
+| Endpoint | Method | Access | Purpose |
+| :--- | :--- | :--- | :--- |
+| `/` | `GET` | Public | Backend workflow DAG monitor (`monitor.html`) |
+| `/api/health` | `GET` | Public | Service health, redacted DB stats, LLM & scheduler status |
+| `/api/auth/session` | `GET` / `POST` | Public / Same-Origin | Inspect or establish signed `HttpOnly` farmer/admin session |
+| `/api/auth/logout` | `POST` | Session + CSRF | Clear session cookie |
+| `/api/zone1/cities` | `GET` | Public | Summary across all 11 Zone 1 cities |
+| `/api/zones` | `GET` | Public | List/filter all 245 Zone 1 agricultural areas |
+| `/api/zones/{zone_id}/telemetry` | `GET` | Public | Daily NASA POWER + 14-day Open-Meteo telemetry |
+| `/api/zones/{zone_id}/heatmap` | `GET` | Public | `EPSG:3857` NDVI/BSI/NDWI matrices & 30m DEM grid |
+| `/api/zones/{zone_id}/rotations` | `GET` | Public | Ranked 4-option crop rotations by seasonal priority |
+| `/api/zones/{zone_id}/aerial.jpg` | `GET` | Public | Cropped Esri aerial tile image for parcel bounding box |
+| `/api/zones/{zone_id}/sentinel_rgb.jpg` | `GET` | Public | Same-overpass Sentinel-2 True Color RGB image |
+| `/api/workflow/status`, `/runs`, `/node/{id}` | `GET` | Public | Live DAG status, node outputs, and persisted run history |
+| `/api/workflow/run` | `POST` | Farmer (own `zone_id`) / Admin | Trigger multi-agent pipeline asynchronously |
+| `/api/zone1/batch-sync` | `POST` | Admin (`role=admin` / `X-API-Key`) | Queue batch sync for up to 10 areas in a city |
+| `/api/scheduler/toggle` | `POST` | Admin (`role=admin` / `X-API-Key`) | Enable/pause round-robin background sync scheduler |
+
+---
+
+## Local Setup & Verification
+
+### 1. Start the Backend (Terminal 1 — Python 3.11+)
 ```bash
 cd fieldshift
 python -m venv .venv
@@ -22,14 +185,32 @@ python -m venv .venv
 # source .venv/bin/activate
 
 pip install -r requirements.txt
+cp .env.example .env
 python -m uvicorn phase2_backend.monitor_app:app --host 127.0.0.1 --port 8000
 ```
-*(Optional)* For live LLM summaries, run `ollama pull gemma3:4b && ollama serve` (otherwise the backend automatically uses its built-in deterministic advisory fallback).
+Configure `GEMINI_API_KEY` in `fieldshift/.env` for cloud Gemini advisories, run `ollama pull gemma3:4b && ollama serve` for local LLM advisories, or rely on the automatic deterministic fallback.
 
-### 2. Start the Frontend (Terminal 2)
-Requires **Node.js 18+**.
+### 2. Start the Frontend (Terminal 2 — Node.js 18+)
 ```bash
 npm install
 npm run dev
 ```
-Open **`http://127.0.0.1:5173`** in your browser. Vite automatically proxies `/api/*` requests to `http://127.0.0.1:8000`.
+Open **`http://127.0.0.1:5173`**. Vite proxies `/api/*` requests to `http://127.0.0.1:8000`.
+
+### 3. Run Typecheck, Build & Automated Tests
+```bash
+# Frontend TypeScript check & production bundle
+npm run typecheck
+npm run build
+
+# Backend unit, integration, Gemini & security tests
+cd fieldshift
+python -m pytest -v
+```
+
+---
+
+## Cloud Deployment (Railway + Vercel)
+
+- **Backend (Railway):** Set Root Directory to `fieldshift`, Start Command to `uvicorn phase2_backend.monitor_app:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --proxy-headers --forwarded-allow-ips="*"`, and configure production variables (`RAILPACK_DEPLOY_APT_PACKAGES=libexpat1`, `FIELDSHIFT_ENV=production`, `FIELDSHIFT_SESSION_SECRET`, `ADMIN_API_KEY`, `GEMINI_API_KEY`, `COOKIE_SECURE=true`, `ENFORCE_HTTPS=true`, `ALLOWED_ORIGINS=https://nasa-five-flax.vercel.app`).
+- **Frontend (Vercel):** Deploy repository root with Vite defaults (`npm run build` -> `dist`). `vercel.json` proxies `/api/*` directly to the Railway backend and serves production HTTP security headers.

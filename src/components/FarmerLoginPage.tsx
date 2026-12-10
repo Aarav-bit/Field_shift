@@ -7,6 +7,11 @@ import {
   FarmerLang,
   FarmerProfile,
 } from '../i18n/farmerTranslations';
+import {
+  localizeAreaName,
+  localizeCity,
+  localizeCropRotation,
+} from '../i18n/localizeDomainData';
 import { BrandLogo } from './BrandLogo';
 import GlideSelect from './reactbits/GlideSelect';
 import { LanguageMenu } from './LanguageMenu';
@@ -24,6 +29,18 @@ interface FarmerLoginPageProps {
 }
 
 const PRIORITY_KEYS: BackendPriority[] = ['save_water', 'soil_n2', 'pest_break', 'cash_income'];
+const ALL_LANGS: FarmerLang[] = ['en', 'hi', 'pa', 'mr'];
+
+function findMatchingOptionIndex(
+  value: string,
+  selector: (l: FarmerLang) => string[]
+): number {
+  for (const code of ALL_LANGS) {
+    const idx = selector(code).indexOf(value);
+    if (idx >= 0) return idx;
+  }
+  return -1;
+}
 
 export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
   lang,
@@ -60,11 +77,12 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
 
   useEffect(() => {
     setErrorMsg(null);
-    if (!existingProfile) {
-      setFarmSize(FARMER_COPY[lang].login.farmSizes[1]);
-      setIrrigationType(FARMER_COPY[lang].login.irrigations[0]);
-    }
-  }, [lang, existingProfile]);
+    const nextCopy = FARMER_COPY[lang] ?? FARMER_COPY.en;
+    const sizeIdx = findMatchingOptionIndex(farmSize, (l) => FARMER_COPY[l].login.farmSizes);
+    setFarmSize(nextCopy.login.farmSizes[sizeIdx >= 0 ? sizeIdx : 1]);
+    const irrIdx = findMatchingOptionIndex(irrigationType, (l) => FARMER_COPY[l].login.irrigations);
+    setIrrigationType(nextCopy.login.irrigations[irrIdx >= 0 ? irrIdx : 0]);
+  }, [lang]);
 
   const areasInCity = useMemo(() => {
     const filtered = zones.filter((z) => z.city === city);
@@ -99,9 +117,11 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
     setName(
       lang === 'hi'
         ? 'रमेश कुमार'
-        : lang === 'bn'
-          ? 'রমেশ কুমার'
-          : 'Ramesh Kumar'
+        : lang === 'pa'
+          ? 'ਹਰਪ੍ਰੀਤ ਸਿੰਘ'
+          : lang === 'mr'
+            ? 'सुरेश पाटील'
+            : 'Ramesh Kumar'
     );
     setCity('Meerut');
     const daurala = zones.find((z) => z.zone_id === 'FRM_MRT_DAURALA_01') ?? zones[0];
@@ -140,6 +160,11 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
     });
   };
 
+  const cityOptions = cityList.map((c) => ({
+    value: c,
+    label: localizeCity(c, lang),
+  }));
+
   const priorityOptions = PRIORITY_KEYS.map((k) => ({
     value: k,
     label: copy.login.priorities[k].title,
@@ -150,38 +175,35 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
       ...(selectedZoneObj ? [selectedZoneObj.current_rotation] : []),
       ...copy.login.crops,
     ])
-  );
+  ).map((cropVal) => ({
+    value: cropVal,
+    label: localizeCropRotation(cropVal, lang),
+  }));
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center p-4 sm:p-8 overflow-hidden bg-[#101A10]">
+    <div className="relative min-h-screen flex items-center justify-center p-4 sm:p-6 overflow-y-auto overflow-x-hidden bg-[#101A10]">
       {/* Consistent Home Page Botanical Backdrop + Soft Ambient Circles */}
-      <img
-        src="/images/hero-aerial-crops.jpg"
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover object-center scale-[1.05] blur-[8px] opacity-55"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(circle at 50% 45%, rgba(38, 54, 24, 0.72) 0%, rgba(14, 23, 13, 0.94) 100%)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-[#6A934D]/15 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-[#B6CE9F]/10 blur-3xl"
-      />
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+        <img
+          src="/images/hero-aerial-crops.jpg"
+          alt=""
+          className="w-full h-full object-cover object-center scale-[1.05] blur-[8px] opacity-55"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 45%, rgba(38, 54, 24, 0.72) 0%, rgba(14, 23, 13, 0.94) 100%)',
+          }}
+        />
+        <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-[#6A934D]/15 blur-3xl" />
+        <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-[#B6CE9F]/10 blur-3xl" />
+      </div>
 
       {/* Centered Split Botanical Card Inspired by Reference Wavy Layout */}
-      <main className="relative z-10 w-full max-w-[920px] rounded-[30px] overflow-hidden shadow-[0_32px_90px_rgba(0,0,0,0.55)] border border-white/15 flex flex-col lg:flex-row bg-[#1B2A1B]">
+      <main className="relative z-10 w-full max-w-[920px] rounded-[30px] shadow-[0_32px_90px_rgba(0,0,0,0.55)] border border-white/15 flex flex-col lg:flex-row bg-[#1B2A1B]">
         {/* LEFT PANEL: Crisp White Organic Canvas + Curved SVG Wave Divider */}
-        <div className="relative lg:w-[46%] bg-[#F7FAF6] text-neutral-900 p-6 sm:p-8 flex flex-col justify-between min-h-[260px] lg:min-h-[560px]">
+        <div className="relative lg:w-[46%] rounded-t-[30px] lg:rounded-tr-none lg:rounded-l-[30px] overflow-hidden bg-[#F7FAF6] text-neutral-900 p-6 sm:p-8 flex flex-col justify-between min-h-[260px] lg:min-h-[560px]">
           {/* Top-Left Minimal Brand Mark */}
           <div className="relative z-10 flex items-center justify-between">
             <BrandLogo size="sm" showWordmark />
@@ -231,7 +253,9 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
                 backendOnline ? 'bg-[#356B2B]' : 'bg-neutral-300'
               }`}
             />
-            <span>FieldShift · Zone 1 Western UP</span>
+            <span>
+              {lang === 'hi' ? 'FieldShift · ज़ोन 1 पश्चिमी यूपी' : 'FieldShift · Zone 1 Western UP'}
+            </span>
           </div>
 
           {/* Smooth Flowing S-Curve Wave Transition Into Dark Forest Form Panel */}
@@ -248,8 +272,8 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
           </svg>
         </div>
 
-        {/* RIGHT PANEL: Dark Olive Botanical Form (Minimal & Less Texty) */}
-        <div className="relative lg:w-[54%] bg-gradient-to-br from-[#1B2A1B] via-[#172517] to-[#121D13] text-white p-6 sm:p-9 lg:pl-6 flex flex-col justify-between">
+        {/* RIGHT PANEL: Dark Olive Botanical Form */}
+        <div className="relative lg:w-[54%] rounded-b-[30px] lg:rounded-bl-none lg:rounded-r-[30px] bg-gradient-to-br from-[#1B2A1B] via-[#172517] to-[#121D13] text-white p-6 sm:p-9 lg:pl-6 flex flex-col justify-between">
           {/* Header Row: Title + Compact Language Globe Icon */}
           <div className="flex items-center justify-between gap-3">
             <h1 className="text-2xl sm:text-[26px] font-semibold tracking-tight text-white">
@@ -284,7 +308,7 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
                   {copy.login.cityLabel}
                 </span>
                 <GlideSelect
-                  options={cityList}
+                  options={cityOptions}
                   value={city}
                   onChange={handleCitySelect}
                   ariaLabel={copy.login.cityLabel}
@@ -309,7 +333,7 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
                   <GlideSelect
                     options={areasInCity.map((z) => ({
                       value: z.zone_id,
-                      label: z.area,
+                      label: localizeAreaName(z.area, lang),
                     }))}
                     value={zoneId}
                     onChange={handleZoneSelect}
@@ -328,7 +352,10 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
                 ) : (
                   <input
                     type="text"
-                    value={selectedZoneObj?.area ?? 'Daurala Sugar Basin Central'}
+                    value={localizeAreaName(
+                      selectedZoneObj?.area ?? 'Daurala Sugar Basin Central',
+                      lang
+                    )}
                     readOnly
                     className="w-full h-11 px-4 rounded-full border border-white/10 bg-[#101911]/70 text-sm text-white/80"
                   />
@@ -483,7 +510,9 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
                 {copy.login.backHome}
               </button>
             ) : (
-              <span>Smart Crop Rotation Advisor</span>
+              <span>
+                {lang === 'hi' ? 'स्मार्ट फसल चक्र सलाहकार' : 'Smart Crop Rotation Advisor'}
+              </span>
             )}
           </div>
         </div>
