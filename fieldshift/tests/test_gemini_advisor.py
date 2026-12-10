@@ -60,14 +60,14 @@ def test_gemini_live_synthesis_uses_header_key_and_json():
 
     with (
         patch.object(settings, "gemini_api_key", "AIza-fake-test-secret"),
-        patch.object(settings, "gemini_model", "gemini-2.5-flash"),
+        patch.object(settings, "gemini_model", "gemini-3.5-flash-lite"),
         patch("phase2_backend.ollama_advisor.requests.post", return_value=mock_resp) as mock_post,
     ):
         res = agent.synthesize(parcel, s2, soil, pred, rot, {"show_hazard_banner": False})
 
     assert res["status"] == "ok"
     assert res["mode"] == "gemini_live"
-    assert res["model"] == "gemini-2.5-flash"
+    assert res["model"] == "gemini-3.5-flash-lite"
     assert res["advisory"]["area_summary"] == sample_json["area_summary"]
     called_url = mock_post.call_args.args[0]
     called_headers = mock_post.call_args.kwargs["headers"]
@@ -81,7 +81,7 @@ def test_gemini_failure_falls_back_without_exposing_key():
 
     with (
         patch.object(settings, "gemini_api_key", "AIza-secret-should-not-leak"),
-        patch.object(settings, "gemini_model", "gemini-2.5-flash"),
+        patch.object(settings, "gemini_model", "gemini-3.5-flash-lite"),
         patch("phase2_backend.ollama_advisor.requests.post", side_effect=RuntimeError("boom")),
     ):
         res = agent.synthesize(parcel, s2, soil, pred, rot, {"show_hazard_banner": False})
@@ -109,7 +109,7 @@ def test_gemini_http_error_surfaces_status_without_leaking_key():
 
     with (
         patch.object(settings, "gemini_api_key", "AIzaSecretKey123456"),
-        patch.object(settings, "gemini_model", "gemini-2.5-flash"),
+        patch.object(settings, "gemini_model", "gemini-3.5-flash-lite"),
         patch("phase2_backend.ollama_advisor.requests.post", side_effect=http_err),
     ):
         res = agent.synthesize(parcel, s2, soil, pred, rot, {"show_hazard_banner": False})

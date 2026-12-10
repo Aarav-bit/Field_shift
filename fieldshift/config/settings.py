@@ -79,8 +79,8 @@ class Settings(BaseModel):
     # Google Gemini API (recommended cloud LLM provider when GEMINI_API_KEY is set)
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "").strip().strip('"').strip("'")
     gemini_model: str = (
-        os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip().strip('"').strip("'")
-        or "gemini-2.5-flash"
+        os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip().strip('"').strip("'")
+        or "gemini-3.5-flash-lite"
     )
     gemini_timeout_s: int = int(os.getenv("GEMINI_TIMEOUT_S", "30"))
 

@@ -718,7 +718,7 @@
         const modelEl = document.getElementById("lbl-llm-model");
         if (badgeEl) badgeEl.textContent = isGemini ? "GM" : "OL";
         if (titleEl) titleEl.textContent = isGemini ? "Gemini" : "Ollama";
-        if (modelEl) modelEl.textContent = state.active_model || (isGemini ? "gemini-2.5-flash" : "gemma3:4b");
+        if (modelEl) modelEl.textContent = state.active_model || (isGemini ? "gemini-3.5-flash-lite" : "gemma3:4b");
       }
 
       if (state.scheduler) {
