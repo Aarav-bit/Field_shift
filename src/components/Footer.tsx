@@ -1,47 +1,40 @@
 import React from 'react';
-import { ExternalLink } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 
-export const Footer: React.FC = () => {
+interface FooterProps {
+  onOpenDashboard?: () => void;
+}
+
+export const Footer: React.FC<FooterProps> = ({ onOpenDashboard }) => {
   return (
-    <footer className="bg-white border-t border-neutral-100 py-10 px-5 sm:px-8">
-      <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-        <div className="flex items-center gap-3">
-          <span className="w-8 h-8 rounded-full bg-[#132518] text-white flex items-center justify-center">
-            <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <path d="M7 16c0-4.5 3.5-8 9-8 0 5.5-3.5 9-9 9Z" fill="#356B2B" fillOpacity="0.25" stroke="#B6CE9F" />
-              <path d="M4 13a8.5 8.5 0 0 1 14-5.5" strokeLinecap="round" stroke="#FFFFFF" strokeOpacity="0.85" />
-            </svg>
+    <footer className="bg-[#101A10] border-t border-white/[0.08] py-3.5 px-5 sm:px-8">
+      <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-[11.5px] text-white/50">
+        <div className="flex items-center gap-2.5">
+          <BrandLogo size="sm" showWordmark={false} className="scale-75 origin-left opacity-80" />
+          <span className="font-semibold text-white/80">
+            Field<span className="text-[#9DBB86]">Shift</span>
           </span>
-          <div>
-            <div className="text-sm font-bold text-neutral-950">FieldShift</div>
-            <div className="text-xs text-neutral-500">
-              NASA Space Apps Challenge 2026 · Adapting Farms with NASA Data
-            </div>
-          </div>
+          <span className="text-white/25">·</span>
+          <span>Smart Crop Rotation Advisor</span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-neutral-500">
-          <a href="#hero" className="hover:text-neutral-950 transition-colors">
+        <div className="flex items-center gap-5">
+          <a href="#hero" className="hover:text-white/90 transition-colors">
             Home
           </a>
-          <a href="#showcase" className="hover:text-neutral-950 transition-colors">
-            Solutions
-          </a>
-          <a href="#impact" className="hover:text-neutral-950 transition-colors">
-            Impact
-          </a>
-          <a href="#simulator" className="hover:text-neutral-950 transition-colors">
-            Rotation Lab
-          </a>
-          <a
-            href="https://www.spaceappschallenge.org/2026/challenges/adapting-farms-with-nasa-data/"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 text-[#2A5622] hover:underline"
-          >
-            Challenge Page
-            <ExternalLink className="w-3 h-3" />
-          </a>
+          {onOpenDashboard ? (
+            <button
+              type="button"
+              onClick={onOpenDashboard}
+              className="hover:text-white/90 transition-colors cursor-pointer"
+            >
+              Dashboard
+            </button>
+          ) : (
+            <a href="#dashboard" className="hover:text-white/90 transition-colors">
+              Dashboard
+            </a>
+          )}
         </div>
       </div>
     </footer>

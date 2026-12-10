@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Satellite, ExternalLink, Sprout, CheckCircle2 } from 'lucide-react';
+import { X, Satellite, Sprout, CheckCircle2 } from 'lucide-react';
 import { NASA_DATASETS } from '../data/nasaChallengeData';
 
 interface ChallengeModalProps {
@@ -7,6 +7,7 @@ interface ChallengeModalProps {
   activeDatasetId: string | null;
   onClose: () => void;
   onSelectDataset: (id: string | null) => void;
+  onOpenDashboard?: () => void;
 }
 
 export const ChallengeModal: React.FC<ChallengeModalProps> = ({
@@ -14,6 +15,7 @@ export const ChallengeModal: React.FC<ChallengeModalProps> = ({
   activeDatasetId,
   onClose,
   onSelectDataset,
+  onOpenDashboard,
 }) => {
   if (!isOpen) return null;
 
@@ -33,12 +35,12 @@ export const ChallengeModal: React.FC<ChallengeModalProps> = ({
           <div>
             <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#B6CE9F] mb-2">
               <Satellite className="w-3.5 h-3.5" />
-              2026 NASA International Space Apps Challenge
+              FieldShift Agronomy Engine
             </div>
             <h3 className="text-xl sm:text-2xl font-bold tracking-tight">
               {activeDataset
                 ? `${activeDataset.name} — ${activeDataset.mission}`
-                : 'Field Shift: Adapting Farms with NASA Data'}
+                : 'FieldShift: Smart Crop Rotation & Irrigation Advisor'}
             </h3>
           </div>
           <button
@@ -89,7 +91,7 @@ export const ChallengeModal: React.FC<ChallengeModalProps> = ({
                     onClick={() => onSelectDataset(null)}
                     className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#EEF4EC] text-[#2A5622] hover:bg-[#DFEBD9] cursor-pointer"
                   >
-                    Full Challenge Brief
+                    Project Overview
                   </button>
                 </div>
               </div>
@@ -129,24 +131,21 @@ export const ChallengeModal: React.FC<ChallengeModalProps> = ({
             <button
               onClick={() => {
                 onClose();
-                const el = document.getElementById('simulator');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
+                if (onOpenDashboard) onOpenDashboard();
               }}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#356B2B] hover:bg-[#2A5622] text-white text-xs font-semibold transition-colors cursor-pointer"
             >
               <Sprout className="w-3.5 h-3.5" />
-              Open Rotation Explorer
+              Open Dashboard
             </button>
 
-            <a
-              href="https://www.spaceappschallenge.org/2026/challenges/adapting-farms-with-nasa-data/"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-600 hover:text-neutral-950"
+            <button
+              type="button"
+              onClick={onClose}
+              className="text-xs font-semibold text-neutral-500 hover:text-neutral-900 cursor-pointer"
             >
-              spaceappschallenge.org
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+              Close
+            </button>
           </div>
         </div>
       </div>

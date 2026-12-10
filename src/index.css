@@ -41,9 +41,70 @@
   animation: float-slow 12s ease-in-out infinite;
 }
 
+@keyframes fieldshift-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fieldshift-float {
+  0%, 100% {
+    transform: translateY(0px) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-7px) scale(1.018) rotate(1.2deg);
+  }
+}
+
+@keyframes fieldshift-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fieldshift-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.fieldshift-orbit {
+  transform-origin: 120px 120px;
+  animation: fieldshift-orbit 22s linear infinite;
+}
+
+.fieldshift-float {
+  transform-origin: center;
+  animation: fieldshift-float 4.5s ease-in-out infinite;
+}
+
+.fieldshift-fade {
+  animation: fieldshift-fade 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.fieldshift-bar {
+  transform-origin: left center;
+  animation: fieldshift-bar 3.6s linear forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reactbits-shiny-text,
-  .botanical-orb {
+  .botanical-orb,
+  .fieldshift-orbit,
+  .fieldshift-float,
+  .fieldshift-fade,
+  .fieldshift-bar {
     animation: none;
   }
 }

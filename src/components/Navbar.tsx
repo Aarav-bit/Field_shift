@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { MapPin, Search, X } from 'lucide-react';
-import { NASA_DATASETS } from '../data/nasaChallengeData';
 import { ZoneSummary } from '../api/fieldshiftApi';
 import { FARMER_COPY, FarmerLang, FarmerProfile, LANGUAGE_OPTIONS } from '../i18n/farmerTranslations';
+import { BrandLogo } from './BrandLogo';
 import CardNav, { CardNavItem, CardNavLink } from './reactbits/CardNav';
 
 interface NavbarProps {
@@ -12,8 +12,8 @@ interface NavbarProps {
   onChangeLang: (lang: FarmerLang) => void;
   farmerProfile: FarmerProfile | null;
   onOpenLogin: () => void;
+  onOpenDashboard: () => void;
   onSelectZone: (zoneId: string) => void;
-  onSelectDataset: (id: string) => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -23,8 +23,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onChangeLang,
   farmerProfile,
   onOpenLogin,
+  onOpenDashboard,
   onSelectZone,
-  onSelectDataset,
 }) => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -44,13 +44,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     )
     .slice(0, 10);
 
-  const filteredDatasets = NASA_DATASETS.filter(
-    (d) =>
-      !query ||
-      d.name.toLowerCase().includes(query) ||
-      d.metric.toLowerCase().includes(query)
-  );
-
   const scrollTo = (id: string) => {
     setSearchOpen(false);
     const el = document.getElementById(id);
@@ -60,40 +53,24 @@ export const Navbar: React.FC<NavbarProps> = ({
   const navItems: CardNavItem[] = useMemo(
     () => [
       {
-        label: copy.nav.lab,
-        description: 'Jump to your weather, satellite field map, and crop advice.',
+        label: 'Dashboard',
+        description: 'Open your weather, satellite field map, and crop rotation dashboard.',
         bgColor: '#122217',
         textColor: '#ffffff',
         links: [
           { label: copy.nav.home, actionId: 'scroll:hero' },
-          { label: copy.nav.solutions, actionId: 'scroll:showcase' },
-          { label: copy.nav.lab, actionId: 'scroll:simulator' },
+          { label: 'Dashboard', actionId: 'open:dashboard' },
           { label: `Search ${zones.length || 245} Villages`, actionId: 'open:search' },
         ],
       },
       {
-        label: 'Language & Farm',
-        description: 'Read in your own language or update your village & crop.',
+        label: 'Farmer Portal',
+        description: 'Sign in to customize your district, crop rotation, and preferred language.',
         bgColor: '#1B3623',
         textColor: '#ffffff',
         links: [
-          { label: 'English', actionId: 'lang:en' },
-          { label: 'हिन्दी (Hindi)', actionId: 'lang:hi' },
-          { label: 'ਪੰਜਾਬੀ (Punjabi)', actionId: 'lang:pa' },
-          { label: 'मराठी (Marathi)', actionId: 'lang:mr' },
+          { label: copy.nav.farmerLogin, actionId: 'open:login' },
           { label: copy.hero.farmerCta, actionId: 'open:login' },
-        ],
-      },
-      {
-        label: copy.nav.datasets,
-        description: 'Free NASA & Earth satellites powering your village report.',
-        bgColor: '#24472D',
-        textColor: '#ffffff',
-        links: [
-          { label: 'NASA POWER & Weather', actionId: 'dataset:power' },
-          { label: 'SMAP Soil Moisture', actionId: 'dataset:smap' },
-          { label: 'MODIS & Sentinel-2', actionId: 'dataset:modis' },
-          { label: copy.nav.impact, actionId: 'scroll:impact' },
         ],
       },
     ],
@@ -107,10 +84,10 @@ export const Navbar: React.FC<NavbarProps> = ({
       scrollTo(act.replace('scroll:', ''));
     } else if (act.startsWith('lang:')) {
       onChangeLang(act.replace('lang:', '') as FarmerLang);
-    } else if (act.startsWith('dataset:')) {
-      onSelectDataset(act.replace('dataset:', ''));
     } else if (act === 'open:login') {
       onOpenLogin();
+    } else if (act === 'open:dashboard') {
+      onOpenDashboard();
     } else if (act === 'open:search') {
       setSearchOpen(true);
     }
@@ -118,16 +95,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const brandLogo = (
     <span className="inline-flex items-center gap-2">
-      <span className="w-8 h-8 rounded-full bg-[#132518] text-white flex items-center justify-center shadow-inner">
-        <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8">
-          <path d="M7 16c0-4.5 3.5-8 9-8 0 5.5-3.5 9-9 9Z" fill="#356B2B" fillOpacity="0.25" stroke="#B6CE9F" />
-          <path d="M4 13a8.5 8.5 0 0 1 14-5.5" strokeLinecap="round" stroke="#FFFFFF" strokeOpacity="0.85" />
-          <circle cx="18.5" cy="7.5" r="1.5" fill="#B6CE9F" stroke="none" />
-        </svg>
-      </span>
-      <span className="font-bold text-[15px] sm:text-base tracking-tight text-neutral-950">
-        FieldShift
-      </span>
+      <BrandLogo size="sm" showWordmark />
       <span
         className={`hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
           backendOnline
@@ -136,7 +104,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         }`}
       >
         <span className={`w-1.5 h-1.5 rounded-full ${backendOnline ? 'bg-[#356B2B]' : 'bg-neutral-400'}`} />
-        {currentLangObj.nativeName}
+        {farmerProfile ? currentLangObj.nativeName : 'English'}
       </span>
     </span>
   );
@@ -150,8 +118,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           logoHref="#hero"
           items={navItems}
           cta={{
-            label: firstName ? `${currentLangObj.greeting}, ${firstName}` : copy.nav.getStarted,
-            onClick: () => scrollTo('simulator'),
+            label: firstName ? `${currentLangObj.greeting}, ${firstName}` : copy.nav.farmerLogin,
+            onClick: () => (farmerProfile ? onOpenDashboard() : onOpenLogin()),
           }}
           theme="light"
           surface="glass"
@@ -173,7 +141,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 autoFocus
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search 245 Zone 1 areas (Meerut, Aligarh...) or NASA dataset..."
+                placeholder="Search 245 Zone 1 areas (Meerut, Aligarh...)..."
                 className="w-full bg-transparent text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
               />
               <button
@@ -198,8 +166,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <button
                       key={z.zone_id}
                       onClick={() => {
+                        setSearchOpen(false);
                         onSelectZone(z.zone_id);
-                        scrollTo('simulator');
                       }}
                       className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#EEF4EC] flex items-center justify-between gap-2 text-xs cursor-pointer"
                     >
@@ -208,33 +176,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <span className="truncate">{z.area}</span>
                       </span>
                       <span className="text-[11px] text-[#2E5D25] font-medium shrink-0">
-                        {z.city} {z.has_persisted_run ? '· Synced' : ''}
+                        {z.city}
                       </span>
                     </button>
                   ))}
                 </div>
               )}
 
-              {filteredDatasets.length > 0 && (
-                <div>
-                  <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-                    NASA Datasets
-                  </div>
-                  {filteredDatasets.map((ds) => (
-                    <button
-                      key={ds.id}
-                      onClick={() => {
-                        onSelectDataset(ds.id);
-                        setSearchOpen(false);
-                      }}
-                      className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#EEF4EC] flex items-center justify-between text-xs cursor-pointer"
-                    >
-                      <span className="font-semibold text-neutral-900">{ds.name}</span>
-                      <span className="text-[11px] text-neutral-500">{ds.resolution}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
           </div>
         )}

@@ -30,6 +30,7 @@ export interface CardNavProps {
   logoHref?: string;
   items?: CardNavItem[];
   cta?: CardNavCta;
+  secondaryAction?: CardNavCta;
   theme?: 'dark' | 'light';
   surface?: 'glass' | 'solid';
   openOn?: 'click' | 'hover';
@@ -160,6 +161,7 @@ const CardNav: React.FC<CardNavProps> = ({
   logoHref = '#',
   items = DEFAULT_ITEMS,
   cta,
+  secondaryAction,
   theme = 'dark',
   surface = 'glass',
   openOn = 'click',
@@ -369,6 +371,7 @@ const CardNav: React.FC<CardNavProps> = ({
     };
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
+
     return () => {
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
@@ -451,6 +454,20 @@ const CardNav: React.FC<CardNavProps> = ({
       target.label
     );
 
+  const secondaryButton = (target: CardNavCta, wide: boolean) =>
+    anchor(
+      target,
+      {
+        className: wide ? 'card-nav__secondary card-nav__cta--wide' : 'card-nav__secondary',
+        tabIndex: wide && !open ? -1 : undefined,
+        onClick: (event: React.MouseEvent<HTMLElement>) => {
+          target.onClick?.(event);
+          if (wide) setOpen(false);
+        },
+      },
+      target.label
+    );
+
   return (
     <div
       ref={rootRef}
@@ -496,7 +513,12 @@ const CardNav: React.FC<CardNavProps> = ({
             </LinkComponent>
           )}
 
-          {cta && !narrow && ctaButton(cta, false)}
+          {(secondaryAction || cta) && !narrow && (
+            <div className="card-nav__actions">
+              {secondaryAction && secondaryButton(secondaryAction, false)}
+              {cta && ctaButton(cta, false)}
+            </div>
+          )}
         </div>
 
         <div ref={contentRef} id={contentId} className={CONTENT} aria-hidden={!open}>
@@ -553,13 +575,15 @@ const CardNav: React.FC<CardNavProps> = ({
               </div>
             ))}
           </div>
-          {cta && narrow && (
+          {(cta || secondaryAction) && narrow && (
             <div
+              className="card-nav__narrow-actions"
               ref={(element) => {
                 cardRefs.current[items.length] = element;
               }}
             >
-              {ctaButton(cta, true)}
+              {secondaryAction && secondaryButton(secondaryAction, true)}
+              {cta && ctaButton(cta, true)}
             </div>
           )}
         </div>

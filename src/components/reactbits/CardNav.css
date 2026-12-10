@@ -185,6 +185,43 @@
   filter: var(--cn-cta-hover);
 }
 
+.card-nav__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: end;
+}
+
+.card-nav__secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--cn-bar) - var(--cn-inset) * 2);
+  padding: 0 14px;
+  border: 1px solid var(--cn-edge);
+  border-radius: calc(var(--cn-radius) - var(--cn-inset));
+  background: var(--cn-hover);
+  color: var(--cn-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.2s ease;
+}
+
+.card-nav__secondary:hover {
+  background: rgba(53, 107, 43, 0.12);
+}
+
+.card-nav__narrow-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .card-nav[data-narrow] .card-nav__bar {
   grid-template-columns: auto 1fr auto;
 }

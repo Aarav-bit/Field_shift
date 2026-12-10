@@ -46,7 +46,9 @@ import { FieldHeatmapCanvas } from './FieldHeatmapCanvas';
 import { TelemetryTrendChart } from './TelemetryTrendChart';
 import { FARMER_COPY, FarmerLang, FarmerProfile, LANGUAGE_OPTIONS } from '../i18n/farmerTranslations';
 import { BlurText } from './reactbits/BlurText';
+import { BrandLogo } from './BrandLogo';
 import GlideSelect from './reactbits/GlideSelect';
+import { LanguageMenu } from './LanguageMenu';
 import { Magnet } from './reactbits/Magnet';
 import { ShinyText } from './reactbits/ShinyText';
 import { SpotlightCard } from './reactbits/SpotlightCard';
@@ -58,9 +60,11 @@ interface RotationExplorerProps {
   onSelectZone: (zoneId: string) => void;
   backendOnline: boolean;
   lang: FarmerLang;
+  onChangeLang?: (lang: FarmerLang) => void;
   farmerProfile: FarmerProfile | null;
   preferredPriority?: BackendPriority | 'auto';
   onOpenLogin: () => void;
+  onOpenHome?: () => void;
   onSignOut: () => void;
 }
 
@@ -85,9 +89,11 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
   onSelectZone,
   backendOnline,
   lang,
+  onChangeLang,
   farmerProfile,
   preferredPriority = 'auto',
   onOpenLogin,
+  onOpenHome,
   onSignOut,
 }) => {
   const [selectedCity, setSelectedCity] = useState<string>('Meerut');
@@ -356,9 +362,49 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
   return (
     <section
       id="simulator"
-      className="bg-[#F6F9F6] py-20 sm:py-24 px-5 sm:px-8 border-t border-neutral-200/70"
+      className="bg-[#F6F9F6] py-6 sm:py-8 px-4 sm:px-8"
     >
       <div className="max-w-6xl mx-auto">
+        {/* Top Floating Dashboard Navigation Bar */}
+        <header className="mb-7 bg-white rounded-full px-4 py-2.5 shadow-[0_12px_36px_rgba(16,32,20,0.06)] border border-neutral-200/80 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 pl-1">
+            <BrandLogo size="md" showWordmark />
+            <nav className="flex items-center gap-1.5 ml-1" aria-label="Dashboard Navigation">
+              {onOpenHome && (
+                <button
+                  type="button"
+                  onClick={onOpenHome}
+                  className="px-3 py-1 rounded-full text-xs font-semibold text-neutral-700 hover:bg-[#EEF4EC] hover:text-[#2A5622] transition-colors cursor-pointer"
+                >
+                  {copy.nav.home}
+                </button>
+              )}
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#132518] text-white text-xs font-semibold shadow-sm">
+                Dashboard
+              </span>
+            </nav>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {onChangeLang && <LanguageMenu lang={lang} onChangeLang={onChangeLang} />}
+
+            <button
+              type="button"
+              onClick={onOpenLogin}
+              className="px-3 py-1.5 rounded-full bg-[#EEF4EC] hover:bg-[#DFEBD9] text-[#2A5622] text-xs font-semibold transition-colors cursor-pointer"
+            >
+              {copy.lab.editDetails}
+            </button>
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="px-3 py-1.5 rounded-full bg-neutral-100 hover:bg-red-50 text-neutral-600 hover:text-red-700 text-xs font-semibold transition-colors cursor-pointer"
+            >
+              {copy.lab.signOut}
+            </button>
+          </div>
+        </header>
+
         {/* Header & Controls */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div className="max-w-2xl">
@@ -385,10 +431,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
             <div className="flex flex-wrap items-center gap-2.5">
               <GlideSelect
                 ariaLabel="Select Zone 1 City"
-                options={cityNames.map((city) => {
-                  const info = cities.find((c) => c.city === city);
-                  return info ? { value: city, label: city, tag: `${info.areas_count}` } : city;
-                })}
+                options={cityNames}
                 value={selectedCity}
                 onChange={handleCityChange}
                 surfaceColor="#ffffff"
@@ -405,7 +448,6 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                 options={areasInCity.map((z) => ({
                   value: z.zone_id,
                   label: z.area,
-                  tag: z.has_persisted_run ? 'Synced' : undefined,
                 }))}
                 value={selectedZoneId}
                 onChange={(val) => onSelectZone(val)}
@@ -462,8 +504,14 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                   <span className="text-[#2A5622]">{copy.lab.welcomeBanner}</span>
                 </div>
                 <div className="text-[11px] text-neutral-600">
-                  <strong>{copy.lab.yourFarm}:</strong> {farmerProfile.farmSize} ·{' '}
-                  {farmerProfile.irrigationType} · <strong>{copy.lab.yourGoal}:</strong>{' '}
+                  {(farmerProfile.farmSize || farmerProfile.irrigationType) && (
+                    <>
+                      <strong>{copy.lab.yourFarm}:</strong>{' '}
+                      {[farmerProfile.farmSize, farmerProfile.irrigationType].filter(Boolean).join(' · ')}
+                      {' · '}
+                    </>
+                  )}
+                  <strong>{copy.lab.yourGoal}:</strong>{' '}
                   {copy.login.priorities[farmerProfile.priority].title}
                 </div>
               </div>
@@ -1295,15 +1343,9 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                       ? `Last multi-agent run: ${(workflowStatus.total_duration_ms / 1000).toFixed(1)}s`
                       : 'Powered by FieldShift FastAPI + SQLite + RF/DT'}
                   </span>
-                  <a
-                    href="https://www.spaceappschallenge.org/2026/challenges/adapting-farms-with-nasa-data/"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 font-semibold text-neutral-800 hover:text-[#356B2B]"
-                  >
-                    Official NASA Challenge Brief
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </a>
+                  <span className="font-medium text-neutral-500">
+                    Zone 1 · Western Uttar Pradesh
+                  </span>
                 </div>
               </div>
             </div>

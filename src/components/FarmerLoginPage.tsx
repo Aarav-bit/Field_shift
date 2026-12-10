@@ -1,32 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Bug,
-  CheckCircle2,
-  Coins,
-  Droplets,
-  Globe,
-  LogOut,
-  MapPin,
-  Phone,
-  Sparkles,
-  Sprout,
-  User,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { BackendPriority, CitySummary, ZoneSummary } from '../api/fieldshiftApi';
 import {
   FALLBACK_ZONE1_CITIES,
   FARMER_COPY,
   FarmerLang,
   FarmerProfile,
-  LANGUAGE_OPTIONS,
 } from '../i18n/farmerTranslations';
-import { BlurText } from './reactbits/BlurText';
+import { BrandLogo } from './BrandLogo';
 import GlideSelect from './reactbits/GlideSelect';
-import { Magnet } from './reactbits/Magnet';
-import { ShinyText } from './reactbits/ShinyText';
-import { SpotlightCard } from './reactbits/SpotlightCard';
+import { LanguageMenu } from './LanguageMenu';
 
 interface FarmerLoginPageProps {
   lang: FarmerLang;
@@ -40,15 +23,7 @@ interface FarmerLoginPageProps {
   onBackHome?: () => void;
 }
 
-const PRIORITY_META: {
-  key: BackendPriority;
-  icon: React.ReactNode;
-}[] = [
-  { key: 'save_water', icon: <Droplets className="w-5 h-5" /> },
-  { key: 'soil_n2', icon: <Sprout className="w-5 h-5" /> },
-  { key: 'pest_break', icon: <Bug className="w-5 h-5" /> },
-  { key: 'cash_income', icon: <Coins className="w-5 h-5" /> },
-];
+const PRIORITY_KEYS: BackendPriority[] = ['save_water', 'soil_n2', 'pest_break', 'cash_income'];
 
 export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
   lang,
@@ -69,12 +44,11 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
   }, [cities]);
 
   const [name, setName] = useState(existingProfile?.name ?? '');
-  const [phone, setPhone] = useState(existingProfile?.phone ?? '');
   const [city, setCity] = useState(existingProfile?.city ?? 'Meerut');
   const [zoneId, setZoneId] = useState(existingProfile?.zoneId ?? 'FRM_MRT_DAURALA_01');
-  const [farmSize, setFarmSize] = useState(existingProfile?.farmSize ?? copy.login.farmSizes[1]);
+  const [farmSize, setFarmSize] = useState(existingProfile?.farmSize || copy.login.farmSizes[1]);
   const [irrigationType, setIrrigationType] = useState(
-    existingProfile?.irrigationType ?? copy.login.irrigations[0]
+    existingProfile?.irrigationType || copy.login.irrigations[0]
   );
   const [currentCrop, setCurrentCrop] = useState(
     existingProfile?.currentCrop ?? 'Sugarcane / Wheat'
@@ -84,8 +58,8 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
   );
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Keep farmSize / irrigation labels natural if user switches language before editing
   useEffect(() => {
+    setErrorMsg(null);
     if (!existingProfile) {
       setFarmSize(FARMER_COPY[lang].login.farmSizes[1]);
       setIrrigationType(FARMER_COPY[lang].login.irrigations[0]);
@@ -125,13 +99,10 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
     setName(
       lang === 'hi'
         ? 'रमेश कुमार'
-        : lang === 'pa'
-        ? 'ਹਰਪ੍ਰੀਤ ਸਿੰਘ'
-        : lang === 'mr'
-        ? 'सुरेश पाटील'
-        : 'Ramesh Kumar'
+        : lang === 'bn'
+          ? 'রমেশ কুমার'
+          : 'Ramesh Kumar'
     );
-    setPhone('9876543210');
     setCity('Meerut');
     const daurala = zones.find((z) => z.zone_id === 'FRM_MRT_DAURALA_01') ?? zones[0];
     if (daurala) {
@@ -156,9 +127,9 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
 
     onSaveProfile({
       name: trimmed,
-      phone: phone.replace(/\D/g, '').slice(0, 10),
+      phone: '',
       city,
-      zoneId: selectedZoneObj?.zone_id ?? zoneId,
+      zoneId,
       areaName: selectedZoneObj?.area ?? 'Daurala Sugar Basin Central',
       farmSize,
       irrigationType,
@@ -169,473 +140,352 @@ export const FarmerLoginPage: React.FC<FarmerLoginPageProps> = ({
     });
   };
 
+  const priorityOptions = PRIORITY_KEYS.map((k) => ({
+    value: k,
+    label: copy.login.priorities[k].title,
+  }));
+
+  const cropOptions = Array.from(
+    new Set([
+      ...(selectedZoneObj ? [selectedZoneObj.current_rotation] : []),
+      ...copy.login.crops,
+    ])
+  );
+
   return (
-    <div className="min-h-screen bg-[#F5F8F5] text-neutral-950 flex flex-col">
-      {/* Top Floating Pill Navigation */}
-      <header className="w-full px-4 sm:px-8 pt-5 pb-3">
-        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3 bg-white rounded-full px-4 py-2.5 shadow-[0_12px_36px_rgba(16,32,20,0.08)] border border-neutral-200/80">
-          {onBackHome ? (
-            <button
-              type="button"
-              onClick={onBackHome}
-              className="inline-flex items-center gap-2.5 text-sm font-bold text-neutral-900 hover:text-[#2A5622] transition-colors cursor-pointer"
-            >
-              <span className="w-8 h-8 rounded-full bg-[#132518] text-white flex items-center justify-center">
-                <ArrowLeft className="w-4 h-4" />
-              </span>
-              <span>{copy.login.backHome}</span>
-            </button>
-          ) : (
-            <div className="flex items-center gap-2.5 pl-1">
-              <span className="w-9 h-9 rounded-full bg-[#132518] text-white flex items-center justify-center shadow-inner">
-                <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <path d="M7 16c0-4.5 3.5-8 9-8 0 5.5-3.5 9-9 9Z" fill="#356B2B" fillOpacity="0.25" stroke="#B6CE9F" />
-                  <path d="M4 13a8.5 8.5 0 0 1 14-5.5" strokeLinecap="round" stroke="#FFFFFF" strokeOpacity="0.85" />
-                  <circle cx="18.5" cy="7.5" r="1.5" fill="#B6CE9F" stroke="none" />
-                </svg>
-              </span>
-              <span className="font-bold text-base tracking-tight text-neutral-950">FieldShift</span>
-            </div>
-          )}
+    <div className="relative min-h-screen flex items-center justify-center p-4 sm:p-8 overflow-hidden bg-[#101A10]">
+      {/* Consistent Home Page Botanical Backdrop + Soft Ambient Circles */}
+      <img
+        src="/images/hero-aerial-crops.jpg"
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover object-center scale-[1.05] blur-[8px] opacity-55"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 45%, rgba(38, 54, 24, 0.72) 0%, rgba(14, 23, 13, 0.94) 100%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-[#6A934D]/15 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-[#B6CE9F]/10 blur-3xl"
+      />
 
-          {/* Instant Language Quick Switcher */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <Globe className="w-4 h-4 text-[#356B2B] mr-1 hidden sm:inline" />
-            {LANGUAGE_OPTIONS.map((opt) => {
-              const active = opt.code === lang;
-              return (
-                <button
-                  key={opt.code}
-                  type="button"
-                  onClick={() => onChangeLang(opt.code)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                    active
-                      ? 'bg-[#356B2B] text-white shadow-sm'
-                      : 'bg-neutral-100 text-neutral-700 hover:bg-[#EEF4EC]'
-                  }`}
-                >
-                  {opt.nativeName}
-                </button>
-              );
-            })}
+      {/* Centered Split Botanical Card Inspired by Reference Wavy Layout */}
+      <main className="relative z-10 w-full max-w-[920px] rounded-[30px] overflow-hidden shadow-[0_32px_90px_rgba(0,0,0,0.55)] border border-white/15 flex flex-col lg:flex-row bg-[#1B2A1B]">
+        {/* LEFT PANEL: Crisp White Organic Canvas + Curved SVG Wave Divider */}
+        <div className="relative lg:w-[46%] bg-[#F7FAF6] text-neutral-900 p-6 sm:p-8 flex flex-col justify-between min-h-[260px] lg:min-h-[560px]">
+          {/* Top-Left Minimal Brand Mark */}
+          <div className="relative z-10 flex items-center justify-between">
+            <BrandLogo size="sm" showWordmark />
+            {onBackHome && (
+              <button
+                type="button"
+                onClick={onBackHome}
+                className="lg:hidden inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-600 hover:text-[#2A5622] cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                {copy.nav.home}
+              </button>
+            )}
           </div>
-        </div>
-      </header>
 
-      {/* Main Content */}
-      <main className="flex-1 px-4 sm:px-8 py-6 sm:py-10">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left Panel: Farmer-Friendly 3-Step Visual Guide with Ambient Glow & Spotlight */}
-          <aside className="relative overflow-hidden lg:col-span-5 bg-[#122217] text-white rounded-3xl p-6 sm:p-8 space-y-7 shadow-xl">
-            <div
-              aria-hidden="true"
-              className="botanical-orb pointer-events-none -top-16 -right-16 absolute w-64 h-64 rounded-full bg-[#356B2B]/25 blur-3xl"
-            />
-            <div
-              aria-hidden="true"
-              className="botanical-orb pointer-events-none -bottom-20 -left-16 absolute w-64 h-64 rounded-full bg-[#8AA979]/15 blur-3xl"
-            />
-
-            <div className="relative z-10 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold">
-                <span className="w-2 h-2 rounded-full bg-[#6B9956]" />
-                <ShinyText text={copy.login.badge} tone="light" speed={4.2} />
-              </div>
-
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight leading-snug">
-                <BlurText text={copy.login.title} delay={45} />
-              </h1>
-
-              <p className="text-sm text-white/80 leading-relaxed">
-                {copy.login.subtitle}
-              </p>
+          {/* Center Minimal Organic Crop Illustration inside Soft Tinted Blob */}
+          <div className="relative z-10 my-6 lg:my-auto flex items-center justify-center">
+            <div className="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
+              {/* Soft organic sage blob backdrop */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-2 bg-[#E3EDE0] rounded-[54%_46%_42%_58%/52%_44%_56%_48%]"
+              />
+              {/* Subtle floating sage circles */}
+              <span
+                aria-hidden="true"
+                className="absolute -top-2 right-6 w-7 h-7 rounded-full bg-[#D1E1CC]/80"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute bottom-3 left-2 w-5 h-5 rounded-full bg-[#DCE9D7]"
+              />
+              {/* Clean Real Crop PNG Composition */}
+              <img
+                src="/images/crops/wheat.png"
+                alt="FieldShift Botanical Crop"
+                draggable={false}
+                className="relative z-10 w-44 h-44 sm:w-52 sm:h-52 object-contain drop-shadow-[0_14px_22px_rgba(24,42,20,0.22)]"
+              />
             </div>
+          </div>
 
-            {/* 3 Simple Steps Guide */}
-            <SpotlightCard
-              spotlightColor="rgba(182, 206, 159, 0.16)"
-              className="relative z-10 rounded-2xl bg-white/8 border border-white/12 p-5"
-            >
-              <div className="space-y-4">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-[#B6CE9F]">
-                  {copy.login.howTitle}
-                </h2>
+          {/* Bottom-Left Quiet Status Caption */}
+          <div className="relative z-10 hidden lg:flex items-center gap-2 text-[11px] text-neutral-400">
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                backendOnline ? 'bg-[#356B2B]' : 'bg-neutral-300'
+              }`}
+            />
+            <span>FieldShift · Zone 1 Western UP</span>
+          </div>
 
-                <div className="space-y-4">
-                  {copy.login.steps.map((step, index) => (
-                    <div key={step.title} className="flex items-start gap-3">
-                      <span className="w-7 h-7 rounded-full bg-[#356B2B] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
-                        {index + 1}
-                      </span>
-                      <div>
-                        <div className="text-sm font-bold text-white">{step.title}</div>
-                        <p className="text-xs text-white/75 leading-relaxed mt-0.5">
-                          {step.desc}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </SpotlightCard>
-
-            {/* Live Selected Farm Preview */}
-            <SpotlightCard
-              spotlightColor="rgba(182, 206, 159, 0.15)"
-              className="relative z-10 rounded-2xl bg-black/30 border border-white/10 p-4"
-            >
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between text-xs font-bold text-[#B6CE9F]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5" />
-                    {copy.login.previewTitle}
-                  </span>
-                  <span>{city}</span>
-                </div>
-
-                <div className="text-sm font-semibold text-white">
-                  {selectedZoneObj?.area ?? 'Daurala Sugar Basin Central'}
-                </div>
-
-                <div className="flex flex-wrap gap-2 text-[11px] text-white/75">
-                  <span className="px-2.5 py-0.5 rounded-full bg-white/10">
-                    {currentCrop}
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-white/10">
-                    {farmSize}
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-white/10">
-                    {irrigationType}
-                  </span>
-                </div>
-
-                <div className="pt-1 flex items-center gap-2 text-[11px] text-[#B6CE9F]">
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                  <span>
-                    {backendOnline && selectedZoneObj?.has_persisted_run
-                      ? copy.login.previewReady
-                      : copy.login.previewOffline}
-                  </span>
-                </div>
-              </div>
-            </SpotlightCard>
-          </aside>
-
-          {/* Right Panel: Easy Large-Control Farmer Form */}
-          <form
-            onSubmit={handleSubmit}
-            className="lg:col-span-7 bg-white rounded-3xl border border-neutral-200/90 shadow-[0_20px_60px_rgba(16,32,20,0.06)] p-6 sm:p-8 space-y-7"
+          {/* Smooth Flowing S-Curve Wave Transition Into Dark Forest Form Panel */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 120 600"
+            preserveAspectRatio="none"
+            className="hidden lg:block absolute top-0 -right-[1px] h-full w-20 pointer-events-none z-20"
           >
-            {/* Top Helper Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-neutral-100">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#2A5622]">
-                {copy.login.sec1Title}
+            <path
+              d="M52,0 C112,145 8,285 64,435 C92,510 86,565 62,600 L120,600 L120,0 Z"
+              fill="#1B2A1B"
+            />
+          </svg>
+        </div>
+
+        {/* RIGHT PANEL: Dark Olive Botanical Form (Minimal & Less Texty) */}
+        <div className="relative lg:w-[54%] bg-gradient-to-br from-[#1B2A1B] via-[#172517] to-[#121D13] text-white p-6 sm:p-9 lg:pl-6 flex flex-col justify-between">
+          {/* Header Row: Title + Compact Language Globe Icon */}
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="text-2xl sm:text-[26px] font-semibold tracking-tight text-white">
+              {copy.nav.farmerLogin}
+            </h1>
+            <LanguageMenu lang={lang} onChangeLang={onChangeLang} variant="dark" />
+          </div>
+
+          {/* Minimal Login Form */}
+          <form onSubmit={handleSubmit} className="my-5 space-y-3.5">
+            {/* Farmer Name */}
+            <label className="block space-y-1.5">
+              <span className="block text-xs font-medium text-white/75 pl-1">
+                {copy.login.nameLabel}
               </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleFillSample}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EEF4EC] hover:bg-[#DFEBD9] text-[#2A5622] text-xs font-semibold transition-colors cursor-pointer"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  {copy.login.demoFillBtn}
-                </button>
-                {existingProfile && (
-                  <button
-                    type="button"
-                    onClick={onSignOut}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-neutral-100 hover:bg-red-50 text-neutral-600 hover:text-red-700 text-xs font-semibold transition-colors cursor-pointer"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    {copy.login.signOutBtn}
-                  </button>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (errorMsg) setErrorMsg(null);
+                }}
+                placeholder={copy.login.namePlaceholder}
+                className="w-full h-11 px-4 rounded-full border border-white/12 bg-[#101911] text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#8BB472] transition-colors"
+              />
+            </label>
+
+            {/* District / City & Village / Farm Area */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <span className="block text-xs font-medium text-white/75 pl-1">
+                  {copy.login.cityLabel}
+                </span>
+                <GlideSelect
+                  options={cityList}
+                  value={city}
+                  onChange={handleCitySelect}
+                  ariaLabel={copy.login.cityLabel}
+                  showTags={false}
+                  surfaceColor="#101911"
+                  highlightColor="#243A25"
+                  textColor="#F4F7F4"
+                  accentColor="#9DBB86"
+                  borderColor="rgba(255,255,255,0.14)"
+                  size="lg"
+                  radius={22}
+                  menuWidth={230}
+                  fullWidth
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <span className="block text-xs font-medium text-white/75 pl-1">
+                  {copy.login.areaLabel}
+                </span>
+                {areasInCity.length > 0 ? (
+                  <GlideSelect
+                    options={areasInCity.map((z) => ({
+                      value: z.zone_id,
+                      label: z.area,
+                    }))}
+                    value={zoneId}
+                    onChange={handleZoneSelect}
+                    ariaLabel={copy.login.areaLabel}
+                    showTags={false}
+                    surfaceColor="#101911"
+                    highlightColor="#243A25"
+                    textColor="#F4F7F4"
+                    accentColor="#9DBB86"
+                    borderColor="rgba(255,255,255,0.14)"
+                    size="lg"
+                    radius={22}
+                    menuWidth={270}
+                    fullWidth
+                  />
+                ) : (
+                  <input
+                    type="text"
+                    value={selectedZoneObj?.area ?? 'Daurala Sugar Basin Central'}
+                    readOnly
+                    className="w-full h-11 px-4 rounded-full border border-white/10 bg-[#101911]/70 text-sm text-white/80"
+                  />
                 )}
               </div>
             </div>
 
-            {/* Step 1: Large Language Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {LANGUAGE_OPTIONS.map((opt) => {
-                const active = lang === opt.code;
-                return (
-                  <button
-                    key={opt.code}
-                    type="button"
-                    onClick={() => onChangeLang(opt.code)}
-                    className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer ${
-                      active
-                        ? 'border-[#356B2B] bg-[#EEF4EC]/70 shadow-sm'
-                        : 'border-neutral-200 bg-neutral-50/60 hover:border-[#B6CE9F]'
-                    }`}
-                  >
-                    <div className="text-base font-bold text-neutral-950">
-                      {opt.nativeName}
-                    </div>
-                    <div className="text-[11px] font-medium text-neutral-500 mt-0.5">
-                      {opt.englishName} · {opt.greeting}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Step 2: Farmer & Field Details */}
-            <div className="space-y-4">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#2A5622]">
-                {copy.login.sec2Title}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Name */}
-                <label className="block space-y-1.5">
-                  <span className="flex items-center gap-1.5 text-sm font-bold text-neutral-900">
-                    <User className="w-4 h-4 text-[#356B2B]" />
-                    {copy.login.nameLabel} *
-                  </span>
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => {
-                      setName(e.target.value);
-                      if (errorMsg) setErrorMsg(null);
-                    }}
-                    placeholder={copy.login.namePlaceholder}
-                    className="w-full px-4 py-3 rounded-2xl border border-neutral-300 bg-neutral-50/50 text-sm text-neutral-950 placeholder:text-neutral-400 focus:outline-none focus:border-[#356B2B] focus:bg-white"
-                  />
-                  <span className="block text-[11px] text-neutral-500">
-                    {copy.login.nameHint}
-                  </span>
-                </label>
-
-                {/* Mobile Number */}
-                <label className="block space-y-1.5">
-                  <span className="flex items-center gap-1.5 text-sm font-bold text-neutral-900">
-                    <Phone className="w-4 h-4 text-[#356B2B]" />
-                    {copy.login.phoneLabel}
-                  </span>
-                  <input
-                    type="tel"
-                    inputMode="numeric"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                    placeholder={copy.login.phonePlaceholder}
-                    className="w-full px-4 py-3 rounded-2xl border border-neutral-300 bg-neutral-50/50 text-sm text-neutral-950 placeholder:text-neutral-400 focus:outline-none focus:border-[#356B2B] focus:bg-white"
-                  />
-                  <span className="block text-[11px] text-neutral-500">
-                    {copy.login.phoneHint}
-                  </span>
-                </label>
-
-                {/* City / District */}
-                <div className="block space-y-1.5">
-                  <span className="text-sm font-bold text-neutral-900 block">
-                    {copy.login.cityLabel}
-                  </span>
-                  <GlideSelect
-                    options={cityList.map((c) => {
-                      const info = cities.find((item) => item.city === c);
-                      return info
-                        ? { value: c, label: c, tag: `${info.areas_count} areas` }
-                        : c;
-                    })}
-                    value={city}
-                    onChange={handleCitySelect}
-                    ariaLabel={copy.login.cityLabel}
-                    surfaceColor="#f4f7f4"
-                    highlightColor="#E6EFE3"
-                    textColor="#111827"
-                    accentColor="#356B2B"
-                    size="lg"
-                    radius={14}
-                    menuWidth={260}
-                    fullWidth
-                  />
-                </div>
-
-                {/* Village / Area */}
-                <div className="block space-y-1.5">
-                  <span className="text-sm font-bold text-neutral-900 block">
-                    {copy.login.areaLabel}
-                  </span>
-                  {areasInCity.length > 0 ? (
-                    <GlideSelect
-                      options={areasInCity.map((z) => ({
-                        value: z.zone_id,
-                        label: z.area,
-                        tag: z.has_persisted_run ? 'Synced' : undefined,
-                      }))}
-                      value={zoneId}
-                      onChange={handleZoneSelect}
-                      ariaLabel={copy.login.areaLabel}
-                      surfaceColor="#f4f7f4"
-                      highlightColor="#E6EFE3"
-                      textColor="#111827"
-                      accentColor="#356B2B"
-                      size="lg"
-                      radius={14}
-                      menuWidth={300}
-                      fullWidth
-                    />
-                  ) : (
-                    <input
-                      type="text"
-                      value={selectedZoneObj?.area ?? 'Daurala Sugar Basin Central'}
-                      readOnly
-                      className="w-full px-4 py-3 rounded-2xl border border-neutral-200 bg-neutral-100 text-sm text-neutral-700"
-                    />
-                  )}
-                  <span className="block text-[11px] text-neutral-500">
-                    {copy.login.areaHint}
-                  </span>
-                </div>
-              </div>
-
-              {/* Farm Size Tap Pills */}
-              <div className="space-y-2 pt-1">
-                <span className="text-sm font-bold text-neutral-900 block">
+            {/* Farm Size & Main Water Source (Irrigation System) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <span className="block text-xs font-medium text-white/75 pl-1">
                   {copy.login.farmSizeLabel}
                 </span>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                  {copy.login.farmSizes.map((sz) => {
-                    const active = farmSize === sz;
-                    return (
-                      <button
-                        key={sz}
-                        type="button"
-                        onClick={() => setFarmSize(sz)}
-                        className={`px-3 py-2.5 rounded-2xl border text-xs font-semibold transition-all cursor-pointer ${
-                          active
-                            ? 'bg-[#122217] border-[#122217] text-white'
-                            : 'bg-neutral-50 border-neutral-200 text-neutral-700 hover:border-[#B6CE9F]'
-                        }`}
-                      >
-                        {sz}
-                      </button>
-                    );
-                  })}
-                </div>
+                <GlideSelect
+                  options={copy.login.farmSizes}
+                  value={farmSize}
+                  onChange={(val) => setFarmSize(val)}
+                  ariaLabel={copy.login.farmSizeLabel}
+                  showTags={false}
+                  surfaceColor="#101911"
+                  highlightColor="#243A25"
+                  textColor="#F4F7F4"
+                  accentColor="#9DBB86"
+                  borderColor="rgba(255,255,255,0.14)"
+                  size="lg"
+                  radius={22}
+                  menuWidth={230}
+                  fullWidth
+                />
               </div>
 
-              {/* Irrigation Source + Current Crop */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                <div className="space-y-2">
-                  <span className="text-sm font-bold text-neutral-900 block">
-                    {copy.login.irrigationLabel}
-                  </span>
-                  <div className="grid grid-cols-2 gap-2">
-                    {copy.login.irrigations.map((irr) => {
-                      const active = irrigationType === irr;
-                      return (
-                        <button
-                          key={irr}
-                          type="button"
-                          onClick={() => setIrrigationType(irr)}
-                          className={`px-3 py-2 rounded-xl border text-[11.5px] font-semibold transition-all cursor-pointer text-left ${
-                            active
-                              ? 'bg-[#EEF4EC] border-[#356B2B] text-[#234B1C]'
-                              : 'bg-neutral-50 border-neutral-200 text-neutral-700 hover:border-[#B6CE9F]'
-                          }`}
-                        >
-                          {irr}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="block space-y-2">
-                  <span className="text-sm font-bold text-neutral-900 block">
-                    {copy.login.cropLabel}
-                  </span>
-                  <GlideSelect
-                    options={Array.from(
-                      new Set([
-                        ...(selectedZoneObj ? [selectedZoneObj.current_rotation] : []),
-                        ...copy.login.crops,
-                      ])
-                    )}
-                    value={currentCrop}
-                    onChange={(val) => setCurrentCrop(val)}
-                    ariaLabel={copy.login.cropLabel}
-                    surfaceColor="#f4f7f4"
-                    highlightColor="#E6EFE3"
-                    textColor="#111827"
-                    accentColor="#356B2B"
-                    size="lg"
-                    radius={14}
-                    menuWidth={260}
-                    fullWidth
-                  />
-                </div>
+              <div className="space-y-1.5">
+                <span className="block text-xs font-medium text-white/75 pl-1">
+                  {copy.login.irrigationLabel}
+                </span>
+                <GlideSelect
+                  options={copy.login.irrigations}
+                  value={irrigationType}
+                  onChange={(val) => setIrrigationType(val)}
+                  ariaLabel={copy.login.irrigationLabel}
+                  showTags={false}
+                  surfaceColor="#101911"
+                  highlightColor="#243A25"
+                  textColor="#F4F7F4"
+                  accentColor="#9DBB86"
+                  borderColor="rgba(255,255,255,0.14)"
+                  size="lg"
+                  radius={22}
+                  menuWidth={230}
+                  fullWidth
+                />
               </div>
             </div>
 
-            {/* Step 3: Farmer Priority Cards */}
-            <div className="space-y-3 pt-2">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#2A5622]">
-                {copy.login.sec3Title}
+            {/* Current Crop & Main Goal */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <span className="block text-xs font-medium text-white/75 pl-1">
+                  {copy.login.cropLabel}
+                </span>
+                <GlideSelect
+                  options={cropOptions}
+                  value={currentCrop}
+                  onChange={(val) => setCurrentCrop(val)}
+                  ariaLabel={copy.login.cropLabel}
+                  showTags={false}
+                  surfaceColor="#101911"
+                  highlightColor="#243A25"
+                  textColor="#F4F7F4"
+                  accentColor="#9DBB86"
+                  borderColor="rgba(255,255,255,0.14)"
+                  size="lg"
+                  radius={22}
+                  menuWidth={230}
+                  fullWidth
+                />
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {PRIORITY_META.map(({ key, icon }) => {
-                  const active = priority === key;
-                  const item = copy.login.priorities[key];
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => setPriority(key)}
-                      className={`p-4 rounded-2xl border-2 text-left transition-all cursor-pointer flex items-start gap-3 ${
-                        active
-                          ? 'bg-[#356B2B] border-[#356B2B] text-white shadow-md'
-                          : 'bg-neutral-50/80 border-neutral-200 text-neutral-900 hover:border-[#B6CE9F]'
-                      }`}
-                    >
-                      <span
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                          active ? 'bg-white/20 text-white' : 'bg-white text-[#356B2B] border border-neutral-200'
-                        }`}
-                      >
-                        {icon}
-                      </span>
-                      <div>
-                        <div className="text-sm font-bold leading-snug">{item.title}</div>
-                        <p
-                          className={`text-xs mt-1 leading-snug ${
-                            active ? 'text-white/85' : 'text-neutral-500'
-                          }`}
-                        >
-                          {item.desc}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
+
+              <div className="space-y-1.5">
+                <span className="block text-xs font-medium text-white/75 pl-1">
+                  {copy.lab.yourGoal}
+                </span>
+                <GlideSelect
+                  options={priorityOptions}
+                  value={priority}
+                  onChange={(val) => setPriority(val as BackendPriority)}
+                  ariaLabel={copy.lab.yourGoal}
+                  showTags={false}
+                  surfaceColor="#101911"
+                  highlightColor="#243A25"
+                  textColor="#F4F7F4"
+                  accentColor="#9DBB86"
+                  borderColor="rgba(255,255,255,0.14)"
+                  size="lg"
+                  radius={22}
+                  menuWidth={230}
+                  fullWidth
+                />
               </div>
             </div>
 
             {errorMsg && (
-              <div className="rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-semibold text-red-700">
+              <div className="rounded-2xl bg-red-950/60 border border-red-400/30 px-4 py-2.5 text-xs text-red-200">
                 {errorMsg}
               </div>
             )}
 
-            {/* Submit CTA wrapped in React Bits Magnet */}
-            <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
-              <Magnet magnetStrength={4.5} className="w-full sm:w-auto">
-                <button
-                  type="submit"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-[#356B2B] hover:bg-[#2A5622] text-white text-sm sm:text-base font-bold pl-6 pr-2.5 py-2.5 rounded-full shadow-[0_12px_30px_rgba(53, 107, 43,0.35)] transition-all cursor-pointer active:scale-[0.99]"
-                >
-                  <span>
-                    {existingProfile ? copy.login.updateBtn : copy.login.submitBtn}
-                  </span>
-                  <span className="w-9 h-9 rounded-full bg-white text-[#356B2B] flex items-center justify-center">
-                    <ArrowRight className="w-4 h-4" />
-                  </span>
-                </button>
-              </Magnet>
+            {/* Pill Submit Button */}
+            <div className="pt-2">
+              <button
+                type="submit"
+                className="w-full h-11 rounded-full bg-[#6A934D] hover:bg-[#5A8040] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-[0_10px_28px_rgba(0,0,0,0.35)] transition-colors cursor-pointer"
+              >
+                <span>{existingProfile ? copy.login.updateBtn : copy.login.submitBtn}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Quiet Quick Fill & Sign Out Links */}
+            <div className="flex items-center justify-center gap-4 pt-1 text-xs text-white/55">
+              <button
+                type="button"
+                onClick={handleFillSample}
+                className="text-[#B6CE9F] hover:text-white underline underline-offset-4 transition-colors cursor-pointer"
+              >
+                {copy.login.demoFillBtn}
+              </button>
+              {existingProfile && (
+                <>
+                  <span className="text-white/25">·</span>
+                  <button
+                    type="button"
+                    onClick={onSignOut}
+                    className="text-red-300/80 hover:text-red-200 transition-colors cursor-pointer"
+                  >
+                    {copy.login.signOutBtn}
+                  </button>
+                </>
+              )}
             </div>
           </form>
+
+          {/* Bottom-Right Quiet Navigation Link */}
+          <div className="flex items-center justify-end text-[11px] text-white/45">
+            {onBackHome ? (
+              <button
+                type="button"
+                onClick={onBackHome}
+                className="inline-flex items-center gap-1 hover:text-white/85 transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-3 h-3" />
+                {copy.login.backHome}
+              </button>
+            ) : (
+              <span>Smart Crop Rotation Advisor</span>
+            )}
+          </div>
         </div>
       </main>
     </div>
