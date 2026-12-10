@@ -163,6 +163,8 @@ class _WorkflowState:
                 "run_started_utc": self.run_started_utc,
                 "total_duration_ms": self.total_duration_ms,
                 "ollama_model": settings.ollama_model,
+                "llm_provider": "gemini" if settings.gemini_api_key else "ollama",
+                "active_model": settings.gemini_model if settings.gemini_api_key else settings.ollama_model,
                 "scheduler": {
                     "enabled": scheduler.enabled,
                     "interval_minutes": scheduler.interval_minutes,
@@ -365,12 +367,14 @@ def health_check() -> JSONResponse:
     """Production readiness & dependency probe for the Zone 1 backend."""
     init_db()
     seed_all_zone1_parcels()
+    gemini_configured = bool(settings.gemini_api_key)
     ollama_ok = False
-    try:
-        r = requests.get(f"{settings.ollama_base_url.rstrip('/')}/api/tags", timeout=2)
-        ollama_ok = r.status_code == 200
-    except Exception:
-        ollama_ok = False
+    if not gemini_configured:
+        try:
+            r = requests.get(f"{settings.ollama_base_url.rstrip('/')}/api/tags", timeout=2)
+            ollama_ok = r.status_code == 200
+        except Exception:
+            ollama_ok = False
 
     with get_db_session() as db:
         parcels_cnt = db.query(FarmParcel).count()
@@ -393,6 +397,11 @@ def health_check() -> JSONResponse:
                 "workflow_runs_logged": runs_cnt,
             },
             "ollama": {"reachable": ollama_ok, "model": settings.ollama_model},
+            "llm": {
+                "provider": "gemini" if gemini_configured else "ollama",
+                "configured": gemini_configured or ollama_ok,
+                "model": settings.gemini_model if gemini_configured else settings.ollama_model,
+            },
             "scheduler": {
                 "enabled": _scheduler.enabled,
                 "interval_minutes": _scheduler.interval_minutes,

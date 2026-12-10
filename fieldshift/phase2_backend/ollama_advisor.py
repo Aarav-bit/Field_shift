@@ -1,4 +1,4 @@
-"""AI Agent 3 Synthesizer: Compact, Fast Ollama Advisory (shows Hazards ONLY at HIGH severity)."""
+"""AI Agent 3 Synthesizer: Gemini / Ollama Advisory (shows Hazards ONLY at HIGH severity)."""
 
 from __future__ import annotations
 
@@ -10,9 +10,11 @@ import requests
 
 from config.settings import settings
 
+_SAFE_MODEL_RE = re.compile(r"^[A-Za-z0-9._-]{2,64}$")
+
 
 class OllamaAgronomistAgent:
-    """Synthesizes Agent 2 diagnosis, Agent 3 rotations & verified high hazards via Ollama."""
+    """Synthesizes Agent 2 diagnosis, Agent 3 rotations & verified high hazards via Gemini or Ollama."""
 
     def synthesize(
         self,
@@ -70,7 +72,7 @@ class OllamaAgronomistAgent:
         )
 
         prompt = (
-            "Indian farm advisor. Use ONLY FACTS JSON. Be concise (<=18 words/sentence). Valid JSON keys:\n"
+            "Indian farm advisor. Use ONLY FACTS JSON. Be concise (<=18 words/sentence). Return ONLY a valid JSON object with keys:\n"
             '- "area_summary": 2 sentences on stress, NDVI field_state, irrigation.\n'
             f"{hazard_instruction}\n"
             '- "quadrant_action": 1 sentence for weak_quad.\n'
@@ -79,27 +81,23 @@ class OllamaAgronomistAgent:
             f"FACTS: {json.dumps(grounded_context, separators=(',', ':'))}"
         )
 
+        use_gemini = bool(settings.gemini_api_key)
+        active_model = settings.gemini_model if use_gemini else settings.ollama_model
+
         try:
-            resp = requests.post(
-                f"{settings.ollama_base_url.rstrip('/')}/api/chat",
-                json={
-                    "model": settings.ollama_model,
-                    "stream": False,
-                    "format": "json",
-                    "keep_alive": "30m",
-                    "options": {"temperature": 0.2, "num_predict": 240, "num_ctx": 1024},
-                    "messages": [{"role": "user", "content": prompt}],
-                },
-                timeout=settings.ollama_timeout_s,
-            )
-            resp.raise_for_status()
-            parsed = self._parse_json_safe(resp.json()["message"]["content"])
+            if use_gemini:
+                parsed = self._call_gemini(prompt)
+                mode = "gemini_live"
+            else:
+                parsed = self._call_ollama(prompt)
+                mode = "ollama_live"
+
             elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
             return {
-                "agent": f"AI Agent 3 — Climate, Rotation & Advisory ({settings.ollama_model})",
+                "agent": f"AI Agent 3 — Climate, Rotation & Advisory ({active_model})",
                 "status": "ok",
-                "mode": "ollama_live",
-                "model": settings.ollama_model,
+                "mode": mode,
+                "model": active_model,
                 "latency_ms": elapsed_ms,
                 "show_hazard_banner": show_hazard,
                 "advisory": parsed,
@@ -130,9 +128,10 @@ class OllamaAgronomistAgent:
                     f"Temperature anomaly vs 5-yr baseline is {climate_delta.get('delta_temp_max_C')}°C; no active severe disasters."
                 )
             return {
-                "agent": f"AI Agent 3 — Climate, Rotation & Advisory ({settings.ollama_model})",
+                "agent": f"AI Agent 3 — Climate, Rotation & Advisory ({active_model})",
                 "status": "degraded",
                 "mode": "deterministic_fallback",
+                "model": active_model,
                 "error": f"LLM advisory unavailable ({type(exc).__name__})",
                 "latency_ms": elapsed_ms,
                 "show_hazard_banner": show_hazard,
@@ -141,9 +140,57 @@ class OllamaAgronomistAgent:
             }
 
     @staticmethod
+    def _call_gemini(prompt: str) -> dict[str, Any]:
+        model = settings.gemini_model.strip()
+        if not _SAFE_MODEL_RE.match(model):
+            raise ValueError("Invalid GEMINI_MODEL identifier.")
+        endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        resp = requests.post(
+            endpoint,
+            headers={
+                "x-goog-api-key": settings.gemini_api_key,
+                "Content-Type": "application/json",
+            },
+            json={
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {
+                    "temperature": 0.2,
+                    "maxOutputTokens": 450,
+                    "responseMimeType": "application/json",
+                },
+            },
+            timeout=settings.gemini_timeout_s,
+        )
+        resp.raise_for_status()
+        payload = resp.json()
+        candidates = payload.get("candidates") or []
+        if not candidates:
+            raise ValueError("Gemini returned empty candidates")
+        parts = ((candidates[0].get("content") or {}).get("parts")) or []
+        raw_text = "".join(p.get("text", "") for p in parts if isinstance(p, dict))
+        return OllamaAgronomistAgent._parse_json_safe(raw_text)
+
+    @staticmethod
+    def _call_ollama(prompt: str) -> dict[str, Any]:
+        resp = requests.post(
+            f"{settings.ollama_base_url.rstrip('/')}/api/chat",
+            json={
+                "model": settings.ollama_model,
+                "stream": False,
+                "format": "json",
+                "keep_alive": "30m",
+                "options": {"temperature": 0.2, "num_predict": 240, "num_ctx": 1024},
+                "messages": [{"role": "user", "content": prompt}],
+            },
+            timeout=settings.ollama_timeout_s,
+        )
+        resp.raise_for_status()
+        return OllamaAgronomistAgent._parse_json_safe(resp.json()["message"]["content"])
+
+    @staticmethod
     def _parse_json_safe(raw_text: str) -> dict[str, Any]:
         cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text.strip(), flags=re.MULTILINE)
         data = json.loads(cleaned)
         if not isinstance(data, dict):
-            raise ValueError("Ollama response was not a JSON object")
+            raise ValueError("LLM response was not a JSON object")
         return data

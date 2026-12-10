@@ -76,6 +76,11 @@ class Settings(BaseModel):
     ollama_model: str = os.getenv("OLLAMA_MODEL", "gemma3:4b")
     ollama_timeout_s: int = int(os.getenv("OLLAMA_TIMEOUT_S", "75"))
 
+    # Google Gemini API (recommended cloud LLM provider when GEMINI_API_KEY is set)
+    gemini_api_key: str = os.getenv("GEMINI_API_KEY", "").strip()
+    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    gemini_timeout_s: int = int(os.getenv("GEMINI_TIMEOUT_S", "30"))
+
     # Security, CORS, Session & SSRF controls
     allowed_origins: list[str] = _parse_csv_env(
         "ALLOWED_ORIGINS",

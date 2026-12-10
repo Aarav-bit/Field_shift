@@ -445,12 +445,12 @@
       <div class="n8n-node" data-id="sub_ollama" data-inspect="agent4_ollama" style="left: 845px; top: 382px;">
         <div class="sub-top-tag">Chat Model</div>
         <div class="box shape-circle">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e4e4e7" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><text x="12" y="15.5" text-anchor="middle" font-size="9" fill="#e4e4e7" stroke="none" font-family="sans-serif" font-weight="700">OL</text></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e4e4e7" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><text id="lbl-llm-badge" x="12" y="15.5" text-anchor="middle" font-size="9" fill="#e4e4e7" stroke="none" font-family="sans-serif" font-weight="700">OL</text></svg>
           <span class="badge-dot"></span>
         </div>
         <div class="lbl-wrap">
-          <div class="lbl-title">Ollama</div>
-          <div class="lbl-sub">gemma3:4b</div>
+          <div class="lbl-title" id="lbl-llm-title">Ollama</div>
+          <div class="lbl-sub" id="lbl-llm-model">gemma3:4b</div>
         </div>
       </div>
 
@@ -710,6 +710,16 @@
           else if (nd && nd.latency_ms !== null) subEl.textContent = `${nd.latency_ms} ms`;
         }
       });
+
+      if (state.llm_provider) {
+        const isGemini = state.llm_provider === "gemini";
+        const badgeEl = document.getElementById("lbl-llm-badge");
+        const titleEl = document.getElementById("lbl-llm-title");
+        const modelEl = document.getElementById("lbl-llm-model");
+        if (badgeEl) badgeEl.textContent = isGemini ? "GM" : "OL";
+        if (titleEl) titleEl.textContent = isGemini ? "Gemini" : "Ollama";
+        if (modelEl) modelEl.textContent = state.active_model || (isGemini ? "gemini-2.5-flash" : "gemma3:4b");
+      }
 
       if (state.scheduler) {
         schedBtn.textContent = `Auto: ${state.scheduler.enabled ? "ON" : "OFF"}`;

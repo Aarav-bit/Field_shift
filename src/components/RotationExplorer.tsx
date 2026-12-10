@@ -1217,7 +1217,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                         </div>
                       ) : (
                         <div className="rounded-2xl bg-neutral-50 border border-neutral-200 p-6 text-center text-xs text-neutral-500">
-                          Click <strong>Execute Workflow</strong> to generate or load the Ollama advisory and GDACS/EONET hazard audit for this area.
+                          Click <strong>Execute Workflow</strong> to generate or load the AI crop advisory and GDACS/EONET hazard audit for this area.
                         </div>
                       )}
                     </div>
