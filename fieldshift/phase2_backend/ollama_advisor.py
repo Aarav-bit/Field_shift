@@ -145,6 +145,13 @@ class OllamaAgronomistAgent:
         if not _SAFE_MODEL_RE.match(model):
             raise ValueError("Invalid GEMINI_MODEL identifier.")
         endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        gen_config: dict[str, Any] = {
+            "temperature": 0.2,
+            "maxOutputTokens": 1024,
+            "responseMimeType": "application/json",
+        }
+        if "2.5" in model:
+            gen_config["thinkingConfig"] = {"thinkingBudget": 0}
         resp = requests.post(
             endpoint,
             headers={
@@ -153,11 +160,7 @@ class OllamaAgronomistAgent:
             },
             json={
                 "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {
-                    "temperature": 0.2,
-                    "maxOutputTokens": 450,
-                    "responseMimeType": "application/json",
-                },
+                "generationConfig": gen_config,
             },
             timeout=settings.gemini_timeout_s,
         )
