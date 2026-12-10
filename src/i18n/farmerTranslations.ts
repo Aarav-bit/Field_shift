@@ -1,6 +1,6 @@
 import { BackendPriority } from '../api/fieldshiftApi';
 
-export type FarmerLang = 'en' | 'hi' | 'bn';
+export type FarmerLang = 'en' | 'hi' | 'pa' | 'mr';
 
 export interface FarmerProfile {
   name: string;
@@ -24,7 +24,8 @@ export const LANGUAGE_OPTIONS: {
 }[] = [
   { code: 'en', nativeName: 'English', englishName: 'English', greeting: 'Welcome' },
   { code: 'hi', nativeName: 'हिन्दी', englishName: 'Hindi', greeting: 'नमस्ते' },
-  { code: 'bn', nativeName: 'বাংলা', englishName: 'Bengali', greeting: 'নমস্কার' },
+  { code: 'pa', nativeName: 'ਪੰਜਾਬੀ', englishName: 'Punjabi', greeting: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ' },
+  { code: 'mr', nativeName: 'मराठी', englishName: 'Marathi', greeting: 'नमस्कार' },
 ];
 
 export const FALLBACK_ZONE1_CITIES = [
@@ -63,6 +64,158 @@ export interface FarmerCopy {
     cardTitle: string;
     cardDesc: string;
     loggedInPrefix: string;
+  };
+  heroBento: {
+    helpsTitle: string;
+    benefits: { title: string; desc: string }[];
+    advisoryTag: string;
+    dashboardLabel: string;
+    cycleHeading: string;
+    cycleSub: string;
+    cyclePrefix: string;
+    stages: {
+      step: string;
+      shortName: string;
+      shortLabel: string;
+      crop: string;
+      caption: string;
+      image: string;
+      color: string;
+    }[];
+    builtForTitle: string;
+    adviceTitle: string;
+    adviceDesc: string;
+    portalTitle: string;
+    zoneReadyTitlePrefix: string;
+    zoneReadyTitleSuffix: string;
+    portalDesc: string;
+    openDashboardBtn: string;
+  };
+  dashboard: {
+    cropHealthLayer: string;
+    bareSoilLayer: string;
+    wetnessLayer: string;
+    demSlopeLayer: string;
+    sentinelRgb: string;
+    aerialView: string;
+    aerialShort: string;
+    hoverPrompt: string;
+    rgbHoverNote: string;
+    photoHoverNote: string;
+    cloudMask: string;
+    bareStressed: string;
+    moderateCover: string;
+    healthyCanopy: string;
+    openSoil: string;
+    vegetated: string;
+    moist: string;
+    moderateDry: string;
+    elevationM: string;
+    stressPending: string;
+    stressLow: string;
+    stressMedium: string;
+    stressHigh: string;
+    activeAreasUnit: string;
+    areasCountUnit: string;
+    updatedLabel: string;
+    sectorSuffix: string;
+    weakestTag: string;
+    needsCareTag: string;
+    cropFallback: string;
+    cropStressIndex: string;
+    bareSoilShort: string;
+    wetnessShort: string;
+    soilMoisture: string;
+    waterNeed: string;
+    temperature: string;
+    soilPh: string;
+    perDayUnit: string;
+    severeHazardTitle: string;
+    waterCanopyStatus: string;
+    cornerCheckSuffix: string;
+    greennessWord: string;
+    moistureAtWord: string;
+    syncingBtn: string;
+    runCheckBtn: string;
+    backendOfflineMsg: string;
+    farmOverviewTitle: string;
+    socLabel: string;
+    slopeLabel: string;
+    dropLabel: string;
+    weatherTitle: string;
+    minTempLabel: string;
+    calmWind: string;
+    rain14dPrefix: string;
+    cropRotationsTitle: string;
+    h2oSavedUnit: string;
+    fitUnit: string;
+    ndviGreenness: string;
+    evaporationRate: string;
+    aiInsightsTitle: string;
+    ndviThumb: string;
+    ndwiThumb: string;
+    rgbThumb: string;
+    cwsiLabel: string;
+    runCheckBreakdownHint: string;
+    waterWindowsTitle: string;
+    et0Label: string;
+    days14Unit: string;
+    priorityTag: string;
+    cornerCareTag: string;
+    advisoryTag: string;
+    todayTag: string;
+    scan10mTag: string;
+    planTag: string;
+    monitorMoistureTask: string;
+    scheduleIrrigationPrefix: string;
+    nasaMoistureSuffix: string;
+    inspectPrefix: string;
+    cornerStressSuffix: string;
+    inspectWeakestFallback: string;
+    reviewPrefix: string;
+    cropSwitchSuffix: string;
+    compareRotationsFallback: string;
+    drawerSearchTitle: string;
+    drawerZonesSuffix: string;
+    drawerRotationsTitle: string;
+    drawerWeatherTitle: string;
+    drawerSystemTitle: string;
+    filterAreaLabel: string;
+    filterPlaceholder: string;
+    syncedTag: string;
+    stressDriverTitle: string;
+    confidenceSuffix: string;
+    activeStatus: string;
+    balance7dTitle: string;
+    rainUnit: string;
+    runCheckPrompt: string;
+    healthyDaysSuffix: string;
+    waterMetric: string;
+    n2Metric: string;
+    pestMetric: string;
+    incomeMetric: string;
+    integrityLabel: string;
+    readyStatus: string;
+    loggedRunsSuffix: string;
+    autoSyncBtn: string;
+    onLabel: string;
+    offLabel: string;
+    syncTop3Btn: string;
+    layerOpacityLabel: string;
+    tooltipSearch: string;
+    tooltipExpandMap: string;
+    tooltipShowPanel: string;
+    tooltipSwitchArea: string;
+    tooltipSystemFeeds: string;
+    tooltipCenterField: string;
+    tooltipToggleLayers: string;
+    tooltipZoomIn: string;
+    tooltipZoomOut: string;
+    aerialUnavailable: string;
+    sidebarHomeTitle: string;
+    sidebarDashboardTitle: string;
+    sidebarProfileLoginTitle: string;
+    sidebarProfilePrefix: string;
   };
   showcase: {
     headingDark: string;
@@ -132,6 +285,398 @@ export interface FarmerCopy {
   };
 }
 
+const HERO_BENTO_EN: FarmerCopy['heroBento'] = {
+  helpsTitle: 'How FieldShift Helps',
+  benefits: [
+    {
+      title: 'Save Irrigation Water',
+      desc: 'Cut unnecessary pumping with root-zone moisture tracking.',
+    },
+    {
+      title: 'Spot Weak Corners Early',
+      desc: 'Check field quadrants before heat or dry spells spread.',
+    },
+    {
+      title: 'Plan Smarter Rotations',
+      desc: 'Pick water-saving and soil-building seasonal crop cycles.',
+    },
+  ],
+  advisoryTag: 'Field Advisory',
+  dashboardLabel: 'Dashboard',
+  cycleHeading: 'FieldShift Cycle',
+  cycleSub: 'Seasonal Crop Rotation',
+  cyclePrefix: 'Cycle',
+  stages: [
+    {
+      step: '01',
+      shortName: 'Paddy',
+      shortLabel: 'Paddy Rice',
+      crop: 'Paddy & Moisture Check',
+      caption: 'Detects dry field corners early during monsoon sowing.',
+      image: '/images/crops/rice.png',
+      color: '#8CB45C',
+    },
+    {
+      step: '02',
+      shortName: 'Pulses',
+      shortLabel: 'Pulses Break',
+      crop: 'Nitrogen Pulse Rotation',
+      caption: 'Restores natural soil fertility and cuts chemical input.',
+      image: '/images/crops/pulses.png',
+      color: '#B5CA82',
+    },
+    {
+      step: '03',
+      shortName: 'Maize',
+      shortLabel: 'Maize Shift',
+      crop: 'Water-Saving Maize',
+      caption: 'Low-thirst crop shift that preserves root-zone moisture.',
+      image: '/images/crops/maize.png',
+      color: '#D49B35',
+    },
+    {
+      step: '04',
+      shortName: 'Wheat',
+      shortLabel: 'Wheat Harvest',
+      crop: 'Stronger Wheat Yield',
+      caption: 'Breaks pest carry-over for heavier, healthier winter grain.',
+      image: '/images/crops/wheat.png',
+      color: '#E5C672',
+    },
+  ],
+  builtForTitle: 'Built for Every Farmer',
+  adviceTitle: 'Simple Village Advice',
+  adviceDesc: 'Plain-language weather, soil health, and next-crop guidance in your own local language.',
+  portalTitle: 'Farmer Access Portal',
+  zoneReadyTitlePrefix: 'Zone',
+  zoneReadyTitleSuffix: 'Ready',
+  portalDesc: 'Sign in with your district & crop system to open your dashboard.',
+  openDashboardBtn: 'Open Dashboard',
+};
+
+const DASHBOARD_EN: FarmerCopy['dashboard'] = {
+  cropHealthLayer: 'Crop Health (NDVI)',
+  bareSoilLayer: 'Bare Soil (BSI)',
+  wetnessLayer: 'Wetness (NDWI)',
+  demSlopeLayer: 'Ground Slope (DEM)',
+  sentinelRgb: 'Sentinel RGB',
+  aerialView: 'Aerial',
+  aerialShort: 'Aerial',
+  hoverPrompt: 'Hover field to inspect 10m readings',
+  rgbHoverNote: 'Sentinel-2 True Color (Same Overpass)',
+  photoHoverNote: 'Esri World Imagery Parcel View',
+  cloudMask: 'Cloud mask',
+  bareStressed: 'Bare / Stressed',
+  moderateCover: 'Moderate Cover',
+  healthyCanopy: 'Healthy Canopy',
+  openSoil: 'Open Soil',
+  vegetated: 'Vegetated',
+  moist: 'Moist',
+  moderateDry: 'Moderate / Dry',
+  elevationM: 'Elevation (m)',
+  stressPending: 'Pending',
+  stressLow: 'Low',
+  stressMedium: 'Medium',
+  stressHigh: 'High',
+  activeAreasUnit: 'active areas',
+  areasCountUnit: 'areas',
+  updatedLabel: 'Updated',
+  sectorSuffix: 'Sector',
+  weakestTag: 'Weakest',
+  needsCareTag: 'Needs Care',
+  cropFallback: 'Crop',
+  cropStressIndex: 'Crop Stress Index',
+  bareSoilShort: 'Bare soil',
+  wetnessShort: 'Wetness',
+  soilMoisture: 'Soil Moisture',
+  waterNeed: 'Water Need',
+  temperature: 'Temperature',
+  soilPh: 'Soil pH',
+  perDayUnit: 'mm/d',
+  severeHazardTitle: 'Severe Hazard Nearby',
+  waterCanopyStatus: 'Water & Canopy Status',
+  cornerCheckSuffix: 'corner needs check',
+  greennessWord: 'Greenness',
+  moistureAtWord: 'Moisture at',
+  syncingBtn: 'Syncing',
+  runCheckBtn: 'Run Check',
+  backendOfflineMsg: 'Backend offline — start FastAPI on port 8000 for live Zone 1 data.',
+  farmOverviewTitle: 'Farm Overview',
+  socLabel: 'SOC',
+  slopeLabel: 'Slope',
+  dropLabel: 'Drop',
+  weatherTitle: 'Weather',
+  minTempLabel: 'Min',
+  calmWind: 'Calm',
+  rain14dPrefix: '14d Rain:',
+  cropRotationsTitle: 'Crop Rotations',
+  h2oSavedUnit: 'H₂O',
+  fitUnit: 'fit',
+  ndviGreenness: 'NDVI Greenness',
+  evaporationRate: 'Evaporation Rate',
+  aiInsightsTitle: 'AI Insights',
+  ndviThumb: 'NDVI Health',
+  ndwiThumb: 'NDWI Water',
+  rgbThumb: 'Sentinel RGB',
+  cwsiLabel: 'NASA CWSI',
+  runCheckBreakdownHint: 'Run Check for ML breakdown',
+  waterWindowsTitle: 'Water Windows',
+  et0Label: 'ET₀',
+  days14Unit: '14d',
+  priorityTag: 'Priority',
+  cornerCareTag: 'Corner Care',
+  advisoryTag: 'Advisory',
+  todayTag: 'Today',
+  scan10mTag: '10m Scan',
+  planTag: 'Plan',
+  monitorMoistureTask: 'Monitor root-zone moisture before next cycle',
+  scheduleIrrigationPrefix: 'Schedule irrigation check',
+  nasaMoistureSuffix: 'NASA moisture',
+  inspectPrefix: 'Inspect',
+  cornerStressSuffix: 'corner stress',
+  inspectWeakestFallback: 'Inspect weakest corner on 10m NDVI layer',
+  reviewPrefix: 'Review',
+  cropSwitchSuffix: 'crop switch',
+  compareRotationsFallback: 'Compare seasonal crop rotations',
+  drawerSearchTitle: 'Select District & Area',
+  drawerZonesSuffix: 'Zone 1 Farms',
+  drawerRotationsTitle: 'Crop Rotation Goal & Detailed Plan',
+  drawerWeatherTitle: 'Weather & 10m Quadrant Stress Diagnostics',
+  drawerSystemTitle: 'Multi-Agent Pipeline & Run History',
+  filterAreaLabel: 'Filter Area / Crop',
+  filterPlaceholder: 'Type area name, city, or crop...',
+  syncedTag: 'Synced',
+  stressDriverTitle: 'Stress Driver',
+  confidenceSuffix: '% confidence',
+  activeStatus: 'Active',
+  balance7dTitle: '7-Day Balance',
+  rainUnit: 'rain',
+  runCheckPrompt: 'Click "Run Check" to generate full Agent 2 stress breakdown for',
+  healthyDaysSuffix: '% Healthy Days',
+  waterMetric: 'Water',
+  n2Metric: 'N₂',
+  pestMetric: 'Pest',
+  incomeMetric: 'Income',
+  integrityLabel: 'Integrity',
+  readyStatus: 'Ready',
+  loggedRunsSuffix: 'logged runs',
+  autoSyncBtn: 'Auto-Sync',
+  onLabel: 'ON',
+  offLabel: 'OFF',
+  syncTop3Btn: 'Sync Top 3',
+  layerOpacityLabel: 'Layer Opacity',
+  tooltipSearch: 'Switch District / Village Area',
+  tooltipExpandMap: 'Expand Field Map',
+  tooltipShowPanel: 'Show Telemetry Panel',
+  tooltipSwitchArea: 'Click to switch City / Village Area',
+  tooltipSystemFeeds: 'Agents & Pipeline Feeds',
+  tooltipCenterField: 'Center Field & Inspection Card',
+  tooltipToggleLayers: 'Toggle Spectral Layer Controls',
+  tooltipZoomIn: 'Zoom In',
+  tooltipZoomOut: 'Zoom Out',
+  aerialUnavailable: 'Aerial base unavailable — spectral 10m overlay matrix active.',
+  sidebarHomeTitle: 'FieldShift · Home',
+  sidebarDashboardTitle: 'Dashboard',
+  sidebarProfileLoginTitle: 'User Profile · Farmer Login',
+  sidebarProfilePrefix: 'User Profile',
+};
+
+const HERO_BENTO_HI: FarmerCopy['heroBento'] = {
+  helpsTitle: 'FieldShift कैसे मदद करता है',
+  benefits: [
+    {
+      title: 'सिंचाई का पानी बचाएं',
+      desc: 'जड़ों की नमी देखकर फालतू ट्यूबवेल चलाना कम करें।',
+    },
+    {
+      title: 'कमजोर कोने पहले पहचानें',
+      desc: 'गर्मी या सूखा फैलने से पहले खेत के हिस्से जांचें।',
+    },
+    {
+      title: 'बेहतर फसल चक्र चुनें',
+      desc: 'पानी बचाने और मिट्टी मजबूत करने वाली अगली फसल चुनें।',
+    },
+  ],
+  advisoryTag: 'खेत सलाह',
+  dashboardLabel: 'डैशबोर्ड',
+  cycleHeading: 'FieldShift चक्र',
+  cycleSub: 'मौसमी फसल चक्र',
+  cyclePrefix: 'चक्र',
+  stages: [
+    {
+      step: '01',
+      shortName: 'धान',
+      shortLabel: 'धान फसल',
+      crop: 'धान और नमी जांच',
+      caption: 'मानसून बुवाई में सूखे कोनों को पहले ही पहचानता है।',
+      image: '/images/crops/rice.png',
+      color: '#8CB45C',
+    },
+    {
+      step: '02',
+      shortName: 'दलहन',
+      shortLabel: 'दलहन विराम',
+      crop: 'नाइट्रोजन दलहन चक्र',
+      caption: 'मिट्टी की ताकत बढ़ाता है और रासायनिक खाद घटाता है।',
+      image: '/images/crops/pulses.png',
+      color: '#B5CA82',
+    },
+    {
+      step: '03',
+      shortName: 'मक्का',
+      shortLabel: 'मक्का बदलाव',
+      crop: 'कम पानी वाली मक्का',
+      caption: 'कम सिंचाई में जड़ों की नमी सुरक्षित रखती है।',
+      image: '/images/crops/maize.png',
+      color: '#D49B35',
+    },
+    {
+      step: '04',
+      shortName: 'गेहूँ',
+      shortLabel: 'गेहूँ कटाई',
+      crop: 'मजबूत गेहूँ उपज',
+      caption: 'कीट चक्र तोड़कर भारी व स्वस्थ सर्दी की उपज देता है।',
+      image: '/images/crops/wheat.png',
+      color: '#E5C672',
+    },
+  ],
+  builtForTitle: 'हर किसान के लिए',
+  adviceTitle: 'गाँव के लिए आसान सलाह',
+  adviceDesc: 'आपकी अपनी भाषा में मौसम, मिट्टी की सेहत और अगली फसल की सीधी जानकारी।',
+  portalTitle: 'किसान पोर्टल',
+  zoneReadyTitlePrefix: 'ज़ोन',
+  zoneReadyTitleSuffix: 'तैयार',
+  portalDesc: 'अपना डैशबोर्ड खोलने के लिए जिला और फसल चुनकर लॉगिन करें।',
+  openDashboardBtn: 'डैशबोर्ड खोलें',
+};
+
+const DASHBOARD_HI: FarmerCopy['dashboard'] = {
+  cropHealthLayer: 'फसल स्वास्थ्य (NDVI)',
+  bareSoilLayer: 'खुली मिट्टी (BSI)',
+  wetnessLayer: 'नमी (NDWI)',
+  demSlopeLayer: 'ढलान (DEM)',
+  sentinelRgb: 'सेंटिनल RGB',
+  aerialView: 'उपग्रह दृश्य',
+  aerialShort: 'उपग्रह',
+  hoverPrompt: '10m रीडिंग देखने के लिए खेत पर होवर करें',
+  rgbHoverNote: 'सेंटिनल-2 असली रंग (सैटेलाइट दृश्य)',
+  photoHoverNote: 'खेत का वास्तविक उपग्रह नक्शा',
+  cloudMask: 'बादल परत',
+  bareStressed: 'कमज़ोर / सूखी सतह',
+  moderateCover: 'मध्यम हरियाली',
+  healthyCanopy: 'स्वस्थ फसल परत',
+  openSoil: 'खुली मिट्टी',
+  vegetated: 'फसल आच्छादित',
+  moist: 'नम',
+  moderateDry: 'मध्यम / शुष्क',
+  elevationM: 'ऊंचाई (मीटर)',
+  stressPending: 'प्रतीक्षा',
+  stressLow: 'कम',
+  stressMedium: 'मध्यम',
+  stressHigh: 'अधिक',
+  activeAreasUnit: 'सक्रिय क्षेत्र',
+  areasCountUnit: 'क्षेत्र',
+  updatedLabel: 'अपडेट',
+  sectorSuffix: 'खंड',
+  weakestTag: 'सबसे कमजोर',
+  needsCareTag: 'ध्यान जरूरी',
+  cropFallback: 'फसल',
+  cropStressIndex: 'फसल तनाव सूचकांक',
+  bareSoilShort: 'खुली मिट्टी',
+  wetnessShort: 'नमी',
+  soilMoisture: 'मिट्टी की नमी',
+  waterNeed: 'पानी की मांग',
+  temperature: 'तापमान',
+  soilPh: 'मिट्टी pH',
+  perDayUnit: 'मिमी/दिन',
+  severeHazardTitle: 'पास में गंभीर खतरा',
+  waterCanopyStatus: 'पानी और फसल स्थिति',
+  cornerCheckSuffix: 'कोने की जांच जरूरी',
+  greennessWord: 'हरियाली',
+  moistureAtWord: 'नमी',
+  syncingBtn: 'जांच चालू',
+  runCheckBtn: 'जांच चलाएं',
+  backendOfflineMsg: 'बैकएंड ऑफ़लाइन है — लाइव ज़ोन 1 डेटा के लिए पोर्ट 8000 चालू करें।',
+  farmOverviewTitle: 'खेत का विवरण',
+  socLabel: 'जैविक कार्बन',
+  slopeLabel: 'ढलान',
+  dropLabel: 'उतार',
+  weatherTitle: 'मौसम',
+  minTempLabel: 'न्यूनतम',
+  calmWind: 'शांत',
+  rain14dPrefix: '14 दिन बारिश:',
+  cropRotationsTitle: 'फसल चक्र',
+  h2oSavedUnit: 'पानी',
+  fitUnit: 'अनुकूल',
+  ndviGreenness: 'NDVI हरियाली',
+  evaporationRate: 'वाष्पीकरण दर',
+  aiInsightsTitle: 'AI सुझाव',
+  ndviThumb: 'NDVI स्वास्थ्य',
+  ndwiThumb: 'NDWI पानी',
+  rgbThumb: 'सेंटिनल RGB',
+  cwsiLabel: 'NASA जल तनाव',
+  runCheckBreakdownHint: 'ML विवरण के लिए जांच चलाएं',
+  waterWindowsTitle: 'सिंचाई समय',
+  et0Label: 'वाष्पन',
+  days14Unit: '14 दिन',
+  priorityTag: 'मुख्य',
+  cornerCareTag: 'कोना जांच',
+  advisoryTag: 'सलाह',
+  todayTag: 'आज',
+  scan10mTag: '10m स्कैन',
+  planTag: 'योजना',
+  monitorMoistureTask: 'अगले चक्र से पहले जड़ों की नमी पर नज़र रखें',
+  scheduleIrrigationPrefix: 'सिंचाई की जांच करें',
+  nasaMoistureSuffix: 'NASA नमी',
+  inspectPrefix: 'जांचें:',
+  cornerStressSuffix: 'कोने का तनाव',
+  inspectWeakestFallback: '10m NDVI परत पर सबसे कमजोर कोना जांचें',
+  reviewPrefix: 'फसल बदलाव देखें:',
+  cropSwitchSuffix: '',
+  compareRotationsFallback: 'मौसमी फसल चक्र की तुलना करें',
+  drawerSearchTitle: 'जिला और क्षेत्र चुनें',
+  drawerZonesSuffix: 'ज़ोन 1 खेत',
+  drawerRotationsTitle: 'फसल चक्र लक्ष्य और विस्तृत योजना',
+  drawerWeatherTitle: 'मौसम और 10m खंड तनाव विश्लेषण',
+  drawerSystemTitle: 'मल्टी-एजेंट पाइपलाइन और इतिहास',
+  filterAreaLabel: 'क्षेत्र / फसल खोजें',
+  filterPlaceholder: 'क्षेत्र, शहर या फसल का नाम लिखें...',
+  syncedTag: 'सिंक्ड',
+  stressDriverTitle: 'तनाव का कारण',
+  confidenceSuffix: '% सटीकता',
+  activeStatus: 'सक्रिय',
+  balance7dTitle: '7-दिन जल संतुलन',
+  rainUnit: 'बारिश',
+  runCheckPrompt: 'विस्तृत तनाव विश्लेषण देखने के लिए "जांच चलाएं" दबाएं:',
+  healthyDaysSuffix: '% स्वस्थ दिन',
+  waterMetric: 'पानी',
+  n2Metric: 'नाइट्रोजन',
+  pestMetric: 'कीट सुरक्षा',
+  incomeMetric: 'कमाई',
+  integrityLabel: 'स्थिति',
+  readyStatus: 'तैयार',
+  loggedRunsSuffix: 'दर्ज जांच',
+  autoSyncBtn: 'ऑटो-सिंक',
+  onLabel: 'चालू',
+  offLabel: 'बंद',
+  syncTop3Btn: 'शीर्ष 3 सिंक करें',
+  layerOpacityLabel: 'परत पारदर्शिता',
+  tooltipSearch: 'जिला / गाँव क्षेत्र बदलें',
+  tooltipExpandMap: 'नक्शा बड़ा करें',
+  tooltipShowPanel: 'डेटा पैनल दिखाएं',
+  tooltipSwitchArea: 'शहर / गाँव क्षेत्र बदलने के लिए क्लिक करें',
+  tooltipSystemFeeds: 'एजेंट और पाइपलाइन विवरण',
+  tooltipCenterField: 'खेत केंद्रित करें और कार्ड खोलें',
+  tooltipToggleLayers: 'सैटेलाइट परत विकल्प खोलें/बंद करें',
+  tooltipZoomIn: 'ज़ूम इन',
+  tooltipZoomOut: 'ज़ूम आउट',
+  aerialUnavailable: 'उपग्रह फोटो अनुपलब्ध — 10m स्पेक्ट्रल डेटा परत सक्रिय है।',
+  sidebarHomeTitle: 'FieldShift · होम',
+  sidebarDashboardTitle: 'डैशबोर्ड',
+  sidebarProfileLoginTitle: 'किसान प्रोफ़ाइल · लॉगिन',
+  sidebarProfilePrefix: 'किसान प्रोफ़ाइल',
+};
+
 export const FARMER_COPY: Record<FarmerLang, FarmerCopy> = {
   en: {
     nav: {
@@ -158,6 +703,8 @@ export const FARMER_COPY: Record<FarmerLang, FarmerCopy> = {
         'Check deep soil wetness, 14-day rain forecasts, and easy crop-change ideas tailored to your land.',
       loggedInPrefix: 'Showing report for',
     },
+    heroBento: HERO_BENTO_EN,
+    dashboard: DASHBOARD_EN,
     showcase: {
       headingDark: 'How Space Satellites Help Your Farm',
       headingLight: 'Every Single Season',
@@ -202,7 +749,7 @@ export const FARMER_COPY: Record<FarmerLang, FarmerCopy> = {
       steps: [
         {
           title: '1. Pick Your Language',
-          desc: 'Choose English, Hindi, or Bengali. Everything becomes easy to read in your own words.',
+          desc: 'Choose English, Hindi, Punjabi, or Marathi. Everything becomes easy to read in your own words.',
         },
         {
           title: '2. Select Your District & Village Area',
@@ -305,6 +852,8 @@ export const FARMER_COPY: Record<FarmerLang, FarmerCopy> = {
         'जमीन की नमी, 14 दिन का बारिश-गर्मी का अनुमान और अगली फसल बदलने की साफ सलाह एक जगह देखें।',
       loggedInPrefix: 'खेत की रिपोर्ट:',
     },
+    heroBento: HERO_BENTO_HI,
+    dashboard: DASHBOARD_HI,
     showcase: {
       headingDark: 'सैटेलाइट आपकी खेती की मदद कैसे करते हैं',
       headingLight: 'हर मौसम में आसान जानकारी',
@@ -340,7 +889,7 @@ export const FARMER_COPY: Record<FarmerLang, FarmerCopy> = {
       ],
     },
     login: {
-      backHome: 'डैशबोर्ड पर जाएं',
+      backHome: 'मुख्य पेज पर वापस जाएं',
       badge: 'आसान 2-मिनट सेटअप · मुफ्त NASA खेती सलाह',
       title: 'नमस्ते! FieldShift में आपका स्वागत है',
       subtitle:
@@ -349,7 +898,7 @@ export const FARMER_COPY: Record<FarmerLang, FarmerCopy> = {
       steps: [
         {
           title: '1. अपनी भाषा चुनें',
-          desc: 'हिन्दी, English या বাংলা चुनें। पूरी वेबसाइट आपकी अपनी आसान भाषा में दिखेगी।',
+          desc: 'हिन्दी, English, ਪੰਜਾਬੀ या मराठी चुनें। पूरी वेबसाइट आपकी अपनी आसान भाषा में दिखेगी।',
         },
         {
           title: '2. अपना जिला और क्षेत्र चुनें',
@@ -427,150 +976,301 @@ export const FARMER_COPY: Record<FarmerLang, FarmerCopy> = {
       },
     },
   },
-  bn: {
+  pa: {
     nav: {
-      home: 'হোম',
-      datasets: 'স্যাটেলাইট',
-      solutions: 'চাষের সাহায্য',
-      impact: 'পরিসংখ্যান',
-      lab: 'আমার খেত রিপোর্ট',
-      farmerLogin: 'কৃষক লগইন',
-      getStarted: 'আমার রিপোর্ট',
+      home: 'ਹੋਮ',
+      datasets: 'ਸੈਟੇਲਾਈਟ',
+      solutions: 'ਖੇਤ ਦੀ ਮਦਦ',
+      impact: 'ਅੰਕੜੇ',
+      lab: 'ਮੇਰੀ ਖੇਤ ਰਿਪੋਰਟ',
+      farmerLogin: 'ਕਿਸਾਨ ਲੌਗਇਨ',
+      getStarted: 'ਮੇਰੀ ਰਿਪੋਰਟ',
     },
     hero: {
-      titleLine1: 'কম জলে',
-      titleLine2: 'ভালো ফসল ও',
-      titleLine3: 'শক্তিশালী মাটি',
+      titleLine1: 'ਘੱਟ ਪਾਣੀ ਵਿੱਚ',
+      titleLine2: 'ਵਧੀਆ ਫਸਲ ਅਤੇ',
+      titleLine3: 'ਮਜ਼ਬੂਤ ਮਿੱਟੀ',
       subtitle:
-        'আপনার গ্রামের জন্য বিনামূল্যে NASA স্যাটেলাইট ও আবহাওয়ার সহজ পরামর্শ। কখন সেচ দেবেন, খেতের কোন অংশ দুর্বল এবং পরের কোন ফসল বেশি লাভ দেবে তা জানুন।',
-      openLab: 'আমার খেত রিপোর্ট দেখুন',
-      farmerCta: 'খেত / ভাষা বদলান',
-      areasLabel: 'কৃষি এলাকা যুক্ত',
-      briefLabel: 'কীভাবে কাজ করে',
-      cardTitle: 'সহজ চাষের পরামর্শ',
+        'ਤੁਹਾਡੇ ਪਿੰਡ ਲਈ ਮੁਫ਼ਤ NASA ਸੈਟੇਲਾਈਟ ਅਤੇ ਮੌਸਮ ਦੀ ਸੌਖੀ ਸਲਾਹ। ਜਾਣੋ ਸਿੰਚਾਈ ਕਦੋਂ ਕਰਨੀ ਹੈ, ਖੇਤ ਦਾ ਕਿਹੜਾ ਹਿੱਸਾ ਕਮਜ਼ੋਰ ਹੈ, ਅਤੇ ਅਗਲੀ ਕਿਹੜੀ ਫਸਲ ਲਾਭਦਾਇਕ ਹੈ।',
+      openLab: 'ਮੇਰੀ ਖੇਤ ਰਿਪੋਰਟ ਦੇਖੋ',
+      farmerCta: 'ਖੇਤ / ਭਾਸ਼ਾ ਬਦਲੋ',
+      areasLabel: 'ਖੇਤੀ ਇਲਾਕੇ ਜੁੜੇ ਹਨ',
+      briefLabel: 'ਇਹ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ',
+      cardTitle: 'ਸੌਖੀ ਖੇਤੀ ਸਲਾਹ',
       cardDesc:
-        'মাটির আর্দ্রতা, ১৪ দিনের বৃষ্টি-তাপমাত্রার পূর্বাভাস এবং সহজ ফসল বদলের পরামর্শ একসাথে দেখুন।',
-      loggedInPrefix: 'খেতের রিপোর্ট:',
+        'ਮਿੱਟੀ ਦੀ ਨਮੀ, 14 ਦਿਨਾਂ ਦੀ ਬਾਰਿਸ਼-ਗਰਮੀ ਦਾ ਅਨੁਮਾਨ ਅਤੇ ਅਗਲੀ ਫਸਲ ਬਦਲਣ ਦੀ ਸਾਫ਼ ਸਲਾਹ ਇੱਕ ਥਾਂ ਦੇਖੋ।',
+      loggedInPrefix: 'ਖੇਤ ਦੀ ਰਿਪੋਰਟ:',
     },
+    heroBento: HERO_BENTO_EN,
+    dashboard: DASHBOARD_EN,
     showcase: {
-      headingDark: 'স্যাটেলাইট কীভাবে আপনার চাষে সাহায্য করে',
-      headingLight: 'প্রতিটি মরসুমে সহজ তথ্য',
+      headingDark: 'ਸੈਟੇਲਾਈਟ ਤੁਹਾਡੀ ਖੇਤੀ ਦੀ ਮਦਦ ਕਿਵੇਂ ਕਰਦੇ ਹਨ',
+      headingLight: 'ਹਰ ਸੀਜ਼ਨ ਵਿੱਚ ਸੌਖੀ ਜਾਣਕਾਰੀ',
       cards: [
         {
-          tag: 'আগের ফসলের হিসাব',
-          text: 'গত বছরগুলোতে আপনার এলাকায় কী কী ফসল হয়েছে তা দেখুন, যাতে পোকামাকড়ের চক্র ভেঙে মাটি উর্বর রাখা যায়।',
+          tag: 'ਪਿਛਲੀਆਂ ਫਸਲਾਂ ਦਾ ਰਿਕਾਰਡ',
+          text: 'ਦੇਖੋ ਤੁਹਾਡੇ ਇਲਾਕੇ ਵਿੱਚ ਪਿਛਲੇ ਸਾਲਾਂ ਵਿੱਚ ਕਿਹੜੀਆਂ ਫਸਲਾਂ ਲੱਗੀਆਂ, ਤਾਂ ਜੋ ਕੀੜੇ ਰੁਕਣ ਅਤੇ ਮਿੱਟੀ ਉਪਜਾਊ ਰਹੇ।',
         },
         {
-          tag: 'শিকড়ের কাছে জলের পরীক্ষা',
-          text: 'টিউবওয়েল চালানোর আগে জানুন শিকড়ের কাছে মাটি ভেজা না শুকনো — এতে জল ও বিদ্যুৎ দুই-ই বাঁচবে।',
+          tag: 'ਜੜ੍ਹਾਂ ਕੋਲ ਪਾਣੀ ਦੀ ਜਾਂਚ',
+          text: 'ਟਿਊਬਵੈੱਲ ਚਲਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਜਾਣੋ ਕਿ ਮਿੱਟੀ ਗਿੱਲੀ ਹੈ ਜਾਂ ਸੁੱਕੀ — ਪਾਣੀ ਅਤੇ ਬਿਜਲੀ ਦੋਵੇਂ ਬਚਾਓ।',
         },
         {
-          tag: 'ফসলের সবুজ ভাব ও তাপ',
-          text: 'পাতা হলুদ হওয়ার আগেই স্যাটেলাইট ছবি দেখে খেতের দুর্বল বা শুকনো কোণগুলো চিনে নিন।',
+          tag: 'ਫਸਲ ਦੀ ਹਰਿਆਲੀ ਅਤੇ ਗਰਮੀ',
+          text: 'ਪੱਤੇ ਪੀਲੇ ਪੈਣ ਤੋਂ ਪਹਿਲਾਂ ਹੀ ਸੈਟੇਲਾਈਟ ਫੋਟੋਆਂ ਰਾਹੀਂ ਖੇਤ ਦੇ ਕਮਜ਼ੋਰ ਕੋਨਿਆਂ ਨੂੰ ਪਛਾਣੋ।',
         },
         {
-          tag: '১৪ দিনের আবহাওয়া ও বৃষ্টি',
-          text: 'আগামী দিনের বৃষ্টি, তাপপ্রবাহ ও হাওয়ার পূর্বাভাস দেখে বীজ বোনা, সেচ ও স্প্রে করার সঠিক সময় ঠিক করুন।',
+          tag: '14 ਦਿਨਾਂ ਦਾ ਮੌਸਮ ਅਤੇ ਮੀਂਹ',
+          text: 'ਆਉਣ ਵਾਲੇ ਦਿਨਾਂ ਦੀ ਬਾਰਿਸ਼, ਗਰਮੀ ਅਤੇ ਹਵਾ ਦੇਖ ਕੇ ਬਿਜਾਈ, ਸਿੰਚਾਈ ਅਤੇ ਸਪਰੇਅ ਦੀ ਸਹੀ ਯੋਜਨਾ ਬਣਾਓ।',
         },
       ],
     },
     impact: {
-      headingDark: 'কৃষকদের জন্য তৈরি',
-      headingLight: '১১টি জেলায় পরিষেবা',
+      headingDark: 'ਕਿਸਾਨਾਂ ਲਈ ਬਣਾਇਆ ਗਿਆ',
+      headingLight: '11 ਜ਼ਿਲ੍ਹਿਆਂ ਵਿੱਚ ਸੇਵਾ',
       subtitle:
-        'আমরা জটিল বৈজ্ঞানিক তথ্যকে সহজ ভাষায় বদলে দিই যাতে প্রতিটি কৃষক জল বাঁচাতে, মাটি ভালো রাখতে ও ভালো ফলন পেতে পারেন।',
+        'ਅਸੀਂ ਮੁਸ਼ਕਲ ਵਿਗਿਆਨਕ ਡਾਟਾ ਨੂੰ ਸੌਖੇ ਸ਼ਬਦਾਂ ਵਿੱਚ ਬਦਲਦੇ ਹਾਂ ਤਾਂ ਜੋ ਹਰ ਕਿਸਾਨ ਪਾਣੀ ਬਚਾ ਸਕੇ ਅਤੇ ਚੰਗਾ ਝਾੜ ਲੈ ਸਕੇ।',
       metrics: [
-        { value: '245', label: 'গ্রাম ও কৃষি এলাকা' },
-        { value: '93%', label: 'ফসল পরীক্ষার সঠিকতা' },
-        { value: '১৪ দিন', label: 'বৃষ্টি ও গরমের পূর্বাভাস' },
-        { value: 'বিনামূল্যে', label: 'স্যাটেলাইট চাষের পরামর্শ' },
+        { value: '245', label: 'ਪਿੰਡ ਅਤੇ ਖੇਤੀ ਇਲਾਕੇ' },
+        { value: '93%', label: 'ਫਸਲ ਜਾਂਚ ਦੀ ਸ਼ੁੱਧਤਾ' },
+        { value: '14 ਦਿਨ', label: 'ਮੀਂਹ ਤੇ ਗਰਮੀ ਦਾ ਅਨੁਮਾਨ' },
+        { value: 'ਮੁਫ਼ਤ', label: 'ਸੈਟੇਲਾਈਟ ਖੇਤੀ ਸਲਾਹ' },
       ],
     },
     login: {
-      backHome: 'ড্যাশবোর্ডে যান',
-      badge: 'সহজ ২-মিনিটের সেটআপ · বিনামূল্যে NASA পরামর্শ',
-      title: 'নমস্কার! FieldShift-এ স্বাগতম',
+      backHome: 'ਡੈਸ਼ਬੋਰਡ ਤੇ ਜਾਓ',
+      badge: 'ਆਸਾਨ 2-ਮਿੰਟ ਸੈੱਟਅੱਪ · ਮੁਫ਼ਤ NASA ਸਲਾਹ',
+      title: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ! FieldShift ਵਿੱਚ ਸੁਆਗਤ ਹੈ',
       subtitle:
-        'আপনার নাম, গ্রামের এলাকা এবং ভাষা বেছে নিন। লগইন করার সাথে সাথে আপনার খেতের মানচিত্র, আবহাওয়া ও ফসলের সহজ পরামর্শ খুলে যাবে।',
-      howTitle: 'ব্যবহার করা খুব সহজ (৩টি ধাপ)',
+        'ਆਪਣਾ ਨਾਮ, ਪਿੰਡ ਦਾ ਇਲਾਕਾ ਅਤੇ ਭਾਸ਼ਾ ਚੁਣੋ। ਲੌਗਇਨ ਕਰਨ ਤੋਂ ਬਾਅਦ ਮੁੱਖ ਵੈੱਬਸਾਈਟ ਤੇ ਤੁਹਾਡੇ ਖੇਤ ਦੀ ਰਿਪੋਰਟ ਖੁੱਲ੍ਹੇਗੀ।',
+      howTitle: 'ਵਰਤਣ ਦਾ ਆਸਾਨ ਤਰੀਕਾ (3 ਕਦਮ)',
       steps: [
         {
-          title: '১. আপনার ভাষা বেছে নিন',
-          desc: 'বাংলা, हिन्दी বা English বেছে নিন। পুরো ওয়েবসাইট আপনার নিজের সহজ ভাষায় দেখা যাবে।',
+          title: '1. ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ',
+          desc: 'ਪੰਜਾਬੀ, हिन्दी, English ਜਾਂ मराठी ਚੁਣੋ। ਸਾਰੀ ਵੈੱਬਸਾਈਟ ਤੁਹਾਡੀ ਆਪਣੀ ਸੌਖੀ ਭਾਸ਼ਾ ਵਿੱਚ ਆ ਜਾਵੇਗੀ।',
         },
         {
-          title: '২. আপনার জেলা ও এলাকা বাছুন',
-          desc: 'আপনার শহর ও কাছের কৃষি এলাকা বেছে নিন যাতে আবহাওয়া ও স্যাটেলাইট তথ্য একদম সঠিক মেলে।',
+          title: '2. ਆਪਣਾ ਜ਼ਿਲ੍ਹਾ ਤੇ ਇਲਾਕਾ ਚੁਣੋ',
+          desc: 'ਆਪਣੇ ਸ਼ਹਿਰ ਅਤੇ ਨੇੜਲੇ ਖੇਤੀ ਇਲਾਕੇ ਨੂੰ ਚੁਣੋ ਤਾਂ ਜੋ ਸੈਟੇਲਾਈਟ ਅਤੇ ਮੌਸਮ ਸਹੀ ਮਿਲੇ।',
         },
         {
-          title: '৩. আপনার সহজ খেত রিপোর্ট দেখুন',
-          desc: 'নিচের সবুজ বোতামে ক্লিক করুন — আপনার খেতের মানচিত্র, বৃষ্টির পূর্বাভাস ও ফসলের পরামর্শ খুলে যাবে।',
+          title: '3. ਮੁੱਖ ਵੈੱਬਸਾਈਟ ਤੇ ਰਿਪੋਰਟ ਦੇਖੋ',
+          desc: 'ਹੇਠਾਂ ਹਰਾ ਬਟਨ ਦਬਾਓ — ਤੁਹਾਡੇ ਖੇਤ ਦਾ ਨਕਸ਼ਾ, 14 ਦਿਨਾਂ ਦੀ ਬਾਰਿਸ਼ ਅਤੇ ਵਧੀਆ ਫਸਲ ਚੱਕਰ ਖੁੱਲ੍ਹ ਜਾਵੇਗਾ।',
         },
       ],
-      previewTitle: 'আপনার নির্বাচিত খেত',
-      previewReady: 'এই এলাকার স্যাটেলাইট মানচিত্র ও আবহাওয়ার তথ্য প্রস্তুত!',
-      previewOffline: 'আপনার খেতের তথ্য এই ডিভাইসে সুরক্ষিত থাকবে।',
-      sec1Title: 'ধাপ ১ · আপনার ভাষা বেছে নিন',
-      sec2Title: 'ধাপ ২ · আপনার নাম ও খেতের ঠিকানা',
-      sec3Title: 'ধাপ ৩ · এই মরসুমে সবচেয়ে জরুরি কী?',
-      nameLabel: 'আপনার নাম',
-      namePlaceholder: 'যেমন: রমেশ কুমার',
-      nameHint: 'আপনার রিপোর্টে শুভেচ্ছা জানানোর জন্য দেখানো হবে।',
-      phoneLabel: 'মোবাইল নম্বর (ঐচ্ছিক)',
-      phonePlaceholder: '১০ সংখ্যার নম্বর (OTP লাগবে না)',
-      phoneHint: 'শুধুমাত্র আপনার তথ্য মনে রাখার জন্য — কোনো পাসওয়ার্ড লাগবে না।',
-      cityLabel: 'জেলা / শহর',
-      areaLabel: 'গ্রাম / কৃষি এলাকা',
-      areaHint: 'আপনার খেতের সবচেয়ে কাছের কৃষি এলাকা বেছে নিন।',
-      farmSizeLabel: 'জমির পরিমাণ (আনুমানিক)',
-      farmSizes: ['২ একরের কম', '২ – ৫ একর', '৫ – ১০ একর', '১০+ একর'],
-      irrigationLabel: 'সেচের প্রধান উৎস',
-      irrigations: ['টিউবওয়েল / বোরওয়েল', 'খালের জল', 'বৃষ্টিনির্ভর', 'ড্রিপ / স্প্রিংকলার'],
-      cropLabel: 'বর্তমান প্রধান ফসল',
+      previewTitle: 'ਤੁਹਾਡਾ ਚੁਣਿਆ ਖੇਤ',
+      previewReady: 'ਇਸ ਇਲਾਕੇ ਦਾ ਸੈਟੇਲਾਈਟ ਡਾਟਾ ਅਤੇ ਮੌਸਮ ਤਿਆਰ ਹੈ!',
+      previewOffline: 'ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਇਸ ਡਿਵਾਈਸ ਤੇ ਸੁਰੱਖਿਅਤ ਰਹੇਗੀ।',
+      sec1Title: 'ਕਦਮ 1 · ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ',
+      sec2Title: 'ਕਦਮ 2 · ਤੁਹਾਡਾ ਨਾਮ ਅਤੇ ਖੇਤ ਦੀ ਥਾਂ',
+      sec3Title: 'ਕਦਮ 3 · ਇਸ ਸੀਜ਼ਨ ਵਿੱਚ ਤੁਹਾਡੀ ਮੁੱਖ ਲੋੜ ਕੀ ਹੈ?',
+      nameLabel: 'ਤੁਹਾਡਾ ਨਾਮ',
+      namePlaceholder: 'ਜਿਵੇਂ: ਹਰਪ੍ਰੀਤ ਸਿੰਘ',
+      nameHint: 'ਤੁਹਾਡੀ ਰਿਪੋਰਟ ਤੇ ਤੁਹਾਡੇ ਸੁਆਗਤ ਲਈ।',
+      phoneLabel: 'ਮੋਬਾਈਲ ਨੰਬਰ (ਵਿਕਲਪਿਕ)',
+      phonePlaceholder: '10 ਅੰਕਾਂ ਦਾ ਨੰਬਰ (OTP ਦੀ ਲੋੜ ਨਹੀਂ)',
+      phoneHint: 'ਸਿਰਫ਼ ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਯਾਦ ਰੱਖਣ ਲਈ।',
+      cityLabel: 'ਜ਼ਿਲ੍ਹਾ / ਸ਼ਹਿਰ',
+      areaLabel: 'ਪਿੰਡ / ਖੇਤੀ ਇਲਾਕਾ',
+      areaHint: 'ਆਪਣੇ ਖੇਤ ਦੇ ਸਭ ਤੋਂ ਨੇੜਲਾ ਇਲਾਕਾ ਚੁਣੋ।',
+      farmSizeLabel: 'ਖੇਤ ਦਾ ਰਕਬਾ (ਲਗਭਗ)',
+      farmSizes: ['2 ਏਕੜ ਤੋਂ ਘੱਟ', '2 – 5 ਏਕੜ', '5 – 10 ਏਕੜ', '10+ ਏਕੜ'],
+      irrigationLabel: 'ਸਿੰਚਾਈ ਦਾ ਮੁੱਖ ਸਾਧਨ',
+      irrigations: ['ਟਿਊਬਵੈੱਲ / ਬੋਰਵੈੱਲ', 'ਨਹਿਰੀ ਪਾਣੀ', 'ਮੀਂਹ ਤੇ ਨਿਰਭਰ', 'ਡ੍ਰਿੱਪ / ਫੁਹਾਰਾ'],
+      cropLabel: 'ਮੌਜੂਦਾ ਮੁੱਖ ਫਸਲਾਂ',
       crops: ['Sugarcane / Wheat', 'Paddy / Wheat', 'Potato / Mustard', 'Pulses / Maize'],
       priorities: {
         save_water: {
-          title: 'সেচের জল বাঁচান',
-          desc: 'টিউবওয়েলের খরচ কমান এবং কম জলের ফসল বেছে নিন।',
+          title: 'ਪਾਣੀ ਬਚਾਓ',
+          desc: 'ਟਿਊਬਵੈੱਲ ਦਾ ਖਰਚਾ ਘਟਾਓ ਅਤੇ ਘੱਟ ਪਾਣੀ ਵਾਲੀ ਫਸਲ ਚੁਣੋ।',
         },
         soil_n2: {
-          title: 'মাটির শক্তি বাড়ান',
-          desc: 'ডালজাতীয় ফসলে প্রাকৃতিক নাইট্রোজেন বাড়ান ও সার বাঁচান।',
+          title: 'ਮਿੱਟੀ ਦੀ ਤਾਕਤ ਵਧਾਓ',
+          desc: 'ਦਾਲਾਂ ਵਾਲੀਆਂ ਫਸਲਾਂ ਨਾਲ ਕੁਦਰਤੀ ਨਾਈਟ੍ਰੋਜਨ ਵਧਾਓ।',
         },
         pest_break: {
-          title: 'পোকা ও আগাছা থামান',
-          desc: '৩-ফসলের চক্র মেনে রোগ ও পোকামাকড়ের চক্র ভেঙে দিন।',
+          title: 'ਕੀੜੇ ਅਤੇ ਨਦੀਨ ਰੋਕੋ',
+          desc: '3-ਫਸਲ ਚੱਕਰ ਨਾਲ ਬਿਮਾਰੀਆਂ ਅਤੇ ਕੀੜਿਆਂ ਨੂੰ ਤੋੜੋ।',
         },
         cash_income: {
-          title: 'বেশি আয় করুন',
-          desc: 'স্থানীয় আবহাওয়া অনুযায়ী বেশি লাভজনক ফসল বেছে নিন।',
+          title: 'ਵਧੀਆ ਕਮਾਈ ਕਰੋ',
+          desc: 'ਮੌਸਮ ਮੁਤਾਬਕ ਵੱਧ ਮੁਨਾਫ਼ੇ ਵਾਲੀ ਫਸਲ ਚੁਣੋ।',
         },
       },
-      submitBtn: 'লগইন করুন ও ড্যাশবোর্ড খুলুন',
-      updateBtn: 'তথ্য সেভ করুন ও ড্যাশবোর্ড দেখুন',
-      demoFillBtn: 'নমুনা পূরণ করুন',
-      signOutBtn: 'লগ আউট করুন',
-      validationName: 'অনুগ্রহ করে আপনার নাম লিখুন (অথবা "নমুনা পূরণ করুন" টিপুন)।',
+      submitBtn: 'ਲੌਗਇਨ ਕਰੋ ਅਤੇ ਡੈਸ਼ਬੋਰਡ ਖੋਲ੍ਹੋ',
+      updateBtn: 'ਜਾਣਕਾਰੀ ਬਦਲੋ ਅਤੇ ਡੈਸ਼ਬੋਰਡ ਦੇਖੋ',
+      demoFillBtn: 'ਨਮੂਨਾ ਭਰੋ',
+      signOutBtn: 'ਲੌਗ ਆਊਟ',
+      validationName: 'ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਨਾਮ ਲਿਖੋ (ਜਾਂ "ਨਮੂਨਾ ਭਰੋ" ਦਬਾਓ)।',
     },
     lab: {
-      badge: 'লাইভ খেত ও স্যাটেলাইট তথ্য',
-      titleDark: 'আমার খেত',
-      titleLight: 'রিপোর্ট ও ফসল পরামর্শ',
+      badge: 'ਲਾਈਵ ਖੇਤ ਅਤੇ ਸੈਟੇਲਾਈਟ ਡਾਟਾ',
+      titleDark: 'ਮੇਰੀ ਖੇਤ',
+      titleLight: 'ਰਿਪੋਰਟ ਅਤੇ ਫਸਲ ਸਲਾਹ',
       subtitle:
-        'এক নজরে খেতের অবস্থা দেখুন: মাটির আর্দ্রতা, ১৪ দিনের বৃষ্টি ও গরম, খেতের মানচিত্র এবং পরের ফসলের সহজ বিকল্প।',
-      welcomeBanner: 'আপনার খেতের ব্যক্তিগত রিপোর্ট',
-      yourFarm: 'জমি ও সেচ',
-      yourGoal: 'প্রধান লক্ষ্য',
-      editDetails: 'তথ্য বদলান',
-      signOut: 'লগ আউট / কৃষক বদলান',
-      refreshBtn: 'নতুন তথ্য আনুন',
-      runningBtn: 'তথ্য যাচাই হচ্ছে...',
-      goalLabel: 'আপনি কোন বিষয়ে গুরুত্ব দিতে চান?',
+        'ਇੱਕ ਨਜ਼ਰ ਵਿੱਚ ਆਪਣੇ ਖੇਤ ਦਾ ਹਾਲ ਦੇਖੋ: ਮਿੱਟੀ ਦੀ ਨਮੀ, 14 ਦਿਨਾਂ ਦੀ ਬਾਰਿਸ਼-ਗਰਮੀ, ਖੇਤ ਦਾ ਨਕਸ਼ਾ ਅਤੇ ਅਗਲੀ ਫਸਲ ਦੇ ਵਧੀਆ ਵਿਕਲਪ।',
+      welcomeBanner: 'ਤੁਹਾਡੇ ਖੇਤ ਦੀ ਨਿੱਜੀ ਰਿਪੋਰਟ',
+      yourFarm: 'ਰਕਬਾ ਅਤੇ ਸਿੰਚਾਈ',
+      yourGoal: 'ਮੁੱਖ ਟੀਚਾ',
+      editDetails: 'ਵੇਰਵਾ ਬਦਲੋ',
+      signOut: 'ਲੌਗ ਆਊਟ / ਕਿਸਾਨ ਬਦਲੋ',
+      refreshBtn: 'ਤਾਜ਼ਾ ਡਾਟਾ ਲਿਆਓ',
+      runningBtn: 'ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ...',
+      goalLabel: 'ਤੁਸੀਂ ਕਿਸ ਚੀਜ਼ ਤੇ ਧਿਆਨ ਦੇਣਾ ਚਾਹੁੰਦੇ ਹੋ?',
       tabs: {
-        rotations: 'পরবর্তী ফসলের পরামর্শ',
-        stress: 'খেত ও মাটি পরীক্ষা',
-        advisory: '৭ দিনের সহজ কাজ',
-        pipeline: 'সিস্টেম ও আগের তথ্য',
+        rotations: 'ਅਗਲੀ ਫਸਲ ਦੇ ਸੁਝਾਅ',
+        stress: 'ਖੇਤ ਤੇ ਮਿੱਟੀ ਦੀ ਜਾਂਚ',
+        advisory: '7 ਦਿਨਾਂ ਦੇ ਸੌਖੇ ਕੰਮ',
+        pipeline: 'ਸਿਸਟਮ ਅਤੇ ਪੁਰਾਣੀ ਜਾਂਚ',
+      },
+    },
+  },
+  mr: {
+    nav: {
+      home: 'होम',
+      datasets: 'सॅटेलाइट',
+      solutions: 'शेताची मदत',
+      impact: 'आकडेवारी',
+      lab: 'माझा शेत अहवाल',
+      farmerLogin: 'शेतकरी लॉगिन',
+      getStarted: 'माझा अहवाल',
+    },
+    hero: {
+      titleLine1: 'कमी पाण्यात',
+      titleLine2: 'चांगले पीक आणि',
+      titleLine3: 'सुपीक माती',
+      subtitle:
+        'तुमच्या गावासाठी मोफत NASA सॅटेलाइट व हवामानाचा सोपा सल्ला. पाणी कधी द्यावे, शेताचा कोणता भाग कमजोर आहे आणि पुढील कोणते पीक फायदेशीर ठरेल ते पहा.',
+      openLab: 'माझा शेत अहवाल पहा',
+      farmerCta: 'शेत / भाषा बदला',
+      areasLabel: 'शेती भाग जोडलेले',
+      briefLabel: 'हे कसे काम करते',
+      cardTitle: 'सोपा शेती सल्ला',
+      cardDesc:
+        'जमिनीतील ओलावा, १४ दिवसांचा पाऊस-उष्णता अंदाज आणि पुढील पीक फेरपालट सल्ला एकाच ठिकाणी पहा.',
+      loggedInPrefix: 'शेताचा अहवाल:',
+    },
+    heroBento: HERO_BENTO_EN,
+    dashboard: DASHBOARD_EN,
+    showcase: {
+      headingDark: 'सॅटेलाइट तुमच्या शेतीला कशी मदत करतात',
+      headingLight: 'प्रत्येक हंगामात सोपी माहिती',
+      cards: [
+        {
+          tag: 'मागील पिकांची नोंद',
+          text: 'तुमच्या भागात मागील वर्षांत कोणती पिके घेतली ते पहा, जेणेकरून किडीचे चक्र तुटेल आणि माती सुपीक राहील.',
+        },
+        {
+          tag: 'मुळांजवळच्या पाण्याची तपासणी',
+          text: 'मोटार चालू करण्यापूर्वी माती ओलसर आहे की कोरडी ते पहा — पाणी आणि वीज दोन्ही वाचवा.',
+        },
+        {
+          tag: 'पिकाची हिरवाई व उष्णता',
+          text: 'पाने पिवळी पडण्यापूर्वीच सॅटेलाइट फोटोवरून शेतातील कमजोर किंवा कोरडे कोपरे ओळखा.',
+        },
+        {
+          tag: '१४ दिवसांचे हवामान व पाऊस',
+          text: 'येणारा पाऊस, उष्णता आणि वारा पाहून पेरणी, पाणी आणि फवारणीचे अचूक नियोजन करा.',
+        },
+      ],
+    },
+    impact: {
+      headingDark: 'शेतकऱ्यांसाठी बनवलेले',
+      headingLight: '११ जिल्ह्यांमध्ये सेवा',
+      subtitle:
+        'आम्ही कठीण वैज्ञानिक माहिती सोप्या शब्दांत देतो जेणेकरून प्रत्येक शेतकरी पाणी वाचवू शकेल आणि चांगले उत्पन्न मिळवू शकेल.',
+      metrics: [
+        { value: '245', label: 'गावे व शेती भाग' },
+        { value: '93%', label: 'पीक तपासणी अचूकता' },
+        { value: '१४ दिवस', label: 'पाऊस व उष्णता अंदाज' },
+        { value: 'मोफत', label: 'सॅटेलाइट शेती सल्ला' },
+      ],
+    },
+    login: {
+      backHome: 'डॅशबोर्डवर जा',
+      badge: 'सोपे २-मिनिटांचे सेटअप · मोफत NASA सल्ला',
+      title: 'नमस्कार! FieldShift मध्ये स्वागत आहे',
+      subtitle:
+        'तुमचे नाव, गावाचा भाग आणि भाषा निवडा. लॉगिन केल्यानंतर मुख्य वेबसाइटवर तुमच्या शेताचा अहवाल आणि सल्ला दिसेल.',
+      howTitle: 'वापरण्याची सोपी पद्धत (३ टप्पे)',
+      steps: [
+        {
+          title: '१. तुमची भाषा निवडा',
+          desc: 'मराठी, हिन्दी, ਪੰਜਾਬੀ किंवा English निवडा. संपूर्ण वेबसाइट तुमच्या सोप्या भाषेत दिसेल.',
+        },
+        {
+          title: '२. तुमचा जिल्हा व भाग निवडा',
+          desc: 'तुमचे शहर आणि जवळचा शेती भाग निवडा म्हणजे हवामान व उपग्रह माहिती अचूक मिळेल.',
+        },
+        {
+          title: '३. मुख्य वेबसाइट व अहवाल पहा',
+          desc: 'खालील हिरव्या बटणावर क्लिक करा — शेताचा नकाशा, १४ दिवसांचा पाऊस व उत्तम पीक सल्ला उघडेल.',
+        },
+      ],
+      previewTitle: 'तुमचे निवडलेले शेत',
+      previewReady: 'या भागाचा सॅटेलाइट नकाशा व हवामान डेटा तयार आहे!',
+      previewOffline: 'तुमची माहिती या डिव्हाइसवर जतन केली जाईल.',
+      sec1Title: 'टप्पा १ · तुमची भाषा निवडा',
+      sec2Title: 'टप्पा २ · तुमचे नाव आणि शेताचे ठिकाण',
+      sec3Title: 'टप्पा ३ · या हंगामात तुमची मुख्य गरज काय आहे?',
+      nameLabel: 'तुमचे नाव',
+      namePlaceholder: 'उदा. सुरेश पाटील',
+      nameHint: 'तुमच्या अहवालावर स्वागतासाठी.',
+      phoneLabel: 'मोबाईल नंबर (ऐच्छिक)',
+      phonePlaceholder: '१० अंकी नंबर (OTP गरज नाही)',
+      phoneHint: 'फक्त माहिती लक्षात ठेवण्यासाठी — पासवर्डची गरज नाही.',
+      cityLabel: 'जिल्हा / शहर',
+      areaLabel: 'गाव / शेती भाग',
+      areaHint: 'तुमच्या शेताच्या सर्वात जवळचा भाग निवडा.',
+      farmSizeLabel: 'शेताचे क्षेत्रफळ (अंदाजे)',
+      farmSizes: ['२ एकरपेक्षा कमी', '२ – ५ एकर', '५ – १० एकर', '१०+ एकर'],
+      irrigationLabel: 'सिंचनाचे मुख्य साधन',
+      irrigations: ['बोअरवेल / विहीर', 'कालव्याचे पाणी', 'पावसावर आधारित', 'ठिबक / तुषार'],
+      cropLabel: 'सध्याची मुख्य पिके',
+      crops: ['Sugarcane / Wheat', 'Paddy / Wheat', 'Potato / Mustard', 'Pulses / Maize'],
+      priorities: {
+        save_water: {
+          title: 'पाण्याची बचत करा',
+          desc: 'बोअरवेलचा खर्च कमी करा आणि कमी पाण्याचे पीक निवडा.',
+        },
+        soil_n2: {
+          title: 'मातीची ताकद वाढवा',
+          desc: 'कडधान्य पिकांनी नैसर्गिक नत्र वाढवा व खत खर्च वाचवा.',
+        },
+        pest_break: {
+          title: 'कीड व तण थांबवा',
+          desc: '३-पीक फेरपालटीने रोग आणि किडीचे चक्र तोडा.',
+        },
+        cash_income: {
+          title: 'चांगले उत्पन्न मिळवा',
+          desc: 'स्थानिक हवामानानुसार जास्त फायदेशीर पीक निवडा.',
+        },
+      },
+      submitBtn: 'लॉगिन करा आणि डॅशबोर्ड उघडा',
+      updateBtn: 'माहिती जतन करा आणि डॅशबोर्ड पहा',
+      demoFillBtn: 'नमुना भरा',
+      signOutBtn: 'लॉग आउट',
+      validationName: 'कृपया तुमचे नाव लिहा (किंवा "नमुना भरा" दाबा).',
+    },
+    lab: {
+      badge: 'लाइव्ह शेत आणि सॅटेलाइट डेटा',
+      titleDark: 'माझा शेत',
+      titleLight: 'अहवाल आणि पीक सल्ला',
+      subtitle:
+        'एका नजरेत शेताची स्थिती पहा: मातीतील ओलावा, १४ दिवसांचा पाऊस व उष्णता, शेताचा नकाशा आणि पुढील पिकांचे सोपे पर्याय.',
+      welcomeBanner: 'तुमच्या शेताचा वैयक्तिक अहवाल',
+      yourFarm: 'क्षेत्र आणि पाणी',
+      yourGoal: 'मुख्य ध्येय',
+      editDetails: 'माहिती बदला',
+      signOut: 'लॉग आउट / शेतकरी बदला',
+      refreshBtn: 'ताजी माहिती आणा',
+      runningBtn: 'तपासणी सुरू आहे...',
+      goalLabel: 'तुम्हाला कशावर लक्ष द्यायचे आहे?',
+      tabs: {
+        rotations: 'पुढील पिकाचे पर्याय',
+        stress: 'शेत आणि माती तपासणी',
+        advisory: '७ दिवसांची सोपी कामे',
+        pipeline: 'सिस्टम व मागील नोंदी',
       },
     },
   },

@@ -11,6 +11,9 @@ interface NavbarProps {
   lang: FarmerLang;
   onChangeLang: (lang: FarmerLang) => void;
   farmerProfile: FarmerProfile | null;
+  currentView?: 'home' | 'dashboard';
+  compact?: boolean;
+  onOpenHome?: () => void;
   onOpenLogin: () => void;
   onOpenDashboard: () => void;
   onSelectZone: (zoneId: string) => void;
@@ -22,6 +25,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   lang,
   onChangeLang,
   farmerProfile,
+  currentView = 'home',
+  compact = false,
+  onOpenHome,
   onOpenLogin,
   onOpenDashboard,
   onSelectZone,
@@ -59,17 +65,21 @@ export const Navbar: React.FC<NavbarProps> = ({
         textColor: '#ffffff',
         links: [
           { label: copy.nav.home, actionId: 'scroll:hero' },
+          { label: copy.nav.solutions, actionId: 'scroll:showcase' },
           { label: 'Dashboard', actionId: 'open:dashboard' },
           { label: `Search ${zones.length || 245} Villages`, actionId: 'open:search' },
         ],
       },
       {
-        label: 'Farmer Portal',
-        description: 'Sign in to customize your district, crop rotation, and preferred language.',
+        label: 'Language & Farm',
+        description: 'Read in your own language or update your village & crop.',
         bgColor: '#1B3623',
         textColor: '#ffffff',
         links: [
-          { label: copy.nav.farmerLogin, actionId: 'open:login' },
+          { label: 'English', actionId: 'lang:en' },
+          { label: 'हिन्दी (Hindi)', actionId: 'lang:hi' },
+          { label: 'ਪੰਜਾਬੀ (Punjabi)', actionId: 'lang:pa' },
+          { label: 'मराठी (Marathi)', actionId: 'lang:mr' },
           { label: copy.hero.farmerCta, actionId: 'open:login' },
         ],
       },
@@ -80,8 +90,21 @@ export const Navbar: React.FC<NavbarProps> = ({
   const handleLinkClick = (link: CardNavLink) => {
     const act = link.actionId;
     if (!act) return;
-    if (act.startsWith('scroll:')) {
-      scrollTo(act.replace('scroll:', ''));
+    if (act === 'scroll:hero') {
+      setSearchOpen(false);
+      if (currentView === 'dashboard' && onOpenHome) {
+        onOpenHome();
+      } else {
+        scrollTo('hero');
+      }
+    } else if (act.startsWith('scroll:')) {
+      const targetId = act.replace('scroll:', '');
+      if (currentView === 'dashboard' && onOpenHome) {
+        onOpenHome();
+        window.setTimeout(() => scrollTo(targetId), 80);
+      } else {
+        scrollTo(targetId);
+      }
     } else if (act.startsWith('lang:')) {
       onChangeLang(act.replace('lang:', '') as FarmerLang);
     } else if (act === 'open:login') {
@@ -104,14 +127,14 @@ export const Navbar: React.FC<NavbarProps> = ({
         }`}
       >
         <span className={`w-1.5 h-1.5 rounded-full ${backendOnline ? 'bg-[#356B2B]' : 'bg-neutral-400'}`} />
-        {farmerProfile ? currentLangObj.nativeName : 'English'}
+        {currentLangObj.nativeName}
       </span>
     </span>
   );
 
   return (
-    <header className="relative z-40 w-full px-4 sm:px-8 pt-4 sm:pt-6">
-      <div className="max-w-6xl mx-auto">
+    <header className={`relative z-40 w-full px-4 sm:px-8 ${compact ? 'pt-3 pb-2' : 'pt-4 sm:pt-6'}`}>
+      <div className={compact ? 'max-w-7xl mx-auto' : 'max-w-6xl mx-auto'}>
         <CardNav
           logo={brandLogo}
           logoAlt="FieldShift Home"
@@ -119,14 +142,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           items={navItems}
           cta={{
             label: firstName ? `${currentLangObj.greeting}, ${firstName}` : copy.nav.farmerLogin,
-            onClick: () => (farmerProfile ? onOpenDashboard() : onOpenLogin()),
+            onClick: () => (farmerProfile ? (currentView === 'dashboard' ? onOpenLogin() : onOpenDashboard()) : onOpenLogin()),
           }}
           theme="light"
           surface="glass"
           accentColor="#356B2B"
           cardEffect="rise"
           openOn="click"
-          maxWidth={1120}
+          maxWidth={compact ? 1280 : 1120}
           cardHeight={172}
           onLinkClick={handleLinkClick}
         />
@@ -176,7 +199,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <span className="truncate">{z.area}</span>
                       </span>
                       <span className="text-[11px] text-[#2E5D25] font-medium shrink-0">
-                        {z.city}
+                        {z.city} {z.has_persisted_run ? '· Synced' : ''}
                       </span>
                     </button>
                   ))}

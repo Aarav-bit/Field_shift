@@ -11,6 +11,7 @@ import {
   Coins,
   Cpu,
   Droplets,
+  Globe,
   History,
   Info,
   Layers,
@@ -48,7 +49,6 @@ import { FARMER_COPY, FarmerLang, FarmerProfile, LANGUAGE_OPTIONS } from '../i18
 import { BlurText } from './reactbits/BlurText';
 import { BrandLogo } from './BrandLogo';
 import GlideSelect from './reactbits/GlideSelect';
-import { LanguageMenu } from './LanguageMenu';
 import { Magnet } from './reactbits/Magnet';
 import { ShinyText } from './reactbits/ShinyText';
 import { SpotlightCard } from './reactbits/SpotlightCard';
@@ -386,7 +386,28 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {onChangeLang && <LanguageMenu lang={lang} onChangeLang={onChangeLang} />}
+            {onChangeLang && (
+              <div className="flex items-center gap-1 flex-wrap mr-1">
+                <Globe className="w-4 h-4 text-[#356B2B] mr-1 hidden sm:inline" />
+                {LANGUAGE_OPTIONS.map((opt) => {
+                  const active = opt.code === lang;
+                  return (
+                    <button
+                      key={opt.code}
+                      type="button"
+                      onClick={() => onChangeLang(opt.code)}
+                      className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                        active
+                          ? 'bg-[#356B2B] text-white shadow-sm'
+                          : 'bg-neutral-100 text-neutral-700 hover:bg-[#EEF4EC]'
+                      }`}
+                    >
+                      {opt.nativeName}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <button
               type="button"
@@ -431,7 +452,10 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
             <div className="flex flex-wrap items-center gap-2.5">
               <GlideSelect
                 ariaLabel="Select Zone 1 City"
-                options={cityNames}
+                options={cityNames.map((city) => {
+                  const info = cities.find((c) => c.city === city);
+                  return info ? { value: city, label: city, tag: `${info.areas_count}` } : city;
+                })}
                 value={selectedCity}
                 onChange={handleCityChange}
                 surfaceColor="#ffffff"
@@ -448,6 +472,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                 options={areasInCity.map((z) => ({
                   value: z.zone_id,
                   label: z.area,
+                  tag: z.has_persisted_run ? 'Synced' : undefined,
                 }))}
                 value={selectedZoneId}
                 onChange={(val) => onSelectZone(val)}
@@ -1217,7 +1242,7 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                         </div>
                       ) : (
                         <div className="rounded-2xl bg-neutral-50 border border-neutral-200 p-6 text-center text-xs text-neutral-500">
-                          Click <strong>Execute Workflow</strong> to generate or load the AI crop advisory and GDACS/EONET hazard audit for this area.
+                          Click <strong>Execute Workflow</strong> to generate or load the Ollama advisory and GDACS/EONET hazard audit for this area.
                         </div>
                       )}
                     </div>
@@ -1343,9 +1368,15 @@ export const RotationExplorer: React.FC<RotationExplorerProps> = ({
                       ? `Last multi-agent run: ${(workflowStatus.total_duration_ms / 1000).toFixed(1)}s`
                       : 'Powered by FieldShift FastAPI + SQLite + RF/DT'}
                   </span>
-                  <span className="font-medium text-neutral-500">
-                    Zone 1 · Western Uttar Pradesh
-                  </span>
+                  <a
+                    href="https://www.spaceappschallenge.org/2026/challenges/adapting-farms-with-nasa-data/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 font-semibold text-neutral-800 hover:text-[#356B2B]"
+                  >
+                    Official NASA Challenge Brief
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </a>
                 </div>
               </div>
             </div>

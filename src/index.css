@@ -2,7 +2,7 @@
 
 @layer base {
   html {
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
   }
 
   body {
@@ -52,10 +52,10 @@
 
 @keyframes fieldshift-float {
   0%, 100% {
-    transform: translateY(0px) scale(1) rotate(0deg);
+    transform: translateY(0px) rotate(0deg);
   }
   50% {
-    transform: translateY(-7px) scale(1.018) rotate(1.2deg);
+    transform: translateY(-6px) rotate(1.5deg);
   }
 }
 
@@ -95,7 +95,7 @@
 
 .fieldshift-bar {
   transform-origin: left center;
-  animation: fieldshift-bar 3.6s linear forwards;
+  animation: fieldshift-bar 2.6s linear forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

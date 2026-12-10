@@ -285,7 +285,27 @@ def check_and_sync_sentinel2(zone_id: str, bbox: list[float]) -> dict[str, Any]:
                 "grids": json.loads(hm.grids_json),
             }
 
-    fresh = fetch_sentinel2_parcel_grid(bbox)
-    fresh["sync_action"] = "new_pass_ingested" if hm else "initial_pass_ingested"
-    fresh["latency_ms"] = round((time.perf_counter() - t0) * 1000, 1)
-    return fresh
+    try:
+        fresh = fetch_sentinel2_parcel_grid(bbox)
+        fresh["sync_action"] = "new_pass_ingested" if hm else "initial_pass_ingested"
+        fresh["latency_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+        return fresh
+    except Exception:
+        if hm is not None:
+            summary = json.loads(hm.summary_json)
+            if summary.get("reproj_version") == REPROJ_VERSION:
+                return {
+                    "source": "SQLite DB Verified (EPSG:3857 Sentinel-2 cached fallback)",
+                    "status": "ok",
+                    "sync_action": "db_fallback_stac_unreachable",
+                    "projection": "EPSG:3857",
+                    "reproj_version": REPROJ_VERSION,
+                    "cached": True,
+                    "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+                    "scene_id": hm.scene_id,
+                    "scene_datetime": hm.scene_datetime,
+                    "grid_shape": json.loads(hm.grid_shape_json),
+                    "summary": summary,
+                    "grids": json.loads(hm.grids_json),
+                }
+        raise

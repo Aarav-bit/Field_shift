@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Satellite, Sprout, CheckCircle2 } from 'lucide-react';
+import { X, Satellite, ExternalLink, Sprout, CheckCircle2 } from 'lucide-react';
 import { NASA_DATASETS } from '../data/nasaChallengeData';
 
 interface ChallengeModalProps {
@@ -35,12 +35,12 @@ export const ChallengeModal: React.FC<ChallengeModalProps> = ({
           <div>
             <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#B6CE9F] mb-2">
               <Satellite className="w-3.5 h-3.5" />
-              FieldShift Agronomy Engine
+              2026 NASA International Space Apps Challenge
             </div>
             <h3 className="text-xl sm:text-2xl font-bold tracking-tight">
               {activeDataset
                 ? `${activeDataset.name} — ${activeDataset.mission}`
-                : 'FieldShift: Smart Crop Rotation & Irrigation Advisor'}
+                : 'Field Shift: Adapting Farms with NASA Data'}
             </h3>
           </div>
           <button
@@ -91,7 +91,7 @@ export const ChallengeModal: React.FC<ChallengeModalProps> = ({
                     onClick={() => onSelectDataset(null)}
                     className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#EEF4EC] text-[#2A5622] hover:bg-[#DFEBD9] cursor-pointer"
                   >
-                    Project Overview
+                    Full Challenge Brief
                   </button>
                 </div>
               </div>
@@ -139,13 +139,15 @@ export const ChallengeModal: React.FC<ChallengeModalProps> = ({
               Open Dashboard
             </button>
 
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-xs font-semibold text-neutral-500 hover:text-neutral-900 cursor-pointer"
+            <a
+              href="https://www.spaceappschallenge.org/2026/challenges/adapting-farms-with-nasa-data/"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-600 hover:text-neutral-950"
             >
-              Close
-            </button>
+              spaceappschallenge.org
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
           </div>
         </div>
       </div>

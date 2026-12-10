@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Hero } from './components/Hero';
-import { ChallengeModal } from './components/ChallengeModal';
-import { Footer } from './components/Footer';
-import { RotationExplorer } from './components/RotationExplorer';
+import { FarmerDashboard } from './components/FarmerDashboard';
 import { FarmerLoginPage } from './components/FarmerLoginPage';
+import { LeftSidebarNav } from './components/LeftSidebarNav';
 import {
   BackendPriority,
   CitySummary,
-  HealthResponse,
   ZoneSummary,
   fieldshiftApi,
 } from './api/fieldshiftApi';
@@ -29,7 +27,7 @@ function purgeLegacyClientPii(): void {
 function readStoredLang(): FarmerLang {
   try {
     const stored = localStorage.getItem(LANG_STORAGE_KEY) as FarmerLang | null;
-    if (stored && ['en', 'hi', 'bn'].includes(stored)) return stored;
+    if (stored && ['en', 'hi', 'pa', 'mr'].includes(stored)) return stored;
   } catch {
     // Ignore storage errors
   }
@@ -42,13 +40,9 @@ export function App() {
     if (window.location.hash === '#login') return 'login';
     return 'home';
   });
-  const [lang, setLang] = useState<FarmerLang>('en');
+  const [lang, setLang] = useState<FarmerLang>(() => readStoredLang());
   const [farmerProfile, setFarmerProfile] = useState<FarmerProfile | null>(null);
 
-  const [modalOpen, setModalOpen] = useState(false);
-  const [activeDatasetId, setActiveDatasetId] = useState<string | null>(null);
-
-  const [health, setHealth] = useState<HealthResponse | null>(null);
   const [cities, setCities] = useState<CitySummary[]>([]);
   const [zones, setZones] = useState<ZoneSummary[]>([]);
   const [selectedZoneId, setSelectedZoneId] = useState<string>('FRM_MRT_DAURALA_01');
@@ -63,6 +57,14 @@ export function App() {
       // Ignore storage errors
     }
   };
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title =
+      lang === 'hi'
+        ? 'FieldShift — किसानों के लिए उपग्रह और मौसम सलाह'
+        : 'FieldShift — Adapting Farms with NASA Space Data';
+  }, [lang]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -84,14 +86,13 @@ export function App() {
 
     async function bootstrapBackend() {
       try {
-        const [h, c, z, session] = await Promise.all([
+        const [, c, z, session] = await Promise.all([
           fieldshiftApi.getHealth(),
           fieldshiftApi.getCities(),
           fieldshiftApi.getZones(),
           fieldshiftApi.getAuthSession().catch(() => null),
         ]);
         if (!active) return;
-        setHealth(h);
         setCities(c.cities);
         setZones(z.zones);
         setBackendOnline(true);
@@ -99,8 +100,6 @@ export function App() {
         const sessionZoneId = session?.authenticated && session.zone_id ? session.zone_id : null;
         if (session?.authenticated && session.display_name && sessionZoneId) {
           const zObj = z.zones.find((item) => item.zone_id === sessionZoneId);
-          const restoredLang = readStoredLang();
-          setLang(restoredLang);
           setFarmerProfile({
             name: session.display_name,
             phone: '',
@@ -111,7 +110,7 @@ export function App() {
             irrigationType: '',
             currentCrop: zObj?.current_rotation ?? 'Sugarcane / Wheat',
             priority: session.priority ?? 'save_water',
-            language: restoredLang,
+            language: readStoredLang(),
             savedAt: new Date().toISOString(),
           });
           setPreferredPriority(session.priority ?? 'save_water');
@@ -150,9 +149,6 @@ export function App() {
   };
 
   const goToHome = () => {
-    if (!farmerProfile) {
-      setLang('en');
-    }
     window.history.replaceState(null, '', '#hero');
     setPageView('home');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -197,20 +193,9 @@ export function App() {
   const handleSignOut = () => {
     setFarmerProfile(null);
     setPreferredPriority('auto');
-    setLang('en');
-    try {
-      localStorage.removeItem(LANG_STORAGE_KEY);
-    } catch {
-      // Ignore storage errors
-    }
     purgeLegacyClientPii();
     void fieldshiftApi.logoutSession().catch(() => undefined);
     goToHome();
-  };
-
-  const handleOpenBriefModal = () => {
-    setActiveDatasetId(null);
-    setModalOpen(true);
   };
 
   if (pageView === 'login') {
@@ -231,56 +216,44 @@ export function App() {
 
   if (pageView === 'dashboard') {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F6F9F6] text-neutral-950">
-        <main className="flex-1">
-          <RotationExplorer
-            cities={cities}
-            zones={zones}
-            selectedZoneId={selectedZoneId}
-            onSelectZone={setSelectedZoneId}
-            backendOnline={backendOnline}
-            lang={lang}
-            onChangeLang={handleChangeLang}
-            farmerProfile={farmerProfile}
-            preferredPriority={preferredPriority}
-            onOpenLogin={openLoginPage}
-            onOpenHome={goToHome}
-            onSignOut={handleSignOut}
-          />
-        </main>
-      </div>
+      <FarmerDashboard
+        cities={cities}
+        zones={zones}
+        selectedZoneId={selectedZoneId}
+        onSelectZone={setSelectedZoneId}
+        backendOnline={backendOnline}
+        lang={lang}
+        onChangeLang={handleChangeLang}
+        farmerProfile={farmerProfile}
+        preferredPriority={preferredPriority}
+        onOpenLogin={openLoginPage}
+        onOpenHome={goToHome}
+      />
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#101A10] text-white">
-      <main className="flex-1">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-[#1D2818] text-white lg:pl-[60px]">
+      <LeftSidebarNav
+        fixedOnDesktop
+        currentView="home"
+        lang={lang}
+        backendOnline={backendOnline}
+        farmerProfile={farmerProfile}
+        onNavigateHome={goToHome}
+        onNavigateDashboard={openDashboardOrLogin}
+        onChangeLang={handleChangeLang}
+        onOpenProfile={openLoginPage}
+      />
+
+      <main className="flex-1 min-h-0 flex flex-col">
         <Hero
-          health={health}
-          zones={zones}
-          backendOnline={backendOnline}
           lang={lang}
-          onChangeLang={handleChangeLang}
           farmerProfile={farmerProfile}
           onOpenLogin={openLoginPage}
           onOpenDashboard={openDashboardOrLogin}
-          onOpenBriefModal={handleOpenBriefModal}
-          onSelectZone={(zoneId) => {
-            setSelectedZoneId(zoneId);
-            openDashboardOrLogin();
-          }}
         />
       </main>
-
-      <Footer onOpenDashboard={openDashboardOrLogin} />
-
-      <ChallengeModal
-        isOpen={modalOpen}
-        activeDatasetId={activeDatasetId}
-        onClose={() => setModalOpen(false)}
-        onSelectDataset={setActiveDatasetId}
-        onOpenDashboard={openDashboardOrLogin}
-      />
     </div>
   );
 }

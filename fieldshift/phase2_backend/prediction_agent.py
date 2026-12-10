@@ -214,17 +214,19 @@ class PredictionAgent:
         root_m = float(merged["nasa_rootzone_soil_moisture_0_100cm"])
         est_cwsi = round(max(0.0, min(1.0, 1.0 - root_m)), 3)
 
+        s2_bsi_raw = agent1_payload.get("sentinel2_bsi")
         flags = {
             "terminal_heat_ge_35C": tmax >= 35.0,
             "extreme_heatwave_ge_40C": tmax >= 40.0,
             "frost_risk_le_4C": tmin <= 4.0,
             "rootzone_drought": root_m <= 0.39,
             "high_vpd_stress": vpd >= 2.0,
-            "bare_soil_detected": float(agent1_payload.get("sentinel2_bsi", 0.0)) > 0.12,
+            "bare_soil_detected": float(s2_bsi_raw if s2_bsi_raw is not None else 0.0) > 0.12,
         }
 
         baseline_ndvi = float(baseline["nasa_modis_ndvi_250m"])
-        live_ndvi = float(agent1_payload.get("sentinel2_ndvi", baseline_ndvi))
+        s2_ndvi_raw = agent1_payload.get("sentinel2_ndvi")
+        live_ndvi = float(s2_ndvi_raw if s2_ndvi_raw is not None else baseline_ndvi)
         ndvi_anomaly = round(live_ndvi - baseline_ndvi, 3)
         ndvi_status = (
             "Below 5-year normal (stressed/bare)"
