@@ -89,3 +89,32 @@ def test_gemini_failure_falls_back_without_exposing_key():
     assert res["status"] == "degraded"
     assert res["mode"] == "deterministic_fallback"
     assert "AIza-secret-should-not-leak" not in json.dumps(res)
+
+
+def test_gemini_http_error_surfaces_status_without_leaking_key():
+    import requests as req_lib
+
+    agent = OllamaAgronomistAgent()
+    parcel, s2, soil, pred, rot = _sample_inputs()
+
+    fake_resp = MagicMock()
+    fake_resp.status_code = 400
+    fake_resp.json.return_value = {
+        "error": {
+            "status": "INVALID_ARGUMENT",
+            "message": "API key AIzaSecretKey123456 is not valid.",
+        }
+    }
+    http_err = req_lib.HTTPError("400 Client Error", response=fake_resp)
+
+    with (
+        patch.object(settings, "gemini_api_key", "AIzaSecretKey123456"),
+        patch.object(settings, "gemini_model", "gemini-2.5-flash"),
+        patch("phase2_backend.ollama_advisor.requests.post", side_effect=http_err),
+    ):
+        res = agent.synthesize(parcel, s2, soil, pred, rot, {"show_hazard_banner": False})
+
+    assert res["status"] == "degraded"
+    assert "HTTP 400" in res["error"]
+    assert "INVALID_ARGUMENT" in res["error"]
+    assert "AIzaSecretKey123456" not in res["error"]

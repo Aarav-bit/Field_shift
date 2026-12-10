@@ -132,12 +132,30 @@ class OllamaAgronomistAgent:
                 "status": "degraded",
                 "mode": "deterministic_fallback",
                 "model": active_model,
-                "error": f"LLM advisory unavailable ({type(exc).__name__})",
+                "error": self._safe_error_summary(exc),
                 "latency_ms": elapsed_ms,
                 "show_hazard_banner": show_hazard,
                 "advisory": fallback,
                 "grounded_facts": grounded_context,
             }
+
+    @staticmethod
+    def _safe_error_summary(exc: Exception) -> str:
+        if isinstance(exc, requests.HTTPError) and exc.response is not None:
+            status_code = exc.response.status_code
+            reason = ""
+            try:
+                err_obj = (exc.response.json() or {}).get("error") or {}
+                err_status = str(err_obj.get("status") or "").strip()
+                err_msg = str(err_obj.get("message") or "").strip()
+                combined = f"{err_status}: {err_msg}".strip(": ")
+                # Never allow an API key string into error logs or responses
+                reason = re.sub(r"AIza[0-9A-Za-z_-]+", "[REDACTED]", combined)[:180]
+            except Exception:
+                reason = ""
+            detail = f"HTTP {status_code}" + (f" · {reason}" if reason else "")
+            return f"LLM advisory unavailable ({detail})"
+        return f"LLM advisory unavailable ({type(exc).__name__})"
 
     @staticmethod
     def _call_gemini(prompt: str) -> dict[str, Any]:
