@@ -65,9 +65,11 @@ def _parse_iso_utc(raw: str | None) -> datetime | None:
         return None
 
 
-def _get_json_bounded(url: str, params: dict[str, Any], timeout: int = 7) -> dict[str, Any]:
+def _get_json_bounded(
+    url: str, params: dict[str, Any], timeout: int = 7, attempts: int = 2
+) -> dict[str, Any]:
     last_exc: Exception | None = None
-    for attempt in range(2):
+    for attempt in range(max(1, attempts)):
         try:
             resp = requests.get(url, params=params, timeout=timeout)
             resp.raise_for_status()
@@ -76,7 +78,7 @@ def _get_json_bounded(url: str, params: dict[str, Any], timeout: int = 7) -> dic
             return resp.json()
         except Exception as exc:
             last_exc = exc
-            if attempt == 0:
+            if attempt + 1 < attempts:
                 time.sleep(0.4)
     assert last_exc is not None
     raise last_exc
@@ -86,7 +88,8 @@ def _get_global_disaster_feeds() -> dict[str, Any]:
     """Fetch GDACS & NASA EONET concurrently with a 15-min thread-safe TTL cache."""
     now_mono = time.monotonic()
     with _FEED_LOCK:
-        if now_mono - _FEED_CACHE["ts"] < FEED_TTL_SECONDS and _FEED_CACHE["feeds_checked"]:
+        ttl = 60.0 if _FEED_CACHE["errors"] else FEED_TTL_SECONDS
+        if now_mono - _FEED_CACHE["ts"] < ttl and _FEED_CACHE["feeds_checked"]:
             return {
                 "gdacs_features": _FEED_CACHE["gdacs_features"],
                 "eonet_events": _FEED_CACHE["eonet_events"],
@@ -102,10 +105,10 @@ def _get_global_disaster_feeds() -> dict[str, Any]:
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         f_gdacs = pool.submit(
-            _get_json_bounded, GDACS_URL, {"eventlist": "TC,FL,DR,WF,EQ", "iscurrent": "true"}, 7
+            _get_json_bounded, GDACS_URL, {"eventlist": "TC,FL,DR,WF,EQ", "iscurrent": "true"}, 3, 1
         )
         f_eonet = pool.submit(
-            _get_json_bounded, EONET_URL, {"status": "open", "days": 7, "limit": 50}, 7
+            _get_json_bounded, EONET_URL, {"status": "open", "days": 7, "limit": 50}, 7, 2
         )
         try:
             gdacs_feats = f_gdacs.result().get("features", [])
@@ -349,7 +352,7 @@ class MainSupervisorAgent:
             anomalies.append(
                 f"HIGH SEVERITY HAZARD ({top_ev['provider']}): {top_ev['title']} at {top_ev['distance_km']} km — {top_ev['advice']}"
             )
-        if hazard_report.get("feed_errors"):
+        if hazard_report.get("status") == "degraded" and hazard_report.get("feed_errors"):
             anomalies.extend(hazard_report["feed_errors"])
 
         if error_nodes:
@@ -361,7 +364,7 @@ class MainSupervisorAgent:
 
         return {
             "agent": "Main Agent — Supervisor & Verified Hazard Radar",
-            "status": "error" if error_nodes else ("degraded" if hazard_report.get("feed_errors") else "ok"),
+            "status": "error" if error_nodes else ("degraded" if hazard_report.get("status") == "degraded" else "ok"),
             "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
             "overall_integrity": overall,
             "error_nodes": error_nodes,

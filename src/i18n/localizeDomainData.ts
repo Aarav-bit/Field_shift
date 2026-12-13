@@ -432,8 +432,24 @@ export function localizeCropRotation(rotation: string, lang: FarmerLang): string
   return out;
 }
 
+const STRESS_DRIVER_EN: Record<string, string> = {
+  'Crop Ripening Phenology': 'Crop is ripening',
+  'Extreme Heat & Soil Moisture Deficit': 'Strong heat and dry soil',
+  'High Temperature (>35C)': 'Very hot weather (>35°C)',
+  'Inter-Season Transition': 'Between crop seasons',
+  'None (Optimal Agro-Environment)': 'Healthy weather & soil',
+  'Normal Seasonal Growth': 'Normal healthy growth',
+  'Root-Zone Soil Drought': 'Soil is getting dry',
+};
+
+const IRRIGATION_URGENCY_EN: Record<string, string> = {
+  'High (Schedule Supplemental Irrigation)': 'Water soon — soil is dry',
+  'Moderate (Monitor Root-Zone Moisture)': 'Check field moisture soon',
+  'Low (Root-Zone Moisture Adequate)': 'Soil has enough water',
+};
+
 export function localizeStressDriver(driver: string, lang: FarmerLang): string {
-  if (lang !== 'hi') return driver;
+  if (lang !== 'hi') return STRESS_DRIVER_EN[driver] ?? driver;
   return STRESS_DRIVER_HI[driver] ?? driver;
 }
 
@@ -449,7 +465,14 @@ export function localizeFieldState(state: string, lang: FarmerLang): string {
 }
 
 export function localizeIrrigationUrgency(urgency: string, lang: FarmerLang): string {
-  if (lang !== 'hi') return urgency;
+  if (lang !== 'hi') {
+    if (IRRIGATION_URGENCY_EN[urgency]) return IRRIGATION_URGENCY_EN[urgency];
+    const lower = urgency.toLowerCase();
+    if (lower.includes('high')) return 'Water soon — soil is dry';
+    if (lower.includes('moderate')) return 'Check field moisture soon';
+    if (lower.includes('low')) return 'Soil has enough water';
+    return urgency;
+  }
   if (IRRIGATION_URGENCY_HI[urgency]) return IRRIGATION_URGENCY_HI[urgency];
   const lower = urgency.toLowerCase();
   if (lower.includes('high')) return 'अधिक (शीघ्र सिंचाई करें)';
@@ -491,30 +514,48 @@ export function localizePriorityName(prio: BackendPriority | 'auto', lang: Farme
 
 export function localizeHeadlineSummary(
   lang: FarmerLang,
-  fallbackEnglish: string,
+  _fallbackEnglish: string,
   params: {
     city: string;
     currentCrop: string;
     prediction: Agent2PredictionOutput | null;
     rotations: ZoneRotationsResponse | null;
+    wetnessPct?: number | null;
   }
 ): string {
-  if (lang !== 'hi') return fallbackEnglish;
-  const cityHi = localizeCity(params.city, 'hi');
-  const cropHi = localizeCropRotation(params.currentCrop, 'hi');
   const status = params.rotations?.farmer_verdict?.suitability_status;
   const driver = params.prediction?.stress_diagnosis?.predicted_driver;
+  const moistureNoteEn =
+    params.wetnessPct != null ? ` Soil moisture is ${params.wetnessPct}%.` : '';
+
+  if (lang !== 'hi') {
+    if (status === 'NOT IDEAL' && driver) {
+      return `Your ${params.currentCrop} crop in ${params.city} faces "${localizeStressDriver(driver, 'en')}".${moistureNoteEn} Consider a water-saving crop next season.`;
+    }
+    if (status === 'MODERATE RISK' && driver) {
+      return `Your ${params.currentCrop} crop in ${params.city} shows "${localizeStressDriver(driver, 'en')}".${moistureNoteEn} Keep an eye on watering.`;
+    }
+    if (params.prediction || params.rotations) {
+      const driverText = driver ? localizeStressDriver(driver, 'en').toLowerCase() : 'steady growth';
+      return `Your ${params.currentCrop} field in ${params.city} shows ${driverText}.${moistureNoteEn} Check the weakest corner and compare next-season crops below.`;
+    }
+    return `Select your village area or click "Refresh Check" to see simple soil moisture and crop advice for ${params.city}.`;
+  }
+  const cityHi = localizeCity(params.city, 'hi');
+  const cropHi = localizeCropRotation(params.currentCrop, 'hi');
+  const moistureNoteHi =
+    params.wetnessPct != null ? ` मिट्टी की नमी ${params.wetnessPct}% है।` : '';
 
   if (status === 'NOT IDEAL' && driver) {
-    return `${cityHi} में अभी ${cropHi} पर '${localizeStressDriver(driver, 'hi')}' का जोखिम अधिक है; पानी बचाने के लिए कम सिंचाई वाला फसल चक्र चुनें।`;
+    return `${cityHi} में अभी ${cropHi} पर '${localizeStressDriver(driver, 'hi')}' का असर है।${moistureNoteHi} पानी बचाने के लिए अगली फसल बदलना बेहतर रहेगा।`;
   }
   if (status === 'MODERATE RISK' && driver) {
-    return `${cityHi} में ${cropHi} पर '${localizeStressDriver(driver, 'hi')}' का असर है। सिंचाई पर ध्यान दें या मजबूत फसल चक्र अपनाएं।`;
+    return `${cityHi} में ${cropHi} पर '${localizeStressDriver(driver, 'hi')}' दिख रहा है।${moistureNoteHi} सिंचाई पर ध्यान दें।`;
   }
-  if (params.rotations) {
-    return `${cityHi} में ${cropHi} वर्तमान मौसम के अनुकूल है, हालांकि पानी बचाने या मिट्टी की ताकत बढ़ाने के लिए वैकल्पिक फसल चक्र बेहतर हो सकते हैं।`;
+  if (params.prediction || params.rotations) {
+    return `${cityHi} में ${cropHi} की स्थिति सामान्य है।${moistureNoteHi} कमजोर कोने की जांच करें और नीचे अगली फसल के विकल्प देखें।`;
   }
-  return 'ताज़ा NASA नमी, मौसम और फसल चक्र सलाह देखने के लिए ज़ोन 1 का क्षेत्र चुनें या लाइव जांच चलाएं।';
+  return 'ताज़ा मिट्टी नमी, मौसम और अगली फसल की आसान सलाह देखने के लिए गाँव चुनें या "ताज़ा जांच" दबाएं।';
 }
 
 export function localizeQuadrantAction(
@@ -526,7 +567,19 @@ export function localizeQuadrantAction(
     bestAltCrop?: string;
   }
 ): string | undefined {
-  if (lang !== 'hi') return fallbackEnglish;
+  if (lang !== 'hi') {
+    const firstCrop = params.currentCrop.split('/')[0]?.trim() || params.currentCrop;
+    if (params.weakestZone) {
+      const altNote = params.bestAltCrop
+        ? ` Next season, try ${params.bestAltCrop}.`
+        : '';
+      return `Check the ${params.weakestZone} corner of your ${firstCrop} field first — it looks weakest.${altNote}`;
+    }
+    if (params.bestAltCrop) {
+      return `For your next season, ${params.bestAltCrop} is a strong and balanced choice.`;
+    }
+    return fallbackEnglish;
+  }
   const weakHi = params.weakestZone ? localizeCornerName(params.weakestZone, 'hi') : null;
   const firstCrop = localizeCropRotation(params.currentCrop.split('/')[0]?.trim() || params.currentCrop, 'hi');
   if (weakHi) {

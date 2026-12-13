@@ -2,13 +2,12 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
-  CheckSquare,
+  CheckCircle2,
   CloudRain,
   Crosshair,
   Droplets,
   Layers,
   Loader2,
-  Map as MapIcon,
   Maximize2,
   Minimize2,
   Minus,
@@ -17,7 +16,6 @@ import {
   Search,
   ShieldCheck,
   Sprout,
-  Square,
   Sun,
   ThermometerSun,
   Wind,
@@ -46,10 +44,8 @@ import {
   localizeCornerName,
   localizeCropRotation,
   localizeFieldState,
-  localizeHeadlineSummary,
   localizeIrrigationUrgency,
   localizePriorityName,
-  localizeQuadrantAction,
   localizeRotationReason,
   localizeSoilTexture,
   localizeStressDriver,
@@ -122,19 +118,24 @@ function classifyPixel(mode: LayerMode, val: number, d: FarmerCopy['dashboard'])
 }
 
 function stressBandLabel(score: number | null, d: FarmerCopy['dashboard']): { text: string; colorClass: string } {
-  if (score === null) return { text: d.stressPending, colorClass: 'text-white/55' };
-  if (score < 30) return { text: d.stressLow, colorClass: 'text-[#84D16A]' };
-  if (score < 60) return { text: d.stressMedium, colorClass: 'text-[#EAB34B]' };
-  return { text: d.stressHigh, colorClass: 'text-[#EF6B5B]' };
+  if (score === null) return { text: d.stressPending, colorClass: 'text-neutral-500' };
+  if (score < 30) return { text: d.stressLow, colorClass: 'text-emerald-700' };
+  if (score < 60) return { text: d.stressMedium, colorClass: 'text-amber-700' };
+  return { text: d.stressHigh, colorClass: 'text-red-700' };
 }
 
 function getSegmentColor(fillRatio: number, segIdx: number, totalSegs: number): string {
   const segPos = (segIdx + 0.5) / totalSegs;
-  if (segPos > fillRatio) return 'rgba(255,255,255,0.14)';
-  if (segPos < 0.45) return '#67C25A';
-  if (segPos < 0.78) return '#D99E38';
-  return '#DC5848';
+  if (segPos > fillRatio) return '#E5E7EB';
+  if (segPos < 0.45) return '#275A2B';
+  if (segPos < 0.78) return '#D97706';
+  return '#DC2626';
 }
+
+const CARD_SURFACE =
+  'rounded-2xl bg-white border border-neutral-200/90 shadow-xs';
+const SUBCARD_SURFACE =
+  'rounded-xl bg-neutral-50/80 border border-neutral-200/80';
 
 export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
   cities,
@@ -159,12 +160,9 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
   const [opacity, setOpacity] = useState<number>(64);
   const [zoomLevel, setZoomLevel] = useState<number>(1);
   const [selectedCorner, setSelectedCorner] = useState<CornerId>('FIELD');
-  const [popoverOpen, setPopoverOpen] = useState<boolean>(true);
-  const [layerStripOpen, setLayerStripOpen] = useState<boolean>(true);
   const [hoverText, setHoverText] = useState<string | null>(null);
   const [imgError, setImgError] = useState<boolean>(false);
   const [expandedMap, setExpandedMap] = useState<boolean>(false);
-  const [checkedByZone, setCheckedByZone] = useState<Record<string, Record<number, boolean>>>({});
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pollRef = useRef<number | null>(null);
@@ -596,10 +594,19 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
     const rIdx = Math.max(0, Math.min(rows - 1, Math.floor(((e.clientY - rect.top) / rect.height) * rows)));
     const val = activeRaster.matrix[rIdx][cIdx];
     if (val === null || val === undefined) {
-      setHoverText(`${layerMode.toUpperCase()}: ${d.cloudMask} (${rIdx}, ${cIdx})`);
+      setHoverText(`${activeRaster.label}: ${d.cloudMask}`);
       return;
     }
-    setHoverText(`${layerMode.toUpperCase()} ${Number(val).toFixed(3)} · ${classifyPixel(layerMode, val, d)}`);
+    if (layerMode === 'ndvi') {
+      const greenPct = Math.round(Math.max(0, Math.min(1, val)) * 100);
+      setHoverText(`${classifyPixel(layerMode, val, d)} (${greenPct}% ${d.greennessWord})`);
+      return;
+    }
+    if (layerMode === 'dem') {
+      setHoverText(`${d.elevationM}: ${Math.round(val)} m`);
+      return;
+    }
+    setHoverText(`${activeRaster.label}: ${classifyPixel(layerMode, val, d)}`);
   };
 
   // Real derived metrics anchored cleanly to Today
@@ -655,7 +662,6 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
         : null;
   const stressMeta = stressBandLabel(stressIndex, d);
 
-  const meanNdvi = heatmap?.summary?.mean_ndvi ?? prediction?.ndvi_5yr_anomaly?.live_ndvi ?? null;
   const fieldStateText = localizeFieldState(
     heatmap?.summary?.detected_field_state ?? 'Active Monitoring',
     lang
@@ -666,10 +672,6 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
     soilgrids?.rootzone_15_30cm?.soil_organic_carbon_g_kg ??
     soilgrids?.surface_0_5cm?.soil_organic_carbon_g_kg ??
     null;
-
-  const minElev = heatmap?.elevation?.min_elevation_m ?? demTerrain?.min_elevation_m;
-  const maxElev = heatmap?.elevation?.max_elevation_m ?? demTerrain?.max_elevation_m;
-  const reliefDrop = heatmap?.elevation?.relief_drop_m ?? demTerrain?.relief_drop_m ?? null;
   const slopeDeg = demTerrain?.mean_slope_deg ?? null;
 
   const rankedCrops = rotations?.ranked_4_rotations ?? [];
@@ -684,45 +686,58 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
   const highHazardAlert =
     mainAudit?.nearby_hazards?.show_hazard_banner || advisory?.show_hazard_banner;
 
-  const checklistRows = useMemo(() => {
-    if (lang !== 'hi' && advisory?.advisory?.immediate_farmer_checklist?.length) {
-      return advisory.advisory.immediate_farmer_checklist.slice(0, 3).map((txt, idx) => ({
-        icon: idx === 0 ? 'water' : idx === 1 ? 'soil' : 'plan',
-        text: txt,
-        tag: idx === 0 ? d.priorityTag : idx === 1 ? d.cornerCareTag : d.advisoryTag,
-      }));
-    }
-    const weakestCorner = prediction?.parcel_quadrant_diagnostics?.weakest_zone;
-    const weakestLabel = weakestCorner ? localizeCornerName(weakestCorner, lang) : '';
-    const bestCropLabel = bestSwitch ? localizeCropRotation(bestSwitch.crop_rotation, lang) : '';
-    return [
-      {
-        icon: 'water',
-        text:
-          wetnessPct != null && wetnessPct < 45
-            ? `${d.scheduleIrrigationPrefix} (${wetnessPct}% ${d.nasaMoistureSuffix})`
-            : d.monitorMoistureTask,
-        tag: latestTelemetry?.date.slice(5) ?? d.todayTag,
-      },
-      {
-        icon: 'soil',
-        text: weakestLabel
-          ? `${d.inspectPrefix} ${weakestLabel} ${d.cornerStressSuffix}`
-          : d.inspectWeakestFallback,
-        tag: d.scan10mTag,
-      },
-      {
-        icon: 'plan',
-        text: bestCropLabel
-          ? `${d.reviewPrefix} ${bestCropLabel}${d.cropSwitchSuffix ? ` ${d.cropSwitchSuffix}` : ''}`
-          : d.compareRotationsFallback,
-        tag: d.planTag,
-      },
-    ];
-  }, [lang, advisory, wetnessPct, latestTelemetry, prediction, bestSwitch, d]);
+  const soilTrendRecords = useMemo(() => {
+    const withMoisture = telemetry.filter((r) => r.rootzone_wetness != null && r.date <= todayIso);
+    if (withMoisture.length >= 2) return withMoisture.slice(-14);
+    const upToToday = telemetry.filter((r) => r.date <= todayIso);
+    if (upToToday.length >= 2) return upToToday.slice(-14);
+    return telemetry.slice(-14);
+  }, [telemetry, todayIso]);
+
+  const soilChart = useMemo(() => {
+    if (soilTrendRecords.length === 0) return null;
+    const w = 620;
+    const h = 200;
+    const padL = 44;
+    const padR = 16;
+    const padT = 16;
+    const padB = 30;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    const pts = soilTrendRecords.map((r, i) => {
+      const pct = Math.max(
+        0,
+        Math.min(100, Math.round((r.rootzone_wetness ?? 0.45) * 100))
+      );
+      const x =
+        soilTrendRecords.length === 1
+          ? padL + plotW / 2
+          : padL + (i / (soilTrendRecords.length - 1)) * plotW;
+      const y = padT + (1 - pct / 100) * plotH;
+      return {
+        x,
+        y,
+        pct,
+        rain: r.rainfall_mm || 0,
+        dateLabel: r.date.slice(5),
+      };
+    });
+
+    const linePath = pts
+      .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+      .join(' ');
+    const areaPath =
+      pts.length > 1
+        ? `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
+        : '';
+    const dryLineY = padT + (1 - 35 / 100) * plotH;
+    const maxRain = Math.max(10, ...pts.map((p) => p.rain));
+
+    return { w, h, padL, padR, padT, plotW, plotH, pts, linePath, areaPath, dryLineY, maxRain };
+  }, [soilTrendRecords]);
 
   const aerialUrl = fieldshiftApi.getAerialPhotoUrl(selectedZoneId);
-  const s2RgbUrl = heatmap ? fieldshiftApi.getSentinelRgbUrl(selectedZoneId) : aerialUrl;
   const photoSrc =
     layerMode === 's2rgb' && heatmap
       ? fieldshiftApi.getSentinelRgbUrl(selectedZoneId)
@@ -731,32 +746,6 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
   const cols = heatmap?.grid_shape?.[1] ?? 78;
   const rows = heatmap?.grid_shape?.[0] ?? 76;
 
-  const windowCurvePath = useMemo(() => {
-    if (recent14.length < 2) return 'M 4 26 Q 36 24, 70 14 T 140 20';
-    const w = 144;
-    const h = 34;
-    const vals = recent14.map((r) => r.et0_fao_mm ?? r.temp_max_C);
-    const min = Math.min(...vals);
-    const max = Math.max(...vals);
-    return vals
-      .map((v, i) => {
-        const x = 4 + (i / (vals.length - 1)) * (w - 8);
-        const y = h - 6 - ((v - min) / (max - min || 1)) * (h - 12);
-        return `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
-      })
-      .join(' ');
-  }, [recent14]);
-
-  const rawEnglishQuote =
-    advisory?.advisory?.area_summary ||
-    rotations?.farmer_verdict?.plain_english_summary ||
-    'Select a Zone 1 agricultural area or run live pipeline check to view current NASA moisture and rotation advice.';
-  const headlineQuote = localizeHeadlineSummary(lang, rawEnglishQuote, {
-    city: selectedZone?.city ?? selectedCity,
-    currentCrop: selectedZone?.current_rotation ?? 'Sugarcane / Wheat',
-    prediction,
-    rotations,
-  });
   const localizedAreaName = localizeAreaName(
     selectedZone?.area ?? 'Daurala Sugar Basin Central',
     lang
@@ -767,27 +756,201 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
     : '';
   const unitMm = lang === 'hi' ? 'मिमी' : 'mm';
 
+  const currentCropLabel = localizeCropRotation(
+    selectedZone?.current_rotation ?? 'Sugarcane / Wheat',
+    lang
+  )
+    .split('->')
+    .map((s) => s.trim())
+    .join(' · ');
+
+  const bestCropLabel = bestSwitch
+    ? localizeCropRotation(bestSwitch.crop_rotation, lang)
+        .split('->')
+        .map((s) => s.trim())
+        .join(' · ')
+    : null;
+
+  const weakestZoneKey = prediction?.parcel_quadrant_diagnostics?.weakest_zone;
+  const weakestZoneLabel = weakestZoneKey ? localizeCornerName(weakestZoneKey, lang) : null;
+  const weakestStat =
+    weakestZoneKey && quadrantStats
+      ? quadrantStats[weakestZoneKey] ??
+        quadrantStats[
+          (Object.keys(CORNER_KEY_MAP) as Exclude<CornerId, 'FIELD'>[]).find(
+            (k) => CORNER_KEY_MAP[k] === weakestZoneKey
+          ) ?? ''
+        ]
+      : null;
+
+  const alertItems = useMemo(() => {
+    const items: {
+      level: 'critical' | 'warning' | 'info' | 'good';
+      title: string;
+      desc: string;
+      tag: string;
+    }[] = [];
+
+    if (!backendOnline) {
+      items.push({
+        level: 'critical',
+        title: lang === 'hi' ? 'सर्वर बंद है' : 'Live Data Offline',
+        desc: d.backendOfflineMsg,
+        tag: lang === 'hi' ? 'त्रुटि' : 'Error',
+      });
+    }
+    if (errorMsg) {
+      items.push({
+        level: 'critical',
+        title: lang === 'hi' ? 'डेटा लोड करने में समस्या' : 'Could Not Load Some Data',
+        desc: errorMsg,
+        tag: lang === 'hi' ? 'त्रुटि' : 'Error',
+      });
+    }
+    if (highHazardAlert) {
+      items.push({
+        level: 'critical',
+        title: d.severeHazardTitle,
+        desc: mainAudit?.nearby_hazards?.summary || (lang === 'hi' ? 'खेत के पास मौसम चेतावनी है।' : 'Weather alert reported near your farm.'),
+        tag: lang === 'hi' ? 'तुरंत देखें' : 'Urgent',
+      });
+    }
+
+    if (wetnessPct != null && wetnessPct < 40) {
+      items.push({
+        level: 'critical',
+        title: lang === 'hi' ? `मिट्टी सूख रही है (${wetnessPct}%)` : `Low Soil Moisture (${wetnessPct}%)`,
+        desc:
+          lang === 'hi'
+            ? 'पौधों को पानी की जरूरत है — जल्द सिंचाई करें।'
+            : 'Soil is dry. Plan watering soon so crops do not face stress.',
+        tag: d.priorityTag,
+      });
+    } else if (wetnessPct != null && wetnessPct < 50) {
+      items.push({
+        level: 'warning',
+        title: lang === 'hi' ? `मिट्टी की नमी मध्यम है (${wetnessPct}%)` : `Soil Moisture at ${wetnessPct}%`,
+        desc:
+          lang === 'hi'
+            ? 'अभी नमी ठीक है, लेकिन अगले 2-3 दिन में सिंचाई की जांच करें।'
+            : 'Moisture is okay today, check again before your next watering.',
+        tag: d.priorityTag,
+      });
+    } else if (wetnessPct != null) {
+      items.push({
+        level: 'good',
+        title: lang === 'hi' ? `मिट्टी में अच्छी नमी है (${wetnessPct}%)` : `Soil Moisture is Good (${wetnessPct}%)`,
+        desc:
+          lang === 'hi'
+            ? 'आज सिंचाई की तुरंत जरूरत नहीं है।'
+            : 'Enough water in the soil — no urgent watering needed today.',
+        tag: d.healthyLegend,
+      });
+    }
+
+    if (weakestZoneLabel) {
+      const wGreen = weakestStat ? `${Math.round(weakestStat.mean_ndvi * 100)}%` : null;
+      items.push({
+        level: 'warning',
+        title:
+          lang === 'hi'
+            ? `${weakestZoneLabel} कोने में फसल कमजोर है`
+            : `${weakestZoneLabel} Corner Needs Attention`,
+        desc:
+          lang === 'hi'
+            ? `सबसे पहले इस कोने को जाकर देखें${wGreen ? ` (हरियाली ${wGreen})` : ''}।`
+            : `Walk and check this corner first${wGreen ? ` (${wGreen} greenness)` : ''}.`,
+        tag: d.cornerCareTag,
+      });
+    }
+
+    if (bestCropLabel) {
+      const savingsNote =
+        bestSwitch?.et_savings_pct && bestSwitch.et_savings_pct > 0
+          ? lang === 'hi'
+            ? `इससे लगभग ${bestSwitch.et_savings_pct.toFixed(0)}% पानी बचेगा।`
+            : `Saves about ${bestSwitch.et_savings_pct.toFixed(0)}% water next season.`
+          : lang === 'hi'
+            ? 'आपके चुने लक्ष्य के अनुसार सबसे अच्छा विकल्प।'
+            : `Best match for your "${localizePriorityName(priority, lang)}" goal.`;
+      items.push({
+        level: 'info',
+        title:
+          lang === 'hi'
+            ? `अगली फसल बदलाव: ${bestCropLabel}`
+            : `Next Crop Shift: ${bestCropLabel}`,
+        desc: savingsNote,
+        tag: d.planTag,
+      });
+    }
+
+    return items;
+  }, [
+    backendOnline,
+    errorMsg,
+    highHazardAlert,
+    mainAudit,
+    wetnessPct,
+    weakestZoneLabel,
+    weakestStat,
+    bestCropLabel,
+    bestSwitch,
+    priority,
+    lang,
+    d,
+  ]);
+
+  const moistureStatusText =
+    wetnessPct == null
+      ? loadingZoneData
+        ? '...'
+        : '--'
+      : wetnessPct < 40
+        ? d.moistureLow
+        : wetnessPct > 75
+          ? d.moistureHigh
+          : d.moistureGood;
+
+  const moistureStatusColor =
+    wetnessPct == null
+      ? 'text-neutral-500'
+      : wetnessPct < 40
+        ? 'text-red-700'
+        : 'text-emerald-700';
+
+  const forecast5Days = useMemo(() => {
+    const days = recent14.slice(0, 5);
+    const fmt = new Intl.DateTimeFormat(lang === 'hi' ? 'hi-IN' : 'en-US', { weekday: 'short' });
+    return days.map((r) => ({
+      date: r.date,
+      dayName: fmt.format(new Date(`${r.date}T00:00:00`)),
+      maxC: Math.round(r.temp_max_C),
+      minC: Math.round(r.temp_min_C),
+      rainMm: r.rainfall_mm || 0,
+    }));
+  }, [recent14, lang]);
+
   return (
-    <div className="relative min-h-screen lg:h-screen lg:overflow-hidden bg-[#0E0F0B] text-[#F1F3EE] flex flex-col lg:flex-row select-none">
-      {/* FULL-SCREEN CONTINUOUS AERIAL FARMLAND BACKGROUND */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+    <div className="relative min-h-screen bg-[#1D2818] text-neutral-900 flex flex-col lg:pl-[60px] overflow-x-hidden">
+      {/* HOMEPAGE GREEN BOTANICAL BACKDROP */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <img
-          src={aerialUrl}
+          src="/images/hero-aerial-crops.jpg"
           alt=""
-          aria-hidden="true"
-          className="w-full h-full object-cover scale-105 brightness-[0.82] saturate-[1.12]"
+          className="w-full h-full object-cover object-center scale-[1.05] blur-[6px]"
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at 40% 50%, rgba(16,17,12,0.12) 20%, rgba(14,15,11,0.52) 100%)',
+              'radial-gradient(circle at 50% 42%, rgba(42, 58, 25, 0.56) 0%, rgba(16, 26, 14, 0.84) 100%)',
           }}
         />
       </div>
 
-      {/* LEFT SIDE NAVBAR ONLY */}
+      {/* LEFT SIDE NAVBAR */}
       <LeftSidebarNav
+        fixedOnDesktop
         currentView="dashboard"
         lang={lang}
         backendOnline={backendOnline}
@@ -798,794 +961,1019 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
         onOpenProfile={onOpenLogin}
       />
 
-      {/* CENTER INTERACTIVE SPATIAL PARCEL MAP VIEWPORT */}
-      <section className="relative z-10 flex-1 min-h-[540px] lg:min-h-0 overflow-hidden">
-          {/* Top Row over Map: Left Search Icon · Bare Center Title · Right Expand Icon */}
-          <div className="absolute top-3 left-4 right-4 z-20 flex items-center justify-between gap-3 pointer-events-none">
-            <button
-              type="button"
-              onClick={() => setDrawer(drawer === 'search' ? 'none' : 'search')}
-              title={d.tooltipSearch}
-              aria-label={d.tooltipSearch}
-              className="w-9 h-9 rounded-xl bg-[#181813]/75 backdrop-blur-xl border border-white/15 text-white/90 hover:text-white hover:bg-[#23231C]/90 flex items-center justify-center shadow-lg pointer-events-auto cursor-pointer"
-            >
-              <Search className="w-4 h-4" />
-            </button>
-
-            <div className="text-center drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
-              <div className="text-xs font-semibold text-white/90 tracking-tight">
+      {/* CENTERED MINIMAL LIGHT DASHBOARD */}
+      <main className="relative z-10 flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-5 max-w-[1360px] mx-auto w-full space-y-4">
+        {/* TOP HEADER BAR */}
+        <header className={`${CARD_SURFACE} px-4 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3`}>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg font-semibold text-neutral-900 tracking-tight">
                 {localizedAreaName}
-              </div>
-              <div className="text-[10.5px] text-white/70">
-                {selectedZone ? `${localizedCityName}, ${localizedTehsilName}` : `${copy.heroBento.zoneReadyTitlePrefix} 1`} ·{' '}
-                {zones.length || 245} {d.activeAreasUnit}
-              </div>
+              </h1>
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800">
+                {currentCropLabel}
+              </span>
             </div>
+            <p className="text-[13px] text-neutral-500 mt-0.5">
+              {selectedZone
+                ? `${localizedCityName}, ${localizedTehsilName}`
+                : `${localizedCityName} · ${copy.heroBento.zoneReadyTitlePrefix} 1`}{' '}
+              · {d.updatedLabel}: <span className="text-neutral-700 font-medium">{latestTelemetry?.date ?? '--'}</span>
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setDrawer('search')}
+              className="h-9 px-3.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-[13px] font-medium text-neutral-800 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <Search className="w-3.5 h-3.5 text-neutral-500" />
+              <span>{d.changeVillageBtn}</span>
+            </button>
 
             <button
               type="button"
-              onClick={() => setExpandedMap((prev) => !prev)}
-              title={expandedMap ? d.tooltipShowPanel : d.tooltipExpandMap}
-              aria-label={expandedMap ? d.tooltipShowPanel : d.tooltipExpandMap}
-              className="w-9 h-9 rounded-xl bg-[#181813]/75 backdrop-blur-xl border border-white/15 text-white/90 hover:text-white flex items-center justify-center shadow-lg pointer-events-auto cursor-pointer"
+              onClick={handleRunWorkflow}
+              disabled={!backendOnline || runningPipeline}
+              className="h-9 px-4 rounded-xl bg-[#275A2B] hover:bg-[#1E4721] disabled:bg-neutral-300 text-[13px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
-              {expandedMap ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              {runningPipeline ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>{d.syncingBtn}</span>
+                </>
+              ) : (
+                <>
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>{d.runCheckBtn}</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setDrawer('system')}
+              title={d.tooltipSystemFeeds}
+              aria-label={d.tooltipSystemFeeds}
+              className="h-9 w-9 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-700 inline-flex items-center justify-center cursor-pointer transition-colors"
+            >
+              <Activity className="w-4 h-4" />
             </button>
           </div>
+        </header>
 
-          {/* Active Georeferenced Sentinel-2 / Aerial Parcel Stage (Exact 1:1 EPSG:3857 Alignment) */}
-          <div
-            className={`absolute inset-0 flex items-center justify-center p-4 sm:p-8 transition-all duration-200 ${
-              popoverOpen && !expandedMap ? 'lg:pl-[300px] lg:pr-14 lg:py-10' : 'lg:p-10'
-            }`}
-          >
-            <div
-              className="relative w-full max-w-[600px] max-h-full rounded-xl overflow-hidden shadow-[0_20px_70px_rgba(0,0,0,0.55)] border border-dashed border-white/80 bg-[#101610]/70 transition-transform duration-200"
-              style={{
-                aspectRatio: `${cols}/${rows}`,
-                transform: `scale(${zoomLevel})`,
-              }}
-            >
-              {!imgError ? (
-                <img
-                  src={photoSrc}
-                  alt={`Satellite parcel view of ${selectedZoneId}`}
-                  onError={() => setImgError(true)}
-                  className="w-full h-full object-fill block"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-xs text-white/70 px-6 text-center">
-                  {d.aerialUnavailable}
+        {/* TOP ERROR / OFFLINE BANNER */}
+        {(!backendOnline || errorMsg || highHazardAlert) && (
+          <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 flex items-start justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+              <div>
+                <div className="text-[13px] font-semibold text-red-900">
+                  {!backendOnline
+                    ? lang === 'hi'
+                      ? 'लाइव डेटा सर्वर बंद है'
+                      : 'Live Server Offline'
+                    : errorMsg
+                      ? lang === 'hi'
+                        ? 'डेटा लोड त्रुटि'
+                        : 'Data Error'
+                      : d.severeHazardTitle}
                 </div>
-              )}
-
-              <canvas
-                ref={canvasRef}
-                onMouseMove={handleCanvasMouseMove}
-                onMouseLeave={() => setHoverText(null)}
-                style={{
-                  opacity: layerMode === 'photo' || layerMode === 's2rgb' ? 0 : opacity / 100,
-                }}
-                className="absolute inset-0 w-full h-full cursor-crosshair transition-opacity duration-150"
-              />
-
-              {/* Interactive 4 Quadrant Markers */}
-              <div className="absolute inset-0 grid grid-cols-2 grid-rows-2 pointer-events-none">
-                {(['NW', 'NE', 'SW', 'SE'] as const).map((corner) => {
-                  const backendKey = CORNER_KEY_MAP[corner];
-                  const isSelected = selectedCorner === corner;
-                  const isWeakest =
-                    prediction?.parcel_quadrant_diagnostics?.weakest_zone === backendKey ||
-                    prediction?.parcel_quadrant_diagnostics?.weakest_zone === corner;
-                  const qStat = quadrantStats?.[backendKey] ?? quadrantStats?.[corner];
-                  return (
-                    <button
-                      key={corner}
-                      type="button"
-                      onClick={() => {
-                        setSelectedCorner(isSelected ? 'FIELD' : corner);
-                        setPopoverOpen(true);
-                      }}
-                      className={`pointer-events-auto relative border border-white/20 transition-colors flex flex-col items-center justify-center gap-0.5 cursor-pointer group ${
-                        isSelected ? 'ring-1 ring-inset ring-white/85 bg-white/[0.06]' : 'hover:bg-white/[0.05]'
-                      }`}
-                    >
-                      <Sprout
-                        className={`w-4 h-4 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] transition-transform group-hover:scale-110 ${
-                          isSelected
-                            ? 'text-[#BBE29B]'
-                            : isWeakest
-                              ? 'text-[#F5B076]'
-                              : 'text-white/95'
-                        }`}
-                      />
-                      <span className="text-[11px] font-bold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] tracking-tight">
-                        {localizeCornerName(corner, lang, true)} {d.sectorSuffix}
-                      </span>
-                      <span className="text-[9.5px] font-medium text-white/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">
-                        {qStat
-                          ? `NDVI ${qStat.mean_ndvi.toFixed(2)}${isWeakest ? ` · ${d.weakestTag}` : ''}`
-                          : isWeakest
-                            ? d.needsCareTag
-                            : localizeCropRotation(
-                                selectedZone?.current_rotation?.split('/')[0]?.trim() ?? d.cropFallback,
-                                lang
-                              )}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="pointer-events-none absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between gap-2 text-[10px]">
-                <span className="px-2 py-0.5 rounded bg-black/55 backdrop-blur-md text-white/90 truncate">
-                  {hoverText ?? d.hoverPrompt}
-                </span>
-                <span className="px-2 py-0.5 rounded bg-black/55 backdrop-blur-md text-[#BBE29B] font-medium shrink-0">
-                  {activeRaster ? activeRaster.label : layerMode === 's2rgb' ? d.sentinelRgb : d.aerialView}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* FLOATING FIELD INSPECTION POPOVER CARD */}
-          {popoverOpen && (
-            <div className="hidden md:block absolute left-5 bottom-16 lg:top-[18%] lg:bottom-auto z-20 w-[278px] rounded-2xl bg-[#181711]/80 backdrop-blur-2xl border border-white/[0.14] p-3.5 shadow-[0_24px_60px_rgba(0,0,0,0.55)] space-y-3">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="text-[14px] font-bold text-white truncate">
-                    {selectedCorner === 'FIELD'
-                      ? `${localizedAreaName.split(' ')[0]} - ${localizeCropRotation(
-                          selectedZone?.current_rotation?.split('/')[0]?.trim() ?? d.cropFallback,
-                          lang
-                        )}`
-                      : `${localizeCornerName(selectedCorner, lang, true)} ${d.sectorSuffix} - ${localizeCropRotation(
-                          selectedZone?.current_rotation?.split('/')[0]?.trim() ?? d.cropFallback,
-                          lang
-                        )}`}
-                  </div>
-                  <div className="text-[10.5px] text-white/60 tabular-nums mt-0.5">
-                    {cols}×{rows} · {d.updatedLabel} {latestTelemetry?.date ?? '--'}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setPopoverOpen(false)}
-                  aria-label="Close field card"
-                  className="text-white/55 hover:text-white p-0.5 cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-white/75 font-medium">{d.cropStressIndex}</span>
-                  <span className="font-bold tabular-nums text-white">
-                    {stressIndex !== null ? stressIndex : '--'}{' '}
-                    <span className={`font-normal ${stressMeta.colorClass}`}>
-                      ({stressMeta.text})
-                    </span>
-                  </span>
-                </div>
-                <div className="relative h-1.5 rounded-full bg-gradient-to-r from-[#58B947] via-[#D9A136] to-[#DC4E41]">
-                  {stressIndex !== null && (
-                    <span
-                      className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white border-2 border-[#181711] shadow"
-                      style={{ left: `calc(${Math.max(4, Math.min(96, stressIndex))}% - 5px)` }}
-                    />
-                  )}
-                </div>
-                <p className="text-[10.5px] text-white/65 leading-snug">
-                  {selectedCornerData
-                    ? `NDVI ${selectedCornerData.mean_ndvi.toFixed(2)} · ${d.bareSoilShort} ${selectedCornerData.mean_bsi.toFixed(2)} · ${d.wetnessShort} ${selectedCornerData.mean_ndwi.toFixed(2)}`
-                    : prediction?.stress_diagnosis?.predicted_driver
-                      ? localizeStressDriver(prediction.stress_diagnosis.predicted_driver, lang)
-                      : fieldStateText}
+                <p className="text-[13px] text-red-800 mt-0.5">
+                  {!backendOnline
+                    ? d.backendOfflineMsg
+                    : errorMsg || mainAudit?.nearby_hazards?.summary}
                 </p>
               </div>
+            </div>
+            {errorMsg && (
+              <button
+                type="button"
+                onClick={() => setErrorMsg(null)}
+                aria-label="Dismiss error"
+                className="p-1 rounded-lg text-red-700 hover:bg-red-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        )}
 
-              <div className="grid grid-cols-2 gap-2.5 pt-0.5 text-[11px]">
-                <div className="flex items-center gap-2">
-                  <Droplets className="w-4 h-4 text-white/70 shrink-0" />
-                  <div>
-                    <div className="font-bold text-white tabular-nums">
-                      {wetnessPct !== null ? `${wetnessPct}%` : loadingZoneData ? '...' : '--'}
-                    </div>
-                    <div className="text-[10px] text-white/55">{d.soilMoisture}</div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CloudRain className="w-4 h-4 text-white/70 shrink-0" />
-                  <div>
-                    <div className="font-bold text-white tabular-nums">
-                      {latestTelemetry?.et0_fao_mm != null
-                        ? `${latestTelemetry.et0_fao_mm.toFixed(1)} ${d.perDayUnit}`
-                        : '--'}
-                    </div>
-                    <div className="text-[10px] text-white/55">{d.waterNeed}</div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <ThermometerSun className="w-4 h-4 text-white/70 shrink-0" />
-                  <div>
-                    <div className="font-bold text-white tabular-nums">
-                      {latestTelemetry ? `${latestTelemetry.temp_max_C.toFixed(1)}°C` : '--'}
-                    </div>
-                    <div className="text-[10px] text-white/55">{d.temperature}</div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Sprout className="w-4 h-4 text-white/70 shrink-0" />
-                  <div>
-                    <div className="font-bold text-white tabular-nums">
-                      {soilPh != null ? soilPh.toFixed(1) : '--'}
-                    </div>
-                    <div className="text-[10px] text-white/55">{d.soilPh}</div>
-                  </div>
-                </div>
+        {/* ROW 1: 4 MINIMAL KPI CARDS */}
+        <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+          {/* Card 1: Main Goal & Crop Shift Need */}
+          <button
+            type="button"
+            onClick={() => setDrawer('rotations')}
+            className={`${CARD_SURFACE} hover:border-emerald-300 p-3.5 text-left flex items-center gap-3 cursor-pointer transition-colors`}
+          >
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/70 text-[#275A2B] flex items-center justify-center shrink-0">
+              <Sprout className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-medium text-neutral-500">
+                {d.goalLabel} · {localizePriorityName(priority, lang)}
               </div>
-
-              <div className="rounded-xl bg-[#272013]/80 border border-[#A67B35]/70 p-2 flex items-center gap-2.5">
-                <img
-                  src={s2RgbUrl}
-                  onError={(e) => {
-                    e.currentTarget.src = aerialUrl;
-                  }}
-                  alt="Parcel thumbnail"
-                  className="w-11 h-11 rounded-lg object-cover border border-white/15 shrink-0"
-                />
-                <div className="min-w-0 text-[10.5px] leading-snug">
-                  <div className="font-semibold text-[#E8BC6B] text-[10px]">
-                    {highHazardAlert
-                      ? d.severeHazardTitle
-                      : prediction?.irrigation_urgency
-                        ? localizeIrrigationUrgency(prediction.irrigation_urgency, lang)
-                        : d.waterCanopyStatus}
-                  </div>
-                  <div className="text-white/90 line-clamp-2">
-                    {highHazardAlert
-                      ? mainAudit?.nearby_hazards?.summary
-                      : prediction?.parcel_quadrant_diagnostics?.weakest_zone
-                        ? `${localizeCornerName(prediction.parcel_quadrant_diagnostics.weakest_zone, lang)} ${d.cornerCheckSuffix} · ${d.greennessWord} ${meanNdvi != null ? Math.round(meanNdvi * 100) : 50}%`
-                        : `${d.moistureAtWord} ${wetnessPct ?? '--'}% · ${fieldStateText}`}
-                  </div>
-                </div>
+              <div className="text-[15px] font-semibold text-neutral-900 mt-0.5 truncate">
+                {bestCropLabel ?? currentCropLabel}
               </div>
+              <div className="text-xs font-medium text-emerald-700 mt-0.5">
+                {bestSwitch?.et_savings_pct && bestSwitch.et_savings_pct > 0
+                  ? lang === 'hi'
+                    ? `${bestSwitch.et_savings_pct.toFixed(0)}% पानी की बचत`
+                    : `Saves ${bestSwitch.et_savings_pct.toFixed(0)}% water`
+                  : bestSwitch
+                    ? `${bestSwitch.evidence.healthy_days_pct.toFixed(0)}${d.healthyDaysSuffix}`
+                    : d.recommendedCropLabel}
+              </div>
+            </div>
+          </button>
 
-              <div className="grid grid-cols-2 gap-2 pt-0.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const order: LayerMode[] = heatmap
-                      ? ['ndvi', 'bsi', 'ndwi', 'dem', 's2rgb', 'photo']
-                      : ['photo'];
-                    const next = order[(order.indexOf(layerMode) + 1) % order.length];
-                    setLayerMode(next);
-                  }}
-                  className="h-8 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] border border-white/10 text-xs font-medium text-white/90 inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <Layers className="w-3.5 h-3.5" />
-                  <span>{layerMode === 'photo' ? d.aerialShort : layerMode.toUpperCase()}</span>
-                </button>
+          {/* Card 2: Soil Moisture */}
+          <div className={`${CARD_SURFACE} p-3.5 flex items-center gap-3`}>
+            <div className="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200/70 text-sky-700 flex items-center justify-center shrink-0">
+              <Droplets className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-xs font-medium text-neutral-500">{d.soilMoisture}</div>
+              <div className="text-xl font-semibold text-neutral-900 tabular-nums mt-0.5">
+                {wetnessPct !== null ? `${wetnessPct}%` : loadingZoneData ? '...' : '--'}
+              </div>
+              <div className={`text-xs font-medium mt-0.5 ${moistureStatusColor}`}>
+                {moistureStatusText}
+              </div>
+            </div>
+          </div>
 
-                <button
-                  type="button"
-                  onClick={handleRunWorkflow}
-                  disabled={!backendOnline || runningPipeline}
-                  className="h-8 rounded-lg bg-white/[0.16] hover:bg-white/[0.24] disabled:bg-white/5 border border-white/20 text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer"
+          {/* Card 3: Crop Stress / Health */}
+          <div className={`${CARD_SURFACE} p-3.5 flex items-center gap-3`}>
+            <div
+              className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
+                stressIndex != null && stressIndex >= 60
+                  ? 'bg-red-50 border-red-200/70 text-red-700'
+                  : stressIndex != null && stressIndex >= 30
+                    ? 'bg-amber-50 border-amber-200/70 text-amber-700'
+                    : 'bg-emerald-50 border-emerald-200/70 text-emerald-700'
+              }`}
+            >
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-medium text-neutral-500">{d.cropStressIndex}</div>
+              <div className={`text-base font-semibold mt-0.5 ${stressMeta.colorClass}`}>
+                {stressMeta.text}
+              </div>
+              <div className="text-xs text-neutral-500 mt-0.5 truncate">
+                {prediction?.stress_diagnosis?.predicted_driver
+                  ? localizeStressDriver(prediction.stress_diagnosis.predicted_driver, lang)
+                  : fieldStateText}
+              </div>
+            </div>
+          </div>
+
+          {/* Card 4: Temperature & Rain */}
+          <div className={`${CARD_SURFACE} p-3.5 flex items-center gap-3`}>
+            <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-700 flex items-center justify-center shrink-0">
+              <ThermometerSun className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-xs font-medium text-neutral-500">{d.temperature}</div>
+              <div className="text-xl font-semibold text-neutral-900 tabular-nums mt-0.5">
+                {latestTelemetry ? `${Math.round(latestTelemetry.temp_max_C)}°C` : '--'}
+              </div>
+              <div className="text-xs text-neutral-500 mt-0.5 tabular-nums">
+                {d.minTempLabel} {latestTelemetry ? `${Math.round(latestTelemetry.temp_min_C)}°C` : '--'} ·{' '}
+                {totalRain14d.toFixed(0)} {unitMm} {d.rainUnit}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ROW 2: SOIL MOISTURE GRAPH + ALERTS & WHAT TO DO */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+          {/* LEFT: AREA SOIL MOISTURE GRAPH */}
+          <div className={`lg:col-span-7 ${CARD_SURFACE} p-4 flex flex-col justify-between space-y-3`}>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 pb-2.5">
+              <div>
+                <h2 className="text-sm font-semibold text-neutral-900">{d.soilTrendTitle}</h2>
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  {localizedAreaName} ({localizedCityName})
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 font-medium border border-sky-200">
+                  {d.soilMoisture}: {wetnessPct !== null ? `${wetnessPct}%` : '--'}
+                </span>
+                <span className="px-2.5 py-1 rounded-lg bg-neutral-100 text-neutral-700 font-medium border border-neutral-200">
+                  {d.waterNeed}:{' '}
+                  {latestTelemetry?.et0_fao_mm != null
+                    ? `${latestTelemetry.et0_fao_mm.toFixed(1)} ${d.perDayUnit}`
+                    : '--'}
+                </span>
+              </div>
+            </div>
+
+            {soilChart ? (
+              <div className="space-y-2">
+                <svg
+                  viewBox={`0 0 ${soilChart.w} ${soilChart.h}`}
+                  className="w-full h-48 overflow-visible"
+                  role="img"
+                  aria-label={d.soilTrendTitle}
                 >
-                  {runningPipeline ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>{d.syncingBtn}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Droplets className="w-3.5 h-3.5" />
-                      <span>{d.runCheckBtn}</span>
-                    </>
+                  <defs>
+                    <linearGradient id="soilMoistureFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#0284C7" stopOpacity="0.22" />
+                      <stop offset="100%" stopColor="#0284C7" stopOpacity="0.02" />
+                    </linearGradient>
+                  </defs>
+
+                  {[0, 25, 50, 75, 100].map((tick) => {
+                    const y = soilChart.padT + (1 - tick / 100) * soilChart.plotH;
+                    return (
+                      <g key={tick}>
+                        <line
+                          x1={soilChart.padL}
+                          x2={soilChart.w - soilChart.padR}
+                          y1={y}
+                          y2={y}
+                          stroke="#E5E7EB"
+                          strokeWidth="1"
+                        />
+                        <text
+                          x={soilChart.padL - 8}
+                          y={y + 4}
+                          textAnchor="end"
+                          fill="#6B7280"
+                          fontSize="12"
+                          fontWeight="500"
+                        >
+                          {tick}%
+                        </text>
+                      </g>
+                    );
+                  })}
+
+                  {/* 35% Dry Threshold Line */}
+                  <line
+                    x1={soilChart.padL}
+                    x2={soilChart.w - soilChart.padR}
+                    y1={soilChart.dryLineY}
+                    y2={soilChart.dryLineY}
+                    stroke="#DC2626"
+                    strokeWidth="1.5"
+                    strokeDasharray="5 4"
+                  />
+
+                  {/* Rain bars */}
+                  {soilChart.pts.map((p, idx) => {
+                    if (p.rain <= 0) return null;
+                    const barH = Math.min(soilChart.plotH * 0.45, (p.rain / soilChart.maxRain) * soilChart.plotH * 0.45);
+                    return (
+                      <rect
+                        key={`rain-${idx}`}
+                        x={p.x - 5}
+                        y={soilChart.padT + soilChart.plotH - barH}
+                        width={10}
+                        height={barH}
+                        rx={2}
+                        fill="#38BDF8"
+                        opacity={0.45}
+                      />
+                    );
+                  })}
+
+                  {/* Moisture Area & Line */}
+                  {soilChart.areaPath && (
+                    <path d={soilChart.areaPath} fill="url(#soilMoistureFill)" />
                   )}
-                </button>
+                  <path
+                    d={soilChart.linePath}
+                    fill="none"
+                    stroke="#0284C7"
+                    strokeWidth="2.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+
+                  {/* Data Points & X-axis Date Labels */}
+                  {soilChart.pts.map((p, idx) => {
+                    const showLabel =
+                      idx === 0 ||
+                      idx === soilChart.pts.length - 1 ||
+                      idx === Math.floor(soilChart.pts.length / 2);
+                    return (
+                      <g key={idx}>
+                        <circle
+                          cx={p.x}
+                          cy={p.y}
+                          r={idx === soilChart.pts.length - 1 ? 5 : 3.5}
+                          fill={p.pct < 35 ? '#DC2626' : '#0284C7'}
+                          stroke="#FFFFFF"
+                          strokeWidth="2"
+                        >
+                          <title>{`${p.dateLabel}: ${p.pct}% · ${p.rain.toFixed(1)} ${unitMm}`}</title>
+                        </circle>
+                        {showLabel && (
+                          <text
+                            x={p.x}
+                            y={soilChart.h - 6}
+                            textAnchor="middle"
+                            fill="#4B5563"
+                            fontSize="12"
+                            fontWeight="500"
+                          >
+                            {p.dateLabel}
+                          </text>
+                        )}
+                      </g>
+                    );
+                  })}
+                </svg>
+
+                <div className="flex flex-wrap items-center gap-4 text-xs text-neutral-500 pt-1">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-sky-600 inline-block" />
+                    {d.soilMoisture} (%)
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-4 border-t-2 border-dashed border-red-600 inline-block" />
+                    {d.dryLineLabel}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-sm bg-sky-400/70 inline-block" />
+                    {d.rainUnit} ({unitMm})
+                  </span>
+                </div>
               </div>
-            </div>
-          )}
-
-          {/* Bottom-Left Map Controls */}
-          <div className="absolute bottom-4 left-4 z-20 flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => {
-                setZoomLevel(1);
-                setPopoverOpen(true);
-              }}
-              title={d.tooltipCenterField}
-              aria-label={d.tooltipCenterField}
-              className="w-8 h-8 rounded-lg bg-[#181813]/80 backdrop-blur-xl border border-white/15 text-white/85 hover:text-white flex items-center justify-center cursor-pointer"
-            >
-              <Crosshair className="w-4 h-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setLayerStripOpen((prev) => !prev)}
-              title={d.tooltipToggleLayers}
-              aria-label={d.tooltipToggleLayers}
-              className="w-8 h-8 rounded-lg bg-[#181813]/80 backdrop-blur-xl border border-white/15 text-white/85 hover:text-white flex items-center justify-center cursor-pointer"
-            >
-              <MapIcon className="w-4 h-4" />
-            </button>
-
-            <div className="inline-flex items-center rounded-lg bg-[#181813]/80 backdrop-blur-xl border border-white/15 overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setZoomLevel((z) => Math.min(1.6, Number((z + 0.15).toFixed(2))))}
-                title={d.tooltipZoomIn}
-                aria-label={d.tooltipZoomIn}
-                className="w-8 h-8 text-white/85 hover:text-white hover:bg-white/10 flex items-center justify-center cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-              </button>
-              <span className="w-px h-4 bg-white/15" />
-              <button
-                type="button"
-                onClick={() => setZoomLevel((z) => Math.max(0.85, Number((z - 0.15).toFixed(2))))}
-                title={d.tooltipZoomOut}
-                aria-label={d.tooltipZoomOut}
-                className="w-8 h-8 text-white/85 hover:text-white hover:bg-white/10 flex items-center justify-center cursor-pointer"
-              >
-                <Minus className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            {layerStripOpen && (
-              <div className="hidden sm:flex items-center gap-0.5 px-1.5 py-1 rounded-lg bg-[#181813]/80 backdrop-blur-xl border border-white/15">
-                {(
-                  [
-                    { id: 'ndvi', label: 'NDVI' },
-                    { id: 'bsi', label: 'BSI' },
-                    { id: 'ndwi', label: 'NDWI' },
-                    { id: 'dem', label: 'DEM' },
-                    { id: 's2rgb', label: 'RGB' },
-                    { id: 'photo', label: d.aerialShort },
-                  ] as const
-                )
-                  .filter((t) => heatmap || t.id === 'photo')
-                  .map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => setLayerMode(t.id)}
-                      className={`px-2 py-0.5 rounded text-[10.5px] font-semibold cursor-pointer transition-colors ${
-                        layerMode === t.id
-                          ? 'bg-white/20 text-white'
-                          : 'text-white/65 hover:text-white'
-                      }`}
-                    >
-                      {t.label}
-                    </button>
-                  ))}
+            ) : (
+              <div className={`h-48 ${SUBCARD_SURFACE} border-dashed flex items-center justify-center text-[13px] text-neutral-500 px-4 text-center`}>
+                {loadingZoneData
+                  ? lang === 'hi'
+                    ? 'मिट्टी का ग्राफ लोड हो रहा है...'
+                    : 'Loading soil moisture graph...'
+                  : d.runCheckPrompt + ' ' + localizedAreaName}
               </div>
             )}
           </div>
 
-          {activeRaster && (
-            <div className="hidden sm:flex absolute bottom-4 right-4 z-20 items-center gap-1.5 px-2 py-2.5 rounded-xl bg-[#181813]/80 backdrop-blur-xl border border-white/15 text-[9px] text-white/75 tabular-nums">
-              <div className="flex flex-col justify-between h-24 text-right font-medium leading-none">
-                <span>100</span>
-                <span>75</span>
-                <span>50</span>
-                <span>25</span>
-                <span>0</span>
-              </div>
-              <div
-                className="w-1.5 h-24 rounded-full"
-                style={{ background: activeRaster.gradient }}
-              />
-            </div>
-          )}
-        </section>
-
-        {/* RIGHT TRANSLUCENT GLASS TELEMETRY PANEL */}
-        {!expandedMap && (
-          <aside className="relative z-20 w-full lg:w-[400px] xl:w-[420px] bg-[#161510]/76 backdrop-blur-2xl border-t lg:border-t-0 lg:border-l border-white/[0.12] px-3 py-2.5 space-y-1.5 overflow-y-auto shrink-0 lg:flex lg:flex-col lg:justify-between">
-            <div className="flex items-start justify-between gap-2 pb-0.5">
+          {/* RIGHT: ALERTS & WHAT TO DO NOW */}
+          <div className={`lg:col-span-5 ${CARD_SURFACE} p-4 flex flex-col justify-between space-y-3`}>
+            <div className="flex items-center justify-between gap-2 border-b border-neutral-100 pb-2.5">
+              <h2 className="text-sm font-semibold text-neutral-900">{d.alertsTitle}</h2>
               <button
                 type="button"
-                onClick={() => setDrawer(drawer === 'search' ? 'none' : 'search')}
-                className="min-w-0 text-left group cursor-pointer"
-                title={d.tooltipSwitchArea}
+                onClick={() => setDrawer('weather')}
+                className="text-xs font-medium text-emerald-700 hover:underline cursor-pointer"
               >
-                <div className="text-[14px] font-bold text-white truncate group-hover:text-[#BBE29B] transition-colors">
-                  {localizedAreaName}
-                </div>
-                <div className="text-[10.5px] text-white/60 truncate">
-                  {selectedZone ? `${localizedCityName}, ${localizedTehsilName}` : `${localizedCityName} · ${copy.heroBento.zoneReadyTitlePrefix} 1`}
-                </div>
+                {lang === 'hi' ? 'पूरी रिपोर्ट →' : 'View Details →'}
               </button>
-
-              <div className="text-right shrink-0 flex items-center gap-1.5">
-                <div>
-                  <div className="text-[13px] font-bold text-white tabular-nums">
-                    {selectedZone ? `${areasInCity.length} ${d.areasCountUnit}` : `${copy.heroBento.zoneReadyTitlePrefix} 1`}
-                  </div>
-                  <div className="text-[10px] text-white/55 tabular-nums">
-                    {d.updatedLabel} {latestTelemetry?.date ?? '--'}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setDrawer(drawer === 'system' ? 'none' : 'system')}
-                  title={d.tooltipSystemFeeds}
-                  aria-label={d.tooltipSystemFeeds}
-                  className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/10 text-white/80 flex items-center justify-center cursor-pointer"
-                >
-                  <Activity className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleRunWorkflow}
-                  disabled={!backendOnline || runningPipeline}
-                  title={copy.lab.refreshBtn}
-                  aria-label={copy.lab.refreshBtn}
-                  className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 disabled:bg-white/5 border border-white/10 text-white flex items-center justify-center cursor-pointer"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${runningPipeline ? 'animate-spin' : ''}`} />
-                </button>
-              </div>
             </div>
 
-            {!backendOnline && (
-              <div className="rounded-lg bg-[#3A2812]/80 border border-[#C78D3B]/50 px-3 py-2 text-[11px] text-[#FAD99E]">
-                {d.backendOfflineMsg}
-              </div>
-            )}
+            <div className="space-y-2.5 flex-1">
+              {alertItems.map((item, idx) => {
+                const badgeStyle =
+                  item.level === 'critical'
+                    ? 'bg-red-50 text-red-700 border-red-200'
+                    : item.level === 'warning'
+                      ? 'bg-amber-50 text-amber-700 border-amber-200'
+                      : item.level === 'good'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-sky-50 text-sky-700 border-sky-200';
 
-            {errorMsg && (
-              <div className="rounded-lg bg-[#3B1715]/85 border border-[#C25148]/50 px-3 py-2 text-[11px] text-[#F9C6C2] flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2 min-w-0">
-                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">{errorMsg}</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setErrorMsg(null)}
-                  aria-label="Dismiss error"
-                  className="text-white/60 hover:text-white shrink-0 cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            )}
-
-            <div className="rounded-xl bg-white/[0.05] border border-white/[0.09] px-3 py-2 text-[11px] leading-snug text-white/85">
-              &ldquo;{headlineQuote}&rdquo;
-            </div>
-
-            <div className="rounded-xl bg-white/[0.05] border border-white/[0.09] divide-y divide-white/[0.08]">
-              {checklistRows.map((row, idx) => {
-                const zoneChecks = checkedByZone[selectedZoneId] ?? { 0: true };
-                const checked = Boolean(zoneChecks[idx]);
                 return (
-                  <button
+                  <div
                     key={idx}
-                    type="button"
-                    onClick={() =>
-                      setCheckedByZone((prev) => ({
-                        ...prev,
-                        [selectedZoneId]: {
-                          ...(prev[selectedZoneId] ?? { 0: true }),
-                          [idx]: !checked,
-                        },
-                      }))
-                    }
-                    className="w-full px-3 py-1.5 flex items-center justify-between gap-2.5 text-left hover:bg-white/[0.05] transition-colors cursor-pointer"
+                    className={`${SUBCARD_SURFACE} p-3 flex items-start gap-3`}
                   >
-                    <span className="flex items-center gap-2 min-w-0 text-[11px] text-white/90">
-                      {checked ? (
-                        <CheckSquare className="w-3.5 h-3.5 text-[#75C365] shrink-0" />
+                    <div
+                      className={`w-8 h-8 rounded-full border flex items-center justify-center shrink-0 mt-0.5 ${badgeStyle}`}
+                    >
+                      {item.level === 'critical' || item.level === 'warning' ? (
+                        <AlertTriangle className="w-4 h-4" />
+                      ) : item.level === 'good' ? (
+                        <CheckCircle2 className="w-4 h-4" />
                       ) : (
-                        <Square className="w-3.5 h-3.5 text-white/40 shrink-0" />
+                        <Sprout className="w-4 h-4" />
                       )}
-                      {row.icon === 'water' ? (
-                        <Droplets className="w-3.5 h-3.5 text-white/50 shrink-0" />
-                      ) : row.icon === 'soil' ? (
-                        <Sprout className="w-3.5 h-3.5 text-white/50 shrink-0" />
-                      ) : (
-                        <Layers className="w-3.5 h-3.5 text-white/50 shrink-0" />
-                      )}
-                      <span className="truncate">{row.text}</span>
-                    </span>
-                    <span className="text-[10px] text-white/55 font-medium shrink-0 tabular-nums">
-                      {row.tag}
-                    </span>
-                  </button>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-[13px] font-semibold text-neutral-900 leading-snug">
+                          {item.title}
+                        </h3>
+                        <span className="text-xs text-neutral-500 shrink-0">
+                          {item.tag}
+                        </span>
+                      </div>
+                      <p className="text-xs text-neutral-600 mt-0.5 leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </div>
                 );
               })}
             </div>
+          </div>
+        </section>
 
-            <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-xl bg-white/[0.05] border border-white/[0.09] px-3 py-2 space-y-1">
-                <div className="text-[10.5px] font-medium text-white/65">{d.farmOverviewTitle}</div>
-                <div className="flex items-end justify-between gap-1">
-                  <div>
-                    <div className="text-lg font-bold text-white leading-none tabular-nums">
-                      {soilPh != null ? soilPh.toFixed(1) : '--'}
-                    </div>
-                    <div className="text-[9.5px] text-white/55 mt-0.5">{d.soilPh}</div>
-                  </div>
-                  <div className="text-right text-[10px] space-y-0.5 text-white/70 tabular-nums">
-                    <div>
-                      {d.socLabel} <strong className="text-white">{soilSoc != null ? `${soilSoc}` : '--'}</strong> g/kg
-                    </div>
-                    <div>
-                      {slopeDeg != null ? (
-                        <>
-                          {d.slopeLabel} <strong className="text-white">{slopeDeg}°</strong>
-                        </>
-                      ) : reliefDrop != null ? (
-                        <>
-                          {d.dropLabel} <strong className="text-white">{reliefDrop}m</strong>
-                        </>
-                      ) : (
-                        <>
-                          {d.slopeLabel} <strong className="text-white">--</strong>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                </div>
-                <div className="text-[10px] text-white/65 truncate">
-                  {localizeSoilTexture(selectedZone?.soil_texture ?? 'Alluvial Loam', lang)}
-                  {minElev != null && maxElev != null ? ` · ${minElev}-${maxElev}m` : ''}
-                </div>
+        {/* ROW 3: MAIN GOAL & CROP SHIFT NEED + 5-DAY WEATHER FORECAST */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+          {/* LEFT: CROP SHIFT & YOUR MAIN GOAL */}
+          <div className={`lg:col-span-7 ${CARD_SURFACE} p-4 space-y-3.5`}>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 pb-2.5">
+              <div>
+                <h2 className="text-sm font-semibold text-neutral-900">{d.cropShiftTitle}</h2>
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  {lang === 'hi'
+                    ? 'अपनी प्राथमिकता चुनें — नीचे सबसे सही अगली फसल दिखेगी'
+                    : 'Select your main goal to see the best crop shift'}
+                </p>
               </div>
-
               <button
                 type="button"
-                onClick={() => setDrawer(drawer === 'weather' ? 'none' : 'weather')}
-                className="rounded-xl bg-white/[0.05] hover:bg-white/[0.08] border border-white/[0.09] px-3 py-2 space-y-1 text-left cursor-pointer transition-colors"
+                onClick={() => setDrawer('rotations')}
+                className="text-xs font-medium text-emerald-700 hover:underline cursor-pointer"
               >
-                <div className="text-[10.5px] font-medium text-white/65">{d.weatherTitle}</div>
-                <div className="flex items-end justify-between gap-1">
-                  <div>
-                    <div className="text-lg font-bold text-white leading-none tabular-nums">
-                      {latestTelemetry ? `${latestTelemetry.temp_max_C.toFixed(0)}°` : '--'}
-                    </div>
-                    <div className="text-[9.5px] text-white/55 mt-0.5">
-                      {d.minTempLabel} {latestTelemetry ? `${latestTelemetry.temp_min_C.toFixed(0)}°` : '--'}
-                    </div>
-                  </div>
-                  <div className="text-right text-[10px] space-y-0.5 text-white/70 tabular-nums">
-                    <div className="inline-flex items-center gap-1 justify-end">
-                      <Droplets className="w-3 h-3 text-white/60" />
-                      {latestTelemetry?.relative_humidity_pct != null
-                        ? `${Math.round(latestTelemetry.relative_humidity_pct)}%`
-                        : `${totalRain14d.toFixed(1)}${unitMm}`}
-                    </div>
-                    <div className="inline-flex items-center gap-1 justify-end block">
-                      <Wind className="w-3 h-3 text-white/55" />
-                      {latestTelemetry?.wind_gusts_kmh != null
-                        ? `${Math.round(latestTelemetry.wind_gusts_kmh)} km/h`
-                        : d.calmWind}
-                    </div>
-                  </div>
-                </div>
-                <div className="text-[10px] text-white/65 truncate tabular-nums">
-                  {d.rain14dPrefix} {totalRain14d.toFixed(1)} {unitMm}
-                </div>
+                {lang === 'hi' ? 'सभी विकल्प देखें →' : 'Compare All →'}
               </button>
             </div>
 
-            <div className="grid grid-cols-12 gap-2 items-stretch">
-              <div className="col-span-7 rounded-xl bg-white/[0.05] border border-white/[0.09] px-3 py-2 flex flex-col justify-between space-y-1.5">
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[10.5px] font-medium text-white/75">{d.cropRotationsTitle}</span>
-                  <button
-                    type="button"
-                    onClick={() => setDrawer('rotations')}
-                    className="text-[10px] text-[#A8D688] hover:underline font-medium cursor-pointer"
-                  >
-                    {localizePriorityName(priority, lang)}
-                  </button>
-                </div>
+            {/* Goal Picker Pills */}
+            <div className="flex flex-wrap gap-1.5">
+              {PRIORITY_KEYS.map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setPriority(key)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border transition-colors ${
+                    priority === key
+                      ? 'bg-[#275A2B] text-white border-[#275A2B]'
+                      : 'bg-neutral-50 text-neutral-700 border-neutral-200 hover:bg-neutral-100'
+                  }`}
+                >
+                  {localizePriorityName(key, lang)}
+                </button>
+              ))}
+            </div>
 
-                <div className="space-y-1.5">
-                  {rankedCrops.slice(0, 4).map((item, idx) => {
-                    const pct = Math.max(0, Math.min(100, item.evidence.healthy_days_pct));
-                    const ratio = pct / 100;
-                    const shortName = localizeCropRotation(item.crop_rotation, lang)
-                      .split('->')
-                      .map((s) => s.trim())
-                      .join(' · ');
-                    const segs = 22;
+            {/* Current vs Recommended Shift Box */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className={`${SUBCARD_SURFACE} p-3`}>
+                <div className="text-xs text-neutral-500">{d.currentCropLabel}</div>
+                <div className="text-sm font-semibold text-neutral-900 mt-0.5">{currentCropLabel}</div>
+                <div className="text-xs text-neutral-600 mt-0.5">
+                  {rankedCrops[0]
+                    ? `${rankedCrops[0].evidence.healthy_days_pct.toFixed(0)}${d.healthyDaysSuffix}`
+                    : d.activeStatus}
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3">
+                <div className="text-xs font-medium text-emerald-800">{d.recommendedCropLabel}</div>
+                <div className="text-sm font-semibold text-emerald-950 mt-0.5">
+                  {bestCropLabel ?? currentCropLabel}
+                </div>
+                <div className="text-xs text-emerald-700 mt-0.5">
+                  {bestSwitch
+                    ? bestSwitch.et_savings_pct && bestSwitch.et_savings_pct > 0
+                      ? lang === 'hi'
+                        ? `${bestSwitch.et_savings_pct.toFixed(0)}% पानी बचत · ${bestSwitch.evidence.healthy_days_pct.toFixed(0)}% अच्छे दिन`
+                        : `Saves ${bestSwitch.et_savings_pct.toFixed(0)}% water · ${bestSwitch.evidence.healthy_days_pct.toFixed(0)}% good days`
+                      : `${bestSwitch.evidence.healthy_days_pct.toFixed(0)}${d.healthyDaysSuffix}`
+                    : d.compareRotationsFallback}
+                </div>
+              </div>
+            </div>
+
+            {/* Ranked Options List */}
+            <div className="space-y-2.5">
+              {rankedCrops.slice(0, 3).map((item, idx) => {
+                const pct = Math.max(0, Math.min(100, item.evidence.healthy_days_pct));
+                const ratio = pct / 100;
+                const shortName = localizeCropRotation(item.crop_rotation, lang)
+                  .split('->')
+                  .map((s) => s.trim())
+                  .join(' · ');
+                const segs = 20;
+
+                return (
+                  <div key={`${item.rank}-${item.crop_rotation}`} className="space-y-1">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-medium text-neutral-800">
+                        #{idx + 1} · {shortName}
+                      </span>
+                      <span className="font-semibold text-emerald-700 tabular-nums shrink-0">
+                        {item.et_savings_pct && item.et_savings_pct > 0
+                          ? `${item.et_savings_pct.toFixed(0)}% ${d.h2oSavedUnit}`
+                          : `${pct.toFixed(0)}% ${d.fitUnit}`}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-[3px]">
+                      {Array.from({ length: segs }).map((_, sIdx) => (
+                        <span
+                          key={sIdx}
+                          className="h-1.5 flex-1 rounded-full"
+                          style={{ background: getSegmentColor(ratio, sIdx, segs) }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* RIGHT: 5-DAY WEATHER FORECAST */}
+          <div className={`lg:col-span-5 ${CARD_SURFACE} p-4 flex flex-col justify-between space-y-3.5`}>
+            <div className="flex items-start justify-between gap-2 border-b border-neutral-100 pb-2.5">
+              <div>
+                <h2 className="text-sm font-semibold text-neutral-900">{d.weatherForecastTitle}</h2>
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  {localizedCityName}
+                  {localizedTehsilName ? `, ${localizedTehsilName}` : ''}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDrawer('weather')}
+                className="text-xs font-medium text-emerald-700 hover:underline cursor-pointer"
+              >
+                {lang === 'hi' ? 'विस्तार →' : 'See More →'}
+              </button>
+            </div>
+
+            <div className="flex items-center gap-3.5 py-1">
+              <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center justify-center shrink-0">
+                {latestTelemetry && latestTelemetry.rainfall_mm > 1 ? (
+                  <CloudRain className="w-6 h-6 text-sky-600" />
+                ) : (
+                  <Sun className="w-6 h-6 text-amber-500" />
+                )}
+              </div>
+              <div>
+                <div className="text-2xl font-semibold text-neutral-900 tabular-nums">
+                  {latestTelemetry ? `${Math.round(latestTelemetry.temp_max_C)}°C` : '--'}
+                </div>
+                <div className="text-xs text-neutral-600 mt-0.5 flex flex-wrap items-center gap-2.5">
+                  <span>
+                    {latestTelemetry && latestTelemetry.rainfall_mm > 1
+                      ? lang === 'hi'
+                        ? 'बारिश की संभावना'
+                        : 'Rain Expected'
+                      : lang === 'hi'
+                        ? 'साफ और शुष्क मौसम'
+                        : 'Clear / Dry Sky'}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-neutral-700">
+                    <Wind className="w-3.5 h-3.5 text-neutral-500" />
+                    {latestTelemetry?.wind_gusts_kmh != null
+                      ? `${Math.round(latestTelemetry.wind_gusts_kmh)} km/h`
+                      : d.calmWind}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-5 gap-2 pt-2 border-t border-neutral-100">
+              {forecast5Days.length > 0 ? (
+                forecast5Days.map((day) => (
+                  <div
+                    key={day.date}
+                    className={`${SUBCARD_SURFACE} py-2.5 px-1 text-center space-y-1`}
+                  >
+                    <div className="text-xs font-medium text-neutral-600">{day.dayName}</div>
+                    <div className="flex justify-center">
+                      {day.rainMm > 1 ? (
+                        <CloudRain className="w-4 h-4 text-sky-600" />
+                      ) : (
+                        <Sun className="w-4 h-4 text-amber-500" />
+                      )}
+                    </div>
+                    <div className="text-[13px] font-semibold text-neutral-900 tabular-nums">
+                      {day.maxC}°
+                    </div>
+                    <div className="text-xs text-neutral-500 tabular-nums">{day.minC}°</div>
+                  </div>
+                ))
+              ) : (
+                <div className="col-span-5 text-center text-xs text-neutral-500 py-4">
+                  {d.rain14dPrefix} {totalRain14d.toFixed(1)} {unitMm}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* ROW 4: FIELD OVERVIEW MAP + 2x2 SOIL CONDITIONS */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+          {/* LEFT: FIELD OVERVIEW MAP */}
+          <div
+            className={`${
+              expandedMap ? 'lg:col-span-12' : 'lg:col-span-7'
+            } ${CARD_SURFACE} p-4 space-y-3`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold text-neutral-900">{d.fieldOverviewTitle}</h2>
+                <p className="text-xs text-neutral-500">
+                  {lang === 'hi'
+                    ? 'जांचने के लिए खेत के किसी भी कोने पर क्लिक करें'
+                    : 'Click any corner of your field map to check its health'}
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setZoomLevel((z) => Math.min(1.6, Number((z + 0.15).toFixed(2))))}
+                  title={d.tooltipZoomIn}
+                  aria-label={d.tooltipZoomIn}
+                  className="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-700 flex items-center justify-center cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setZoomLevel((z) => Math.max(0.85, Number((z - 0.15).toFixed(2))))}
+                  title={d.tooltipZoomOut}
+                  aria-label={d.tooltipZoomOut}
+                  className="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-700 flex items-center justify-center cursor-pointer"
+                >
+                  <Minus className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setZoomLevel(1);
+                    setSelectedCorner('FIELD');
+                  }}
+                  title={d.tooltipCenterField}
+                  aria-label={d.tooltipCenterField}
+                  className="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-700 flex items-center justify-center cursor-pointer"
+                >
+                  <Crosshair className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setExpandedMap((prev) => !prev)}
+                  title={expandedMap ? d.tooltipShowPanel : d.tooltipExpandMap}
+                  aria-label={expandedMap ? d.tooltipShowPanel : d.tooltipExpandMap}
+                  className="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-700 flex items-center justify-center cursor-pointer"
+                >
+                  {expandedMap ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+            </div>
+
+            {/* Layer Switcher Tabs */}
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  { id: 'ndvi', label: d.cropHealthLayer },
+                  { id: 'ndwi', label: d.wetnessLayer },
+                  { id: 'bsi', label: d.bareSoilLayer },
+                  { id: 'dem', label: d.demSlopeLayer },
+                  { id: 's2rgb', label: d.sentinelRgb },
+                  { id: 'photo', label: d.aerialShort },
+                ] as const
+              )
+                .filter((t) => heatmap || t.id === 'photo')
+                .map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setLayerMode(t.id)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer border transition-colors ${
+                      layerMode === t.id
+                        ? 'bg-[#275A2B] text-white border-[#275A2B]'
+                        : 'bg-neutral-50 text-neutral-700 border-neutral-200 hover:bg-neutral-100'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+            </div>
+
+            {/* Map Frame */}
+            <div className="relative rounded-xl overflow-hidden border border-neutral-200 bg-[#1B2618] flex items-center justify-center p-3 sm:p-4 min-h-[300px] sm:min-h-[340px]">
+              {/* Full-bleed blurred farmland context eliminates black sidebars */}
+              {!imgError && (
+                <img
+                  src={aerialUrl}
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-110 blur-[7px] brightness-[0.55] saturate-[1.08]"
+                />
+              )}
+
+              <div
+                className="relative z-10 w-full max-w-[440px] rounded-xl overflow-hidden border-2 border-dashed border-white/85 shadow-[0_14px_38px_rgba(0,0,0,0.45)] transition-transform duration-200"
+                style={{
+                  aspectRatio: `${cols}/${rows}`,
+                  transform: `scale(${zoomLevel})`,
+                }}
+              >
+                {!imgError ? (
+                  <img
+                    src={photoSrc}
+                    alt={`Satellite parcel view of ${selectedZoneId}`}
+                    onError={() => setImgError(true)}
+                    className="w-full h-full object-fill block"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-[13px] text-white/80 px-6 text-center bg-[#182215]">
+                    {d.aerialUnavailable}
+                  </div>
+                )}
+
+                <canvas
+                  ref={canvasRef}
+                  onMouseMove={handleCanvasMouseMove}
+                  onMouseLeave={() => setHoverText(null)}
+                  style={{
+                    opacity: layerMode === 'photo' || layerMode === 's2rgb' ? 0 : opacity / 100,
+                  }}
+                  className="absolute inset-0 w-full h-full cursor-crosshair transition-opacity duration-150"
+                />
+
+                {/* 4 Clean Interactive Corners (no muddy double-tinting) */}
+                <div className="absolute inset-0 grid grid-cols-2 grid-rows-2 pointer-events-none">
+                  {(['NW', 'NE', 'SW', 'SE'] as const).map((corner) => {
+                    const backendKey = CORNER_KEY_MAP[corner];
+                    const isSelected = selectedCorner === corner;
+                    const isWeakest =
+                      weakestZoneKey === backendKey || weakestZoneKey === corner;
+                    const qStat = quadrantStats?.[backendKey] ?? quadrantStats?.[corner];
+                    const greenPct = qStat
+                      ? Math.round(Math.max(0, Math.min(1, qStat.mean_ndvi)) * 100)
+                      : null;
+                    const isCritical = greenPct !== null && greenPct < 35;
+                    const isAttention = isWeakest || (greenPct !== null && greenPct < 50);
+
+                    const dotClass = isCritical
+                      ? 'bg-red-500'
+                      : isAttention
+                        ? 'bg-amber-400'
+                        : 'bg-emerald-500';
 
                     return (
-                      <div key={`${item.rank}-${item.crop_rotation}`} className="space-y-0.5">
-                        <div className="flex items-center justify-between gap-1 text-[10px]">
-                          <span
-                            className={`truncate font-medium ${
-                              idx === 1 ? 'text-white' : 'text-white/80'
-                            }`}
-                          >
-                            {shortName}
+                      <button
+                        key={corner}
+                        type="button"
+                        onClick={() => setSelectedCorner(isSelected ? 'FIELD' : corner)}
+                        className={`pointer-events-auto relative border border-white/25 transition-colors flex items-center justify-center p-2 cursor-pointer ${
+                          isSelected
+                            ? 'ring-2 ring-inset ring-white bg-white/[0.12]'
+                            : 'hover:bg-white/[0.08]'
+                        }`}
+                      >
+                        <span className="px-2.5 py-1.5 rounded-xl bg-black/70 backdrop-blur-md border border-white/15 shadow-md text-center leading-tight">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
+                            <span className={`w-2 h-2 rounded-full ${dotClass} shrink-0`} />
+                            {localizeCornerName(backendKey, lang)}
                           </span>
-                          <span className="text-white/70 tabular-nums shrink-0 font-semibold">
-                            {item.et_savings_pct && item.et_savings_pct > 0
-                              ? `-${item.et_savings_pct.toFixed(0)}% ${d.h2oSavedUnit}`
-                              : `${pct.toFixed(0)}% ${d.fitUnit}`}
+                          <span className="block text-[11px] font-medium text-white/85 mt-0.5 tabular-nums">
+                            {greenPct !== null
+                              ? `${greenPct}% ${d.greennessWord}`
+                              : isWeakest
+                                ? d.needsCareTag
+                                : d.healthyLegend}
                           </span>
-                        </div>
-                        <div className="flex items-center gap-[2px]">
-                          {Array.from({ length: segs }).map((_, sIdx) => (
-                            <span
-                              key={sIdx}
-                              className="h-1.5 flex-1 rounded-[1px]"
-                              style={{ background: getSegmentColor(ratio, sIdx, segs) }}
-                            />
-                          ))}
-                        </div>
-                      </div>
+                        </span>
+                      </button>
                     );
                   })}
                 </div>
               </div>
-
-              <div className="col-span-5 flex flex-col justify-between gap-1.5">
-                <div className="rounded-xl bg-white/[0.05] border border-white/[0.09] px-2.5 py-1.5 flex items-center gap-2 flex-1">
-                  <Droplets className="w-4 h-4 text-white/75 shrink-0" />
-                  <div className="min-w-0">
-                    <div className="text-[13px] font-bold text-white leading-tight tabular-nums">
-                      {wetnessPct !== null ? `${wetnessPct}%` : '--'}
-                    </div>
-                    <div className="text-[9.5px] text-white/55 truncate">{d.soilMoisture}</div>
-                  </div>
-                </div>
-
-                <div className="rounded-xl bg-white/[0.05] border border-white/[0.09] px-2.5 py-1.5 flex items-center gap-2 flex-1">
-                  <Sprout className="w-4 h-4 text-white/75 shrink-0" />
-                  <div className="min-w-0">
-                    <div className="text-[13px] font-bold text-white leading-tight tabular-nums">
-                      {meanNdvi !== null ? `${Math.round(meanNdvi * 100)}%` : '--'}
-                    </div>
-                    <div className="text-[9.5px] text-white/55 truncate">{d.ndviGreenness}</div>
-                  </div>
-                </div>
-
-                <div className="rounded-xl bg-white/[0.05] border border-white/[0.09] px-2.5 py-1.5 flex items-center gap-2 flex-1">
-                  <Sun className="w-4 h-4 text-white/75 shrink-0" />
-                  <div className="min-w-0">
-                    <div className="text-[13px] font-bold text-white leading-tight tabular-nums">
-                      {latestTelemetry?.et0_fao_mm != null
-                        ? `${latestTelemetry.et0_fao_mm.toFixed(1)} ${unitMm}`
-                        : '--'}
-                    </div>
-                    <div className="text-[9.5px] text-white/55 truncate">{d.evaporationRate}</div>
-                  </div>
-                </div>
-              </div>
             </div>
 
-            <div className="rounded-xl bg-white/[0.05] border border-white/[0.09] px-3 py-2 space-y-1.5">
-              <div className="flex items-center justify-between text-[10.5px]">
-                <span className="font-medium text-white/75">{d.aiInsightsTitle}</span>
-                <span className="text-[10px] text-white/55 truncate max-w-[190px]">
-                  {fieldStateText}
+            {/* Bottom Legend + Live Hover / Selected Corner Readout */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-neutral-600">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block" />
+                  {d.healthyLegend}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" />
+                  {d.attentionLegend}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-red-600 inline-block" />
+                  {d.criticalLegend}
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
-                {(
-                  [
-                    { id: 'ndvi', label: d.ndviThumb, tint: 'from-[#2A5E2F] to-[#7D8C32]' },
-                    { id: 'ndwi', label: d.ndwiThumb, tint: 'from-[#2B5972] to-[#6E7A54]' },
-                    { id: 's2rgb', label: d.rgbThumb, tint: 'from-[#2D382B] to-[#525E4C]' },
-                  ] as const
-                ).map((thumb) => (
-                  <button
-                    key={thumb.id}
-                    type="button"
-                    onClick={() => setLayerMode(thumb.id)}
-                    className={`relative h-9 rounded-lg overflow-hidden border transition-all cursor-pointer group ${
-                      layerMode === thumb.id
-                        ? 'border-white/70 ring-1 ring-white/40'
-                        : 'border-white/10 hover:border-white/30'
-                    }`}
-                  >
-                    <img
-                      src={thumb.id === 's2rgb' ? s2RgbUrl : aerialUrl}
-                      onError={(e) => {
-                        e.currentTarget.style.opacity = '0';
-                      }}
-                      alt={thumb.label}
-                      className="w-full h-full object-cover brightness-85 group-hover:scale-105 transition-transform"
-                    />
-                    <div
-                      className={`absolute inset-0 bg-gradient-to-tr ${thumb.tint} opacity-45 mix-blend-color`}
-                    />
-                    <span className="absolute bottom-1 left-1.5 right-1 text-left text-[9px] font-semibold text-white drop-shadow truncate">
-                      {thumb.label}
-                    </span>
-                  </button>
-                ))}
-              </div>
-
-              <p className="text-[10.5px] text-white/75 leading-snug">
-                {localizeQuadrantAction(
-                  lang,
-                  advisory?.advisory?.quadrant_action ||
-                    advisory?.advisory?.rotation_rationale ||
-                    rotations?.farmer_verdict?.plain_english_summary,
-                  {
-                    currentCrop: selectedZone?.current_rotation ?? 'Sugarcane / Wheat',
-                    weakestZone: prediction?.parcel_quadrant_diagnostics?.weakest_zone,
-                    bestAltCrop: bestSwitch?.crop_rotation,
-                  }
+              <div className="text-xs font-medium text-neutral-600 bg-neutral-100 border border-neutral-200 px-2.5 py-1 rounded-lg">
+                {selectedCornerData ? (
+                  <span className="text-emerald-900 font-semibold">
+                    {localizeCornerName(CORNER_KEY_MAP[selectedCorner as Exclude<CornerId, 'FIELD'>], lang)}:{' '}
+                    {Math.round(Math.max(0, Math.min(1, selectedCornerData.mean_ndvi)) * 100)}% {d.greennessWord} ·{' '}
+                    {selectedCornerData.mean_ndwi > 0.05 ? d.moist : d.moderateDry}
+                  </span>
+                ) : (
+                  <span>{hoverText ?? d.hoverPrompt}</span>
                 )}
-              </p>
+              </div>
             </div>
+          </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-xl bg-white/[0.05] border border-white/[0.09] px-3 py-2 space-y-1">
-                <div className="text-[10.5px] text-white/65 font-medium">{d.cropStressIndex}</div>
-                <div className="flex items-baseline justify-between">
-                  <span className="text-base font-bold text-white tabular-nums">
-                    {stressIndex !== null ? stressIndex : '--'}
-                  </span>
-                  <span className={`text-[10px] font-medium ${stressMeta.colorClass}`}>
-                    {stressMeta.text}
-                  </span>
+          {/* RIGHT: SOIL CONDITIONS CARD */}
+          {!expandedMap && (
+            <div className={`lg:col-span-5 ${CARD_SURFACE} p-4 flex flex-col space-y-3`}>
+              <div className="flex items-center justify-between gap-2 border-b border-neutral-100 pb-2.5">
+                <div>
+                  <h2 className="text-sm font-semibold text-neutral-900">{d.soilConditionsTitle}</h2>
+                  <p className="text-xs text-neutral-500">
+                    {d.updatedLabel}: {latestTelemetry?.date ?? '--'}
+                  </p>
                 </div>
-                <div className="relative h-1.5 rounded-full bg-gradient-to-r from-[#58B947] via-[#D9A136] to-[#DC4E41]">
-                  {stressIndex !== null && (
-                    <span
-                      className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white border-2 border-[#161510]"
-                      style={{ left: `calc(${Math.max(4, Math.min(96, stressIndex))}% - 5px)` }}
-                    />
-                  )}
+                <button
+                  type="button"
+                  onClick={() => setDrawer('weather')}
+                  className="text-xs font-medium text-emerald-700 hover:underline cursor-pointer"
+                >
+                  {lang === 'hi' ? 'विवरण →' : 'View Details →'}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* Soil Moisture */}
+                <div className={`${SUBCARD_SURFACE} p-3.5 space-y-2`}>
+                  <div className="flex items-center gap-2">
+                    <span className="w-7 h-7 rounded-lg bg-sky-50 border border-sky-200/80 text-sky-600 flex items-center justify-center shrink-0">
+                      <Droplets className="w-4 h-4" />
+                    </span>
+                    <span className="text-xs font-medium text-neutral-600">{d.soilMoisture}</span>
+                  </div>
+                  <div>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-xl font-semibold text-neutral-900 tabular-nums">
+                        {wetnessPct !== null ? `${wetnessPct}%` : '--'}
+                      </span>
+                      <span className={`text-xs font-medium ${moistureStatusColor}`}>
+                        {wetnessPct == null
+                          ? ''
+                          : wetnessPct < 40
+                            ? lang === 'hi' ? 'कम' : 'Low'
+                            : wetnessPct > 75
+                              ? lang === 'hi' ? 'अधिक' : 'High'
+                              : lang === 'hi' ? 'सही' : 'Good'}
+                      </span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-neutral-200 mt-2 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-sky-600"
+                        style={{ width: `${Math.max(5, Math.min(100, wetnessPct ?? 0))}%` }}
+                      />
+                    </div>
+                  </div>
                 </div>
-                <div className="text-[9.5px] text-white/55 truncate">
-                  {prediction?.stress_diagnosis?.predicted_driver
-                    ? localizeStressDriver(prediction.stress_diagnosis.predicted_driver, lang)
-                    : latestRealCwsi != null
-                      ? `${d.cwsiLabel} ${(latestRealCwsi * 100).toFixed(0)}%`
-                      : d.runCheckBreakdownHint}
+
+                {/* Soil pH Level */}
+                <div className={`${SUBCARD_SURFACE} p-3.5 space-y-2`}>
+                  <div className="flex items-center gap-2">
+                    <span className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0">
+                      <Sprout className="w-4 h-4" />
+                    </span>
+                    <span className="text-xs font-medium text-neutral-600">{d.soilPh}</span>
+                  </div>
+                  <div>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-xl font-semibold text-neutral-900 tabular-nums">
+                        {soilPh != null ? soilPh.toFixed(1) : '--'}
+                      </span>
+                      {soilPh != null && (
+                        <span className="text-xs font-medium text-emerald-700">
+                          {soilPh >= 6.5 && soilPh <= 7.8
+                            ? lang === 'hi'
+                              ? 'संतुलित'
+                              : 'Balanced'
+                            : soilPh < 6.5
+                              ? lang === 'hi'
+                                ? 'अम्लीय'
+                                : 'Acidic'
+                              : lang === 'hi'
+                                ? 'क्षारीय'
+                                : 'Alkaline'}
+                        </span>
+                      )}
+                    </div>
+                    <div className="h-1.5 rounded-full bg-neutral-200 mt-2 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-emerald-600"
+                        style={{
+                          width: `${soilPh != null ? Math.max(10, Math.min(100, (soilPh / 14) * 100)) : 50}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Temperature */}
+                <div className={`${SUBCARD_SURFACE} p-3.5 space-y-2`}>
+                  <div className="flex items-center gap-2">
+                    <span className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center shrink-0">
+                      <ThermometerSun className="w-4 h-4" />
+                    </span>
+                    <span className="text-xs font-medium text-neutral-600">{d.temperature}</span>
+                  </div>
+                  <div>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-xl font-semibold text-neutral-900 tabular-nums">
+                        {latestTelemetry ? `${Math.round(latestTelemetry.temp_max_C)}°C` : '--'}
+                      </span>
+                      <span className="text-xs text-neutral-500 tabular-nums">
+                        {d.minTempLabel} {latestTelemetry ? `${Math.round(latestTelemetry.temp_min_C)}°` : '--'}
+                      </span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-neutral-200 mt-2 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-amber-500"
+                        style={{
+                          width: `${
+                            latestTelemetry
+                              ? Math.max(10, Math.min(100, (latestTelemetry.temp_max_C / 48) * 100))
+                              : 45
+                          }%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Soil Type & Land */}
+                <div className={`${SUBCARD_SURFACE} p-3.5 space-y-2`}>
+                  <div className="flex items-center gap-2">
+                    <span className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200/80 text-[#275A2B] flex items-center justify-center shrink-0">
+                      <Layers className="w-4 h-4" />
+                    </span>
+                    <span className="text-xs font-medium text-neutral-600">{d.farmOverviewTitle}</span>
+                  </div>
+                  <div>
+                    <div className="text-sm font-semibold text-neutral-900 leading-snug">
+                      {localizeSoilTexture(selectedZone?.soil_texture ?? 'Alluvial Loam', lang)}
+                    </div>
+                    <div className="text-xs text-neutral-500 mt-1">
+                      {slopeDeg != null
+                        ? slopeDeg < 2
+                          ? lang === 'hi'
+                            ? 'समतल जमीन'
+                            : 'Flat land'
+                          : lang === 'hi'
+                            ? 'हल्की ढलान'
+                            : 'Gentle slope'
+                        : lang === 'hi'
+                          ? 'खेती योग्य भूमि'
+                          : 'Level farmland'}
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div className="rounded-xl bg-white/[0.05] border border-white/[0.09] px-3 py-2 space-y-1">
-                <div className="text-[10.5px] text-white/65 font-medium">{d.waterWindowsTitle}</div>
-                <div className="flex items-baseline justify-between">
-                  <span className="text-[13px] font-bold text-white tabular-nums">
-                    {totalRain14d.toFixed(1)} {unitMm}
+              {/* Useful Soil Depth & Water Summary */}
+              <div className={`${SUBCARD_SURFACE} p-3.5 space-y-2.5 mt-auto`}>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-neutral-500 font-medium">
+                    {lang === 'hi' ? 'मिट्टी की ताकत (जैविक कार्बन)' : 'Soil Strength (Organic Matter)'}
                   </span>
-                  <span className="text-[9.5px] text-white/65 tabular-nums">
-                    {d.et0Label}{' '}
+                  <span className="font-semibold text-neutral-900">
+                    {soilSoc != null
+                      ? soilSoc >= 8
+                        ? lang === 'hi' ? 'मजबूत' : 'Rich'
+                        : soilSoc >= 5
+                          ? lang === 'hi' ? 'मध्यम' : 'Moderate'
+                          : lang === 'hi' ? 'खाद डालें' : 'Needs Compost'
+                      : lang === 'hi' ? '0–30 सेमी जांच' : '0–30 cm checked'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs border-t border-neutral-200/70 pt-2">
+                  <span className="text-neutral-500 font-medium">{d.waterNeed}</span>
+                  <span className="font-semibold text-neutral-900 tabular-nums">
                     {latestTelemetry?.et0_fao_mm != null
-                      ? `${latestTelemetry.et0_fao_mm.toFixed(1)}${unitMm}`
-                      : d.days14Unit}
+                      ? `${latestTelemetry.et0_fao_mm.toFixed(1)} ${d.perDayUnit}`
+                      : '--'}
                   </span>
                 </div>
-                <svg viewBox="0 0 144 34" className="w-full h-5 overflow-visible">
-                  <path
-                    d={windowCurvePath}
-                    fill="none"
-                    stroke="#E0E4DA"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                  />
-                </svg>
+                <div className="flex items-center justify-between text-xs border-t border-neutral-200/70 pt-2">
+                  <span className="text-neutral-500 font-medium">
+                    {lang === 'hi' ? 'खेत की स्थिति' : 'Crop Growth'}
+                  </span>
+                  <span className="font-semibold text-emerald-800">{fieldStateText}</span>
+                </div>
               </div>
             </div>
-          </aside>
-        )}
+          )}
+        </section>
+      </main>
 
       {/* SLIDE-OVER DRAWERS FOR AREA SWITCHING, ROTATIONS & PIPELINE */}
       {drawer !== 'none' && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl bg-[#161510]/95 border border-white/15 p-5 shadow-2xl space-y-4 text-white">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <h2 className="text-base font-bold">
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl bg-white border border-neutral-200 p-5 shadow-2xl space-y-4 text-neutral-900">
+            <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
+              <h2 className="text-base font-semibold text-neutral-900">
                 {drawer === 'search' && `${d.drawerSearchTitle} (${zones.length} ${d.drawerZonesSuffix})`}
                 {drawer === 'rotations' && d.drawerRotationsTitle}
                 {drawer === 'weather' && d.drawerWeatherTitle}
@@ -1594,7 +1982,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setDrawer('none')}
-                className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-neutral-200 flex items-center justify-center cursor-pointer text-neutral-700"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1604,13 +1992,13 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
               <div className="space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-white/60 mb-1">
+                    <label className="block text-xs font-medium text-neutral-600 mb-1">
                       {copy.login.cityLabel}
                     </label>
                     <select
                       value={selectedCity}
                       onChange={(e) => handleCityChange(e.target.value)}
-                      className="w-full h-9 px-3 rounded-lg bg-[#0F100C] border border-white/15 text-sm text-white"
+                      className="w-full h-9 px-3 rounded-lg bg-neutral-50 border border-neutral-300 text-sm text-neutral-900"
                     >
                       {cityNames.map((city) => {
                         const stats = cities.find((c) => c.city === city);
@@ -1623,7 +2011,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-white/60 mb-1">
+                    <label className="block text-xs font-medium text-neutral-600 mb-1">
                       {d.filterAreaLabel}
                     </label>
                     <input
@@ -1631,12 +2019,12 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder={d.filterPlaceholder}
-                      className="w-full h-9 px-3 rounded-lg bg-[#0F100C] border border-white/15 text-sm text-white placeholder:text-white/40"
+                      className="w-full h-9 px-3 rounded-lg bg-neutral-50 border border-neutral-300 text-sm text-neutral-900 placeholder:text-neutral-400"
                     />
                   </div>
                 </div>
 
-                <div className="max-h-72 overflow-y-auto divide-y divide-white/10 rounded-xl border border-white/10">
+                <div className="max-h-72 overflow-y-auto divide-y divide-neutral-200 rounded-xl border border-neutral-200">
                   {filteredZonesSearch.slice(0, 40).map((z) => (
                     <button
                       key={z.zone_id}
@@ -1645,17 +2033,17 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                         onSelectZone(z.zone_id);
                         setDrawer('none');
                       }}
-                      className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 hover:bg-white/10 cursor-pointer ${
-                        z.zone_id === selectedZoneId ? 'bg-[#2C3626]' : ''
+                      className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 hover:bg-emerald-50 cursor-pointer ${
+                        z.zone_id === selectedZoneId ? 'bg-emerald-50' : 'bg-white'
                       }`}
                     >
                       <div>
-                        <div className="text-xs font-semibold text-white">{localizeAreaName(z.area, lang)}</div>
-                        <div className="text-[11px] text-white/55">
+                        <div className="text-sm font-medium text-neutral-900">{localizeAreaName(z.area, lang)}</div>
+                        <div className="text-xs text-neutral-500">
                           {localizeCity(z.city, lang)} · {localizeCropRotation(z.current_rotation, lang)}
                         </div>
                       </div>
-                      <span className="text-[11px] text-[#9AC979] font-medium shrink-0">
+                      <span className="text-xs text-emerald-700 font-medium shrink-0">
                         {z.has_persisted_run ? d.syncedTag : localizeCity(z.city, lang)}
                       </span>
                     </button>
@@ -1665,24 +2053,22 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
             )}
 
             {drawer === 'weather' && (
-              <div className="space-y-4 text-xs">
+              <div className="space-y-3 text-xs">
                 {prediction?.stress_diagnosis ? (
                   <>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div className="rounded-xl bg-white/5 border border-white/10 p-3.5 space-y-1">
-                        <div className="text-[10.5px] uppercase text-white/55">{d.stressDriverTitle}</div>
-                        <div className="font-bold text-sm text-white">
+                      <div className={`${SUBCARD_SURFACE} p-3.5 space-y-1`}>
+                        <div className="text-xs text-neutral-500">{d.stressDriverTitle}</div>
+                        <div className="font-semibold text-sm text-neutral-900">
                           {localizeStressDriver(prediction.stress_diagnosis.predicted_driver, lang)}
                         </div>
-                        <div className="text-[#9AC979]">
-                          {prediction.stress_diagnosis.confidence_pct != null
-                            ? `${prediction.stress_diagnosis.confidence_pct.toFixed(1)}${d.confidenceSuffix}`
-                            : d.activeStatus}
+                        <div className={`text-xs font-medium ${stressMeta.colorClass}`}>
+                          {stressMeta.text}
                         </div>
                       </div>
-                      <div className="rounded-xl bg-white/5 border border-white/10 p-3.5 space-y-1">
-                        <div className="text-[10.5px] uppercase text-white/55">{d.balance7dTitle}</div>
-                        <div className="font-bold text-sm text-white">
+                      <div className={`${SUBCARD_SURFACE} p-3.5 space-y-1`}>
+                        <div className="text-xs text-neutral-500">{d.balance7dTitle}</div>
+                        <div className="font-semibold text-sm text-neutral-900">
                           {prediction.forecast_7d?.rain_mm != null
                             ? `${prediction.forecast_7d.rain_mm.toFixed(1)}${unitMm} ${d.rainUnit}`
                             : `${totalRain14d.toFixed(1)}${unitMm} (${d.days14Unit})`}{' '}
@@ -1691,7 +2077,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                             ? `${prediction.forecast_7d.et0_demand_mm.toFixed(1)}${unitMm} ${d.et0Label}`
                             : '--'}
                         </div>
-                        <div className="text-white/70">
+                        <div className="text-xs text-neutral-600">
                           {prediction.irrigation_urgency
                             ? localizeIrrigationUrgency(prediction.irrigation_urgency, lang)
                             : d.activeStatus}
@@ -1702,7 +2088,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                     {lang !== 'hi' &&
                       prediction.farmer_explanation_why &&
                       prediction.farmer_explanation_why.length > 0 && (
-                        <ul className="space-y-1.5 text-white/80 rounded-xl bg-white/5 border border-white/10 p-3.5">
+                        <ul className={`space-y-1.5 text-[13px] text-neutral-700 ${SUBCARD_SURFACE} p-3.5`}>
                           {prediction.farmer_explanation_why.map((line, idx) => (
                             <li key={idx}>• {line}</li>
                           ))}
@@ -1710,7 +2096,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                       )}
                   </>
                 ) : (
-                  <div className="rounded-xl bg-white/5 border border-white/10 p-4 text-white/75 flex items-center justify-between gap-3 flex-wrap">
+                  <div className={`${SUBCARD_SURFACE} p-4 text-[13px] text-neutral-700 flex items-center justify-between gap-3 flex-wrap`}>
                     <span>{d.runCheckPrompt} {localizedAreaName}.</span>
                     <button
                       type="button"
@@ -1718,7 +2104,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                         setDrawer('none');
                         void handleRunWorkflow();
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-[#356B2B] text-white font-semibold cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-lg bg-[#275A2B] hover:bg-[#1E4721] text-white text-xs font-semibold cursor-pointer"
                     >
                       {d.runCheckBtn}
                     </button>
@@ -1728,12 +2114,12 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
             )}
 
             {drawer === 'rotations' && (
-              <div className="space-y-4">
+              <div className="space-y-3.5">
                 <div>
-                  <div className="text-xs font-semibold text-white/65 mb-2">
+                  <div className="text-xs font-medium text-neutral-600 mb-2">
                     {copy.lab.goalLabel}
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5">
                     {PRIORITY_KEYS.map((key) => (
                       <button
                         key={key}
@@ -1741,8 +2127,8 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                         onClick={() => setPriority(key)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${
                           priority === key
-                            ? 'bg-[#356B2B] text-white border-[#8EC973]'
-                            : 'bg-white/5 text-white/75 border-white/10 hover:bg-white/10'
+                            ? 'bg-[#275A2B] text-white border-[#275A2B]'
+                            : 'bg-neutral-50 text-neutral-700 border-neutral-200 hover:bg-neutral-100'
                         }`}
                       >
                         {localizePriorityName(key, lang)}
@@ -1757,20 +2143,20 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                     return (
                       <div
                         key={`${item.rank}-${item.crop_rotation}`}
-                        className="rounded-xl bg-white/5 border border-white/10 p-3.5 space-y-1.5 text-xs"
+                        className={`${SUBCARD_SURFACE} p-3.5 space-y-1.5 text-xs`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-white">
+                          <span className="text-sm font-semibold text-neutral-900">
                             #{idx + 1}: {localizeCropRotation(item.crop_rotation, lang)}
                           </span>
-                          <span className="text-[#9AC979] font-semibold tabular-nums">
+                          <span className="text-xs text-emerald-700 font-semibold tabular-nums">
                             {item.evidence.healthy_days_pct.toFixed(0)}{d.healthyDaysSuffix}
                           </span>
                         </div>
-                        <p className="text-white/70">
+                        <p className="text-[13px] text-neutral-600">
                           {localizeRotationReason(item, selectedZone?.city ?? selectedCity, lang)}
                         </p>
-                        <div className="flex flex-wrap gap-3 text-[11px] text-white/60">
+                        <div className="flex flex-wrap gap-3 text-xs text-neutral-500">
                           <span>{d.waterMetric}: {item.evidence.avg_et_water_demand.toFixed(1)} {d.perDayUnit}</span>
                           <span>{d.n2Metric}: {tr.nitrogen_n2}</span>
                           <span>{d.pestMetric}: {tr.pest_cycle}</span>
@@ -1786,15 +2172,15 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
             {drawer === 'system' && (
               <div className="space-y-3 text-xs">
                 {batchMessage && (
-                  <div className="rounded-lg bg-[#213B22] border border-[#6E9E63]/40 p-2.5 text-[#D8F0D2] flex items-center justify-between gap-2">
+                  <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-2.5 text-emerald-900 flex items-center justify-between gap-2">
                     <span>{batchMessage}</span>
                     <button
                       type="button"
                       onClick={() => setBatchMessage(null)}
                       aria-label="Dismiss status"
-                      className="text-white/60 hover:text-white shrink-0 cursor-pointer"
+                      className="text-emerald-700 hover:text-emerald-950 shrink-0 cursor-pointer"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-4 h-4" />
                     </button>
                   </div>
                 )}
@@ -1802,7 +2188,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                 {adminKeyPromptAction && (
                   <form
                     onSubmit={submitAdminKeyPrompt}
-                    className="rounded-xl bg-white/[0.06] border border-white/15 p-3 flex flex-wrap items-center gap-2"
+                    className={`${SUBCARD_SURFACE} p-3 flex flex-wrap items-center gap-2`}
                   >
                     <input
                       type="password"
@@ -1813,11 +2199,11 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                           ? 'एडमिन API कुंजी दर्ज करें...'
                           : 'Enter Administrator API Key...'
                       }
-                      className="flex-1 min-w-[180px] h-8 px-2.5 rounded-lg bg-[#0F100C] border border-white/15 text-xs text-white placeholder:text-white/40"
+                      className="flex-1 min-w-[180px] h-9 px-3 rounded-lg bg-white border border-neutral-300 text-xs text-neutral-900 placeholder:text-neutral-400"
                     />
                     <button
                       type="submit"
-                      className="h-8 px-3 rounded-lg bg-[#356B2B] hover:bg-[#2A5622] text-white text-xs font-semibold cursor-pointer"
+                      className="h-9 px-3.5 rounded-lg bg-[#275A2B] hover:bg-[#1E4721] text-white text-xs font-semibold cursor-pointer"
                     >
                       {lang === 'hi' ? 'चलाएं' : 'Confirm'}
                     </button>
@@ -1827,7 +2213,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                         setAdminKeyPromptAction(null);
                         setAdminKeyInput('');
                       }}
-                      className="h-8 px-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white/75 text-xs cursor-pointer"
+                      className="h-9 px-3 rounded-lg bg-neutral-200 hover:bg-neutral-300 text-neutral-800 text-xs cursor-pointer"
                     >
                       {lang === 'hi' ? 'रद्द करें' : 'Cancel'}
                     </button>
@@ -1835,7 +2221,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                 )}
 
                 {workflowStatus && (
-                  <div className="divide-y divide-white/10 rounded-xl border border-white/10 overflow-hidden">
+                  <div className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 overflow-hidden">
                     {Object.values(workflowStatus.nodes).map((node) => {
                       const locNode = localizeWorkflowNodeMeta(
                         node.id,
@@ -1847,17 +2233,16 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                       return (
                         <div
                           key={node.id}
-                          className="px-3.5 py-2 flex items-center justify-between gap-3 bg-white/[0.03]"
+                          className="px-3.5 py-2 flex items-center justify-between gap-3 bg-neutral-50"
                         >
                           <div className="min-w-0">
-                            <div className="font-semibold text-white">{locNode.label}</div>
-                            <div className="text-[11px] text-white/55 truncate">
+                            <div className="font-medium text-neutral-900 text-xs">{locNode.label}</div>
+                            <div className="text-xs text-neutral-500 truncate">
                               {locNode.summary}
                             </div>
                           </div>
-                          <span className="text-[11px] text-[#9AC979] shrink-0 uppercase">
+                          <span className="text-xs text-emerald-700 font-medium shrink-0 uppercase">
                             {locNode.status}
-                            {node.latency_ms != null ? ` · ${node.latency_ms.toFixed(0)}ms` : ''}
                           </span>
                         </div>
                       );
@@ -1866,29 +2251,29 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                 )}
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-                  <span className="inline-flex items-center gap-1.5 text-white/70">
-                    <ShieldCheck className="w-4 h-4 text-[#8EC973]" />
+                  <span className="inline-flex items-center gap-1.5 text-xs text-neutral-600">
+                    <ShieldCheck className="w-4 h-4 text-emerald-700" />
                     {d.integrityLabel}: {mainAudit?.overall_integrity ?? d.readyStatus} ({recentRuns.length} {d.loggedRunsSuffix})
                   </span>
                   <div className="flex gap-2">
                     <button
                       type="button"
                       onClick={handleToggleScheduler}
-                      className="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-[11px] cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 border border-neutral-300 text-xs cursor-pointer"
                     >
                       {d.autoSyncBtn}: {workflowStatus?.scheduler?.enabled ? d.onLabel : d.offLabel}
                     </button>
                     <button
                       type="button"
                       onClick={handleBatchSync}
-                      className="px-2.5 py-1 rounded bg-[#2E5D28] hover:bg-[#387030] text-[11px] cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-[#275A2B] hover:bg-[#1E4721] text-white text-xs cursor-pointer"
                     >
                       {d.syncTop3Btn} ({localizedCityName})
                     </button>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] text-white/55 pt-1">
+                <div className="flex items-center justify-between text-xs text-neutral-600 pt-1">
                   <span>{d.layerOpacityLabel}: {opacity}%</span>
                   <input
                     type="range"
@@ -1896,7 +2281,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                     max={100}
                     value={opacity}
                     onChange={(e) => setOpacity(Number(e.target.value))}
-                    className="w-44 accent-[#6B9956]"
+                    className="w-44 accent-[#275A2B]"
                   />
                 </div>
               </div>

@@ -227,7 +227,7 @@ def fetch_sentinel2_parcel_grid(
     dst_transform, height, width = _compute_3857_grid(bbox, scale_mult=1)
     rgb_transform, rgb_h, rgb_w = _compute_3857_grid(bbox, scale_mult=2)
 
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    with ThreadPoolExecutor(max_workers=6) as pool:
         f_blue = pool.submit(_read_cog_3857, assets["blue"]["href"], dst_transform, height, width)
         f_red = pool.submit(_read_cog_3857, assets["red"]["href"], dst_transform, height, width)
         f_nir = pool.submit(_read_cog_3857, assets["nir"]["href"], dst_transform, height, width)

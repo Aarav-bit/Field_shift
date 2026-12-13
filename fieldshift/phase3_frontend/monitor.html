@@ -706,8 +706,12 @@
 
         const subEl = document.getElementById(`sub-${id}`);
         if (subEl) {
-          if (id === "agent1_hub" && a1Lat > 0) subEl.textContent = `${a1Lat.toFixed(0)} ms (5 URLs)`;
-          else if (nd && nd.latency_ms !== null) subEl.textContent = `${nd.latency_ms} ms`;
+          if (id === "agent1_hub") {
+            subEl.textContent = a1Lat > 0 ? `${a1Lat.toFixed(0)} ms (5 URLs)` : (status === "running" ? "Running..." : "5 Parallel URLs");
+          } else if (nd) {
+            if (nd.latency_ms !== null) subEl.textContent = `${nd.latency_ms} ms`;
+            else if (status === "running") subEl.textContent = "Running...";
+          }
         }
       });
 
@@ -726,7 +730,7 @@
       }
       runBtn.disabled = state.status === "running";
       execMeta.textContent = state.status === "running"
-        ? "Running..."
+        ? `Running (${state.active_farmer_id || ""})...`
         : state.total_duration_ms
           ? `Done ${(state.total_duration_ms / 1000).toFixed(1)}s`
           : "Idle";
@@ -1043,7 +1047,12 @@
       const url = loadCachedId
         ? `/api/workflow/status?load_cached_for=${encodeURIComponent(loadCachedId)}`
         : "/api/workflow/status";
-      const res = await fetch(url);
+      let res;
+      try {
+        res = await fetch(url);
+      } catch {
+        return;
+      }
       if (!res.ok) return;
       const st = await res.json();
       applyState(st);
