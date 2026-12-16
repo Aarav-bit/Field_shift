@@ -71,8 +71,7 @@ class RotationEngine:
         name = crop_name.lower()
         n2_score = 5 if any(k in name for k in ["pulses", "moong", "chana", "fodder"]) else 2
         pest_score = 5 if len(crop_name.split("/")) >= 3 else (3 if len(crop_name.split("/")) == 2 else 1)
-        cash_hits = sum(1 for k in ["vegetables", "potato", "mentha", "basmati", "sugarcane", "cane"] if k in name)
-        cash_score = 6 if cash_hits >= 2 else (5 if cash_hits == 1 else 3)
+        cash_score = 5 if any(k in name for k in ["vegetables", "potato", "mentha", "basmati", "sugarcane"]) else 3
         return {
             "n2_restoration_score": n2_score,
             "pest_break_score": pest_score,
@@ -115,13 +114,13 @@ class RotationEngine:
             water_score = max(1.0, min(5.0, (2.0 - r["avg_et_demand"]) * 4.5))
 
             if priority == "save_water":
-                rank_val = water_score * 4.0 - r["avg_cwsi"] * 2.0 + (0.6 if in_district else 0.0)
+                rank_val = water_score * 3.0 + (0.6 if in_district else 0.0) - r["avg_cwsi"]
             elif priority == "soil_n2":
-                rank_val = traits["n2_restoration_score"] * 4.0 + water_score * 0.6 + (0.5 if in_district else 0.0)
+                rank_val = traits["n2_restoration_score"] * 2.5 + water_score + (0.5 if in_district else 0.0)
             elif priority == "pest_break":
-                rank_val = traits["pest_break_score"] * 3.5 + (r["healthy_days_pct"] / 10.0) + (0.4 if in_district else 0.0)
+                rank_val = traits["pest_break_score"] * 2.5 + (r["healthy_days_pct"] / 15.0)
             else:  # cash_income
-                rank_val = traits["cash_potential_score"] * 4.0 + (r["healthy_days_pct"] / 12.0) + (0.4 if in_district else 0.0)
+                rank_val = traits["cash_potential_score"] * 2.5 + (r["healthy_days_pct"] / 15.0) + water_score * 0.5
 
             scored.append((rank_val, r, traits, in_district, round(water_score, 1)))
 

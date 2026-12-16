@@ -16,7 +16,6 @@ import requests
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, Field
 from sqlalchemy import func
 
 from config.settings import PROJECT_ROOT, settings
@@ -24,7 +23,6 @@ from phase1_ingest.aerial_tile_fetcher import fetch_stitched_aerial_photo
 from phase1_ingest.agent1_fetcher import get_farmer_by_id, load_farmers_registry
 from phase1_ingest.sentinel2_stac_client import fetch_sentinel2_parcel_grid, get_cached_sentinel_rgb_path
 from phase2_backend.database import get_db_session, init_db
-from phase2_backend.farmer_advisor import FarmerDecisionAdvisor
 from phase2_backend.models import DailyTelemetry, FarmParcel, ParcelHeatmap, WorkflowRun
 from phase2_backend.orchestrator import (
     MultiAgentOrchestrator,
@@ -190,35 +188,6 @@ class _WorkflowState:
 _state = _WorkflowState()
 _orchestrator = MultiAgentOrchestrator()
 _rotator = Agent3RotationAdvisor()
-_farmer_advisor = FarmerDecisionAdvisor()
-
-
-class CropCheckRequest(BaseModel):
-    """Request payload for live trained ML crop suitability & successor planner."""
-
-    crop: str | None = Field(default=None, max_length=120)
-    month: int | None = Field(default=None, ge=1, le=12)
-    priority: PriorityLiteral | None = None
-    temp_delta_c: float = Field(default=0.0, ge=-8.0, le=8.0)
-    moisture_delta_pct: float = Field(default=0.0, ge=-35.0, le=35.0)
-    rain_delta_mm: float = Field(default=0.0, ge=-40.0, le=80.0)
-
-
-class FarmerChatTurn(BaseModel):
-    role: str = Field(default="user", max_length=16)
-    text: str = Field(default="", max_length=400)
-
-
-class FarmerChatRequest(BaseModel):
-    """Request payload for grounded bilingual Farmer Assistant chatbot."""
-
-    message: str = Field(..., min_length=1, max_length=600)
-    zone_id: str = Field(default="FRM_MRT_DAURALA_01", min_length=1, max_length=64)
-    crop: str | None = Field(default=None, max_length=120)
-    month: int | None = Field(default=None, ge=1, le=12)
-    priority: PriorityLiteral | None = None
-    lang: str = Field(default="en", pattern=r"^(en|hi|pa|mr)$")
-    history: list[FarmerChatTurn] = Field(default_factory=list, max_length=8)
 
 
 def _trigger_background_run(zone_id: str, priority: str | None, trigger_type: str) -> bool:
@@ -644,56 +613,6 @@ def get_zone_rotations(
             **ranked,
         }
     )
-
-
-@app.get("/api/crops/catalog")
-def get_crop_catalog() -> JSONResponse:
-    """Return farmer-selectable Zone 1 crops with agronomic & season metadata."""
-    return JSONResponse({"crops": _farmer_advisor.get_crop_catalog()})
-
-
-@app.post("/api/zones/{zone_id}/crop-check")
-def check_zone_crop_condition(
-    zone_id: str,
-    body: CropCheckRequest,
-    request: Request,
-) -> JSONResponse:
-    """Evaluate a farmer-selected crop with trained RF/DT models, successor crops, and 4 rotations."""
-    verify_same_origin(request)
-    rate_limiter.check(client_ip_for(request), "crop_check", limit=60, window_seconds=60)
-    try:
-        res = _farmer_advisor.evaluate_crop_and_rotations(
-            zone_id=zone_id,
-            crop=body.crop,
-            month=body.month,
-            priority=body.priority,
-            temp_delta_c=body.temp_delta_c,
-            moisture_delta_pct=body.moisture_delta_pct,
-            rain_delta_mm=body.rain_delta_mm,
-        )
-    except KeyError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
-    return JSONResponse(res)
-
-
-@app.post("/api/chat")
-def farmer_chatbot(body: FarmerChatRequest, request: Request) -> JSONResponse:
-    """Answer farmer questions grounded in Zone 1 SQLite telemetry, ML diagnosis, and rotations."""
-    verify_same_origin(request)
-    rate_limiter.check(client_ip_for(request), "chat", limit=30, window_seconds=60)
-    try:
-        res = _farmer_advisor.answer_chat(
-            message=body.message,
-            zone_id=body.zone_id,
-            crop=body.crop,
-            month=body.month,
-            priority=body.priority,
-            lang=body.lang,
-            history=[{"role": h.role, "text": h.text} for h in body.history],
-        )
-    except KeyError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
-    return JSONResponse(res)
 
 
 @app.post("/api/zone1/batch-sync")

@@ -26,7 +26,6 @@ import {
   Agent4AdvisoryOutput,
   BackendPriority,
   CitySummary,
-  CropCheckResponse,
   DemTerrainOutput,
   MainAgentOutput,
   SoilGridsOutput,
@@ -38,7 +37,6 @@ import {
   ZoneSummary,
   fieldshiftApi,
 } from '../api/fieldshiftApi';
-import { SELECTABLE_CROPS, getCropLabel, resolveSelectableCropId } from '../data/cropOptions';
 import { FARMER_COPY, FarmerCopy, FarmerLang, FarmerProfile } from '../i18n/farmerTranslations';
 import {
   localizeAreaName,
@@ -66,10 +64,6 @@ interface FarmerDashboardProps {
   onChangeLang: (lang: FarmerLang) => void;
   farmerProfile: FarmerProfile | null;
   preferredPriority?: BackendPriority | 'auto';
-  selectedCropId?: string;
-  onChangeCropId?: (cropId: string) => void;
-  selectedMonth?: number;
-  onChangeMonth?: (month: number) => void;
   onOpenLogin: () => void;
   onOpenHome: () => void;
 }
@@ -153,27 +147,11 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
   onChangeLang,
   farmerProfile,
   preferredPriority = 'auto',
-  selectedCropId: controlledCropId,
-  onChangeCropId,
-  selectedMonth: controlledMonth,
-  onChangeMonth,
   onOpenLogin,
   onOpenHome,
 }) => {
   const [selectedCity, setSelectedCity] = useState<string>('Meerut');
   const [priority, setPriority] = useState<BackendPriority | 'auto'>(preferredPriority);
-  const [internalCropId, setInternalCropId] = useState<string>('wheat');
-  const [internalMonth, setInternalMonth] = useState<number>(() => new Date().getMonth() + 1);
-  const activeCropId = controlledCropId ?? internalCropId;
-  const setActiveCropId = (cid: string) => {
-    if (onChangeCropId) onChangeCropId(cid);
-    else setInternalCropId(cid);
-  };
-  const activeMonth = controlledMonth ?? internalMonth;
-  const setActiveMonth = (m: number) => {
-    if (onChangeMonth) onChangeMonth(m);
-    else setInternalMonth(m);
-  };
   const [drawer, setDrawer] = useState<ModalDrawer>('none');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -204,8 +182,6 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
   const [telemetry, setTelemetry] = useState<TelemetryRecord[]>([]);
   const [heatmap, setHeatmap] = useState<ZoneHeatmapResponse | null>(null);
   const [rotations, setRotations] = useState<ZoneRotationsResponse | null>(null);
-  const [cropCheck, setCropCheck] = useState<CropCheckResponse | null>(null);
-  const [loadingCropCheck, setLoadingCropCheck] = useState(false);
   const [workflowStatus, setWorkflowStatus] = useState<WorkflowStatusResponse | null>(null);
   const [recentRuns, setRecentRuns] = useState<WorkflowRunRecord[]>([]);
 
@@ -269,7 +245,6 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
     const preferred = matching.find((z) => z.has_persisted_run) ?? matching[0];
     if (preferred) {
       onSelectZone(preferred.zone_id);
-      setActiveCropId(resolveSelectableCropId(preferred.current_rotation));
     }
   };
 
@@ -374,33 +349,6 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
       })
       .catch(() => {});
   }, [priority, backendOnline, selectedZoneId]);
-
-  useEffect(() => {
-    if (!backendOnline || !selectedZoneId) return;
-    let active = true;
-    setLoadingCropCheck(true);
-    void fieldshiftApi
-      .checkZoneCrop(selectedZoneId, {
-        crop: activeCropId,
-        month: activeMonth,
-        priority: priority === 'auto' ? null : priority,
-      })
-      .then((res) => {
-        if (active) {
-          setCropCheck(res);
-          if (res.rotation_comparison) {
-            setRotations(res.rotation_comparison);
-          }
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoadingCropCheck(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [backendOnline, selectedZoneId, activeCropId, activeMonth, priority]);
 
   useEffect(() => {
     return () => {
@@ -707,13 +655,11 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
     null;
 
   const stressIndex =
-    cropCheck?.condition_assessment?.stress_score_0_100 != null
-      ? Math.round(cropCheck.condition_assessment.stress_score_0_100)
-      : prediction?.climate_stress_index_0_100 != null
-        ? Math.round(prediction.climate_stress_index_0_100)
-        : latestRealCwsi != null
-          ? Math.round(latestRealCwsi * 100)
-          : null;
+    prediction?.climate_stress_index_0_100 != null
+      ? Math.round(prediction.climate_stress_index_0_100)
+      : latestRealCwsi != null
+        ? Math.round(latestRealCwsi * 100)
+        : null;
   const stressMeta = stressBandLabel(stressIndex, d);
 
   const fieldStateText = localizeFieldState(
@@ -810,10 +756,13 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
     : '';
   const unitMm = lang === 'hi' ? 'मिमी' : 'mm';
 
-  const currentCropLabel = getCropLabel(activeCropId, lang);
-  const topSuccessor = cropCheck?.successor_crops?.[0] ?? null;
-  const activePressures = cropCheck?.crop_pressures_and_actions ?? null;
-  const priorityFocus = cropCheck?.priority_focus ?? null;
+  const currentCropLabel = localizeCropRotation(
+    selectedZone?.current_rotation ?? 'Sugarcane / Wheat',
+    lang
+  )
+    .split('->')
+    .map((s) => s.trim())
+    .join(' · ');
 
   const bestCropLabel = bestSwitch
     ? localizeCropRotation(bestSwitch.crop_rotation, lang)
@@ -1021,31 +970,9 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
               <h1 className="text-lg font-semibold text-neutral-900 tracking-tight">
                 {localizedAreaName}
               </h1>
-              <select
-                aria-label={lang === 'hi' ? 'अपनी फसल चुनें' : 'Select your crop'}
-                value={activeCropId}
-                onChange={(e) => setActiveCropId(e.target.value)}
-                className="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 cursor-pointer focus:outline-none focus:border-emerald-500"
-              >
-                {SELECTABLE_CROPS.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {lang === 'hi' ? `फसल: ${c.hi}` : `Crop: ${c.en}`}
-                  </option>
-                ))}
-              </select>
-              <select
-                aria-label={lang === 'hi' ? 'महीना चुनें' : 'Select month'}
-                value={activeMonth}
-                onChange={(e) => setActiveMonth(Number(e.target.value))}
-                className="px-2.5 py-1 rounded-full bg-neutral-100 border border-neutral-200 text-xs font-medium text-neutral-700 cursor-pointer focus:outline-none focus:border-emerald-500"
-              >
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((m) => (
-                  <option key={m} value={m}>
-                    {new Intl.DateTimeFormat(lang === 'hi' ? 'hi-IN' : 'en-US', { month: 'short' }).format(new Date(2026, m - 1, 1))}
-                    {m === new Date().getMonth() + 1 ? (lang === 'hi' ? ' (अभी)' : ' (Now)') : ''}
-                  </option>
-                ))}
-              </select>
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800">
+                {currentCropLabel}
+              </span>
             </div>
             <p className="text-[13px] text-neutral-500 mt-0.5">
               {selectedZone
@@ -1145,29 +1072,20 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
               <Sprout className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-medium text-neutral-500 flex items-center gap-1.5">
-                <span>
-                  {d.goalLabel} · {localizePriorityName(priority, lang)}
-                </span>
-                {loadingCropCheck && <Loader2 className="w-3 h-3 animate-spin text-emerald-700" />}
+              <div className="text-xs font-medium text-neutral-500">
+                {d.goalLabel} · {localizePriorityName(priority, lang)}
               </div>
               <div className="text-[15px] font-semibold text-neutral-900 mt-0.5 truncate">
-                {topSuccessor
-                  ? `${lang === 'hi' ? topSuccessor.name_hi : topSuccessor.name_en} (${bestCropLabel ?? currentCropLabel})`
-                  : bestCropLabel ?? currentCropLabel}
+                {bestCropLabel ?? currentCropLabel}
               </div>
-              <div className="text-xs font-medium text-emerald-700 mt-0.5 truncate">
-                {priorityFocus
+              <div className="text-xs font-medium text-emerald-700 mt-0.5">
+                {bestSwitch?.et_savings_pct && bestSwitch.et_savings_pct > 0
                   ? lang === 'hi'
-                    ? `लक्ष्य: ${priorityFocus.goal_hi}`
-                    : `For ${priorityFocus.goal_en}`
-                  : bestSwitch?.et_savings_pct && bestSwitch.et_savings_pct > 0
-                    ? lang === 'hi'
-                      ? `${bestSwitch.et_savings_pct.toFixed(0)}% पानी की बचत`
-                      : `Saves ${bestSwitch.et_savings_pct.toFixed(0)}% water`
-                    : bestSwitch
-                      ? `${bestSwitch.evidence.healthy_days_pct.toFixed(0)}${d.healthyDaysSuffix}`
-                      : d.recommendedCropLabel}
+                    ? `${bestSwitch.et_savings_pct.toFixed(0)}% पानी की बचत`
+                    : `Saves ${bestSwitch.et_savings_pct.toFixed(0)}% water`
+                  : bestSwitch
+                    ? `${bestSwitch.evidence.healthy_days_pct.toFixed(0)}${d.healthyDaysSuffix}`
+                    : d.recommendedCropLabel}
               </div>
             </div>
           </button>
@@ -1204,20 +1122,12 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
             <div className="min-w-0">
               <div className="text-xs font-medium text-neutral-500">{d.cropStressIndex}</div>
               <div className={`text-base font-semibold mt-0.5 ${stressMeta.colorClass}`}>
-                {cropCheck?.condition_assessment
-                  ? lang === 'hi'
-                    ? cropCheck.condition_assessment.suitability_hi
-                    : cropCheck.condition_assessment.suitability_en
-                  : stressMeta.text}
+                {stressMeta.text}
               </div>
               <div className="text-xs text-neutral-500 mt-0.5 truncate">
-                {cropCheck?.condition_assessment
-                  ? lang === 'hi'
-                    ? cropCheck.condition_assessment.rf_predicted_driver_hi
-                    : `${cropCheck.condition_assessment.rf_predicted_driver} (${cropCheck.condition_assessment.rf_confidence_pct}%)`
-                  : prediction?.stress_diagnosis?.predicted_driver
-                    ? localizeStressDriver(prediction.stress_diagnosis.predicted_driver, lang)
-                    : fieldStateText}
+                {prediction?.stress_diagnosis?.predicted_driver
+                  ? localizeStressDriver(prediction.stress_diagnosis.predicted_driver, lang)
+                  : fieldStateText}
               </div>
             </div>
           </div>
@@ -1491,7 +1401,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
             </div>
 
             {/* Goal Picker Pills */}
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
               {PRIORITY_KEYS.map((key) => (
                 <button
                   key={key}
@@ -1506,14 +1416,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                   {localizePriorityName(key, lang)}
                 </button>
               ))}
-              {loadingCropCheck && <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-700 ml-1" />}
             </div>
-
-            {priorityFocus && (
-              <div className="rounded-xl bg-emerald-50/80 border border-emerald-200 px-3 py-2 text-xs text-emerald-950 font-medium">
-                {lang === 'hi' ? priorityFocus.summary_hi : priorityFocus.summary_en}
-              </div>
-            )}
 
             {/* Current vs Recommended Shift Box */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1521,54 +1424,28 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                 <div className="text-xs text-neutral-500">{d.currentCropLabel}</div>
                 <div className="text-sm font-semibold text-neutral-900 mt-0.5">{currentCropLabel}</div>
                 <div className="text-xs text-neutral-600 mt-0.5">
-                  {cropCheck?.condition_assessment
-                    ? `${lang === 'hi' ? cropCheck.condition_assessment.suitability_hi : cropCheck.condition_assessment.suitability_en}`
-                    : rankedCrops[0]
-                      ? `${rankedCrops[0].evidence.healthy_days_pct.toFixed(0)}${d.healthyDaysSuffix}`
-                      : d.activeStatus}
+                  {rankedCrops[0]
+                    ? `${rankedCrops[0].evidence.healthy_days_pct.toFixed(0)}${d.healthyDaysSuffix}`
+                    : d.activeStatus}
                 </div>
               </div>
 
               <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3">
-                <div className="text-xs font-medium text-emerald-800">
-                  {lang === 'hi' ? 'अगली फसल सुझाव (सक्सेसर)' : 'Best Next Crop (Successor)'}
-                </div>
+                <div className="text-xs font-medium text-emerald-800">{d.recommendedCropLabel}</div>
                 <div className="text-sm font-semibold text-emerald-950 mt-0.5">
-                  {topSuccessor
-                    ? `${lang === 'hi' ? topSuccessor.name_hi : topSuccessor.name_en}`
-                    : bestCropLabel ?? currentCropLabel}
+                  {bestCropLabel ?? currentCropLabel}
                 </div>
                 <div className="text-xs text-emerald-700 mt-0.5">
-                  {topSuccessor
-                    ? lang === 'hi'
-                      ? `${topSuccessor.next_season_hi} · ${topSuccessor.water_demand_mm} मिमी पानी`
-                      : `${topSuccessor.next_season_en} · ${topSuccessor.water_demand_mm} mm water`
-                    : bestSwitch
-                      ? `${bestSwitch.evidence.healthy_days_pct.toFixed(0)}${d.healthyDaysSuffix}`
-                      : d.compareRotationsFallback}
+                  {bestSwitch
+                    ? bestSwitch.et_savings_pct && bestSwitch.et_savings_pct > 0
+                      ? lang === 'hi'
+                        ? `${bestSwitch.et_savings_pct.toFixed(0)}% पानी बचत · ${bestSwitch.evidence.healthy_days_pct.toFixed(0)}% अच्छे दिन`
+                        : `Saves ${bestSwitch.et_savings_pct.toFixed(0)}% water · ${bestSwitch.evidence.healthy_days_pct.toFixed(0)}% good days`
+                      : `${bestSwitch.evidence.healthy_days_pct.toFixed(0)}${d.healthyDaysSuffix}`
+                    : d.compareRotationsFallback}
                 </div>
               </div>
             </div>
-
-            {cropCheck?.successor_crops && cropCheck.successor_crops.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 pt-0.5">
-                {cropCheck.successor_crops.slice(0, 3).map((sc, sIdx) => (
-                  <button
-                    key={sc.crop_id}
-                    type="button"
-                    onClick={() => setActiveCropId(sc.crop_id)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors ${
-                      sIdx === 0
-                        ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
-                        : 'bg-neutral-50 border-neutral-200 text-neutral-700 hover:bg-neutral-100'
-                    }`}
-                  >
-                    #{sIdx + 1} {lang === 'hi' ? sc.name_hi : sc.name_en}
-                    {sc.fixes_nitrogen ? ` (+${sc.nitrogen_balance_kg_ha} N₂)` : ` (${sc.water_demand_mm}mm)`}
-                  </button>
-                ))}
-              </div>
-            )}
 
             {/* Ranked Options List */}
             <div className="space-y-2.5">
@@ -1688,90 +1565,6 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
             </div>
           </div>
         </section>
-
-        {/* ACTIVE FIELD PRESSURES & PRACTICAL SUGGESTIONS FOR SELECTED CROP */}
-        {activePressures && (
-          <section className={`${CARD_SURFACE} p-4 space-y-3.5`}>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 pb-2.5">
-              <div>
-                <h2 className="text-sm font-semibold text-neutral-900">
-                  {lang === 'hi'
-                    ? `खेत में किस चीज़ का दबाव है और आप क्या कर सकते हैं (${currentCropLabel})`
-                    : `Active Pressures & What You Can Do Now (${currentCropLabel})`}
-                </h2>
-                <p className="text-xs text-neutral-500 mt-0.5">
-                  {lang === 'hi'
-                    ? `मुख्य ध्यान: ${activePressures.dominant_pressure_hi}`
-                    : `Primary Watch: ${activePressures.dominant_pressure_en}`}
-                </p>
-              </div>
-              {cropCheck?.condition_assessment && (
-                <span className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-xs font-medium text-amber-900">
-                  {lang === 'hi'
-                    ? cropCheck.condition_assessment.bare_field_window_hi
-                    : cropCheck.condition_assessment.bare_field_window_en}
-                </span>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-              {activePressures.pressures.map((pr) => {
-                const badgeCls =
-                  pr.level === 'high'
-                    ? 'bg-red-100 text-red-800 border-red-200'
-                    : pr.level === 'moderate'
-                      ? 'bg-amber-100 text-amber-800 border-amber-200'
-                      : 'bg-emerald-100 text-emerald-800 border-emerald-200';
-                const levelText =
-                  pr.level === 'high'
-                    ? lang === 'hi' ? 'अधिक दबाव' : 'High'
-                    : pr.level === 'moderate'
-                      ? lang === 'hi' ? 'सावधानी' : 'Watch'
-                      : lang === 'hi' ? 'सामान्य' : 'Normal';
-                return (
-                  <div key={pr.id} className={`${SUBCARD_SURFACE} p-3 space-y-1.5 flex flex-col justify-between`}>
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between gap-1.5">
-                        <span className="text-xs font-semibold text-neutral-900">
-                          {lang === 'hi' ? pr.title_hi : pr.title_en}
-                        </span>
-                        <span className={`px-2 py-0.5 rounded-full text-[10.5px] font-semibold border shrink-0 ${badgeCls}`}>
-                          {levelText}
-                        </span>
-                      </div>
-                      <div className="text-[11px] font-semibold text-neutral-700 tabular-nums">{pr.metric}</div>
-                      <p className="text-xs text-neutral-600 leading-snug">
-                        {lang === 'hi' ? pr.detail_hi : pr.detail_en}
-                      </p>
-                    </div>
-                    <div className="rounded-lg bg-white border border-neutral-200/80 px-2.5 py-1.5 text-[11px] text-neutral-800 font-medium">
-                      <span className="text-emerald-800 font-semibold">{lang === 'hi' ? 'क्या करें: ' : 'Action: '}</span>
-                      {lang === 'hi' ? pr.action_hi : pr.action_en}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
-              {activePressures.immediate_actions.map((act, idx) => (
-                <div key={idx} className="rounded-xl bg-emerald-50/60 border border-emerald-200/80 px-3 py-2 flex items-start gap-2">
-                  <span className="w-5 h-5 rounded-md bg-[#275A2B] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                    {idx + 1}
-                  </span>
-                  <div className="min-w-0">
-                    <div className="text-[10px] font-bold uppercase tracking-wide text-emerald-800">
-                      {lang === 'hi' ? act.tag_hi : act.tag_en}
-                    </div>
-                    <p className="text-xs text-neutral-800 leading-snug mt-0.5">
-                      {lang === 'hi' ? act.hi : act.en}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
 
         {/* ROW 4: FIELD OVERVIEW MAP + 2x2 SOIL CONDITIONS */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
@@ -2238,7 +2031,6 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                       type="button"
                       onClick={() => {
                         onSelectZone(z.zone_id);
-                        setActiveCropId(resolveSelectableCropId(z.current_rotation));
                         setDrawer('none');
                       }}
                       className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 hover:bg-emerald-50 cursor-pointer ${
