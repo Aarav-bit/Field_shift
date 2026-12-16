@@ -10,6 +10,10 @@ interface FarmerChatbotProps {
   priority: BackendPriority | null;
   lang: FarmerLang;
   backendOnline: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideLauncher?: boolean;
+  sunlight?: boolean;
 }
 
 interface UiMessage {
@@ -126,9 +130,19 @@ export const FarmerChatbot: React.FC<FarmerChatbotProps> = ({
   priority,
   lang,
   backendOnline,
+  open: controlledOpen,
+  onOpenChange,
+  hideLauncher = false,
+  sunlight = false,
 }) => {
   const c = CHAT_COPY[lang] ?? CHAT_COPY.en;
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = (next: boolean | ((prev: boolean) => boolean)) => {
+    const resolved = typeof next === 'function' ? next(open) : next;
+    if (onOpenChange) onOpenChange(resolved);
+    else setUncontrolledOpen(resolved);
+  };
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [messages, setMessages] = useState<UiMessage[]>([]);
@@ -223,28 +237,65 @@ export const FarmerChatbot: React.FC<FarmerChatbotProps> = ({
     void sendMessage(input);
   };
 
+  if (!open && hideLauncher) return null;
+
+  const panelClass = sunlight
+    ? 'bg-white border border-[#C6D1BF] text-[#111827] shadow-2xl'
+    : 'bg-[#172114]/96 backdrop-blur-2xl border border-white/25 text-white shadow-[0_32px_90px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.2)]';
+  const hdrClass = sunlight
+    ? 'border-b border-[#D4DEC9] bg-[#F3F6F0]'
+    : 'border-b border-white/15 bg-white/[0.05]';
+  const mutedText = sunlight ? 'text-[#4B5563]' : 'text-white/80';
+  const iconBtn = sunlight
+    ? 'bg-[#E7EDE2] hover:bg-[#D8E2D0] text-[#1F2937]'
+    : 'bg-white/10 hover:bg-white/20 text-white';
+  const assistantBubble = sunlight
+    ? 'bg-[#F3F6F0] border border-[#D4DEC9] text-[#111827]'
+    : 'bg-white/10 border border-white/20 text-white';
+  const refusalBubble = sunlight
+    ? 'bg-amber-50 border border-amber-400 text-amber-950'
+    : 'bg-amber-500/20 border border-amber-400/50 text-amber-50';
+  const errBubble = sunlight
+    ? 'bg-red-50 border border-red-400 text-red-900'
+    : 'bg-red-500/20 border border-red-400/50 text-red-100';
+  const inputClass = sunlight
+    ? 'bg-[#F7F9F5] border-[#B8C6AE] text-[#111827] placeholder:text-[#6B7280] focus:border-[#1E561C]'
+    : 'bg-white/12 border-white/25 text-white placeholder:text-white/60 focus:border-emerald-300';
+
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 flex flex-col items-end gap-2.5">
+    <div className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-50 flex flex-col items-end gap-2.5">
       {open && (
         <section
           role="dialog"
           aria-label={c.title}
-          className="w-[calc(100vw-2rem)] sm:w-[390px] h-[510px] max-h-[78vh] rounded-2xl bg-[#1D2818]/92 backdrop-blur-2xl border border-white/20 shadow-[0_32px_90px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.2)] flex flex-col overflow-hidden text-white"
+          className={`w-[calc(100vw-2rem)] sm:w-[400px] h-[520px] max-h-[80vh] rounded-2xl flex flex-col overflow-hidden ${panelClass}`}
         >
           {/* Header */}
-          <div className="px-4 py-3 border-b border-white/15 bg-white/[0.04] flex items-center justify-between gap-2 shrink-0">
+          <div className={`px-4 py-3 flex items-center justify-between gap-2 shrink-0 ${hdrClass}`}>
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 flex items-center justify-center shrink-0">
+              <div
+                className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 ${
+                  sunlight
+                    ? 'bg-emerald-50 border-emerald-500 text-emerald-900'
+                    : 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200'
+                }`}
+              >
                 <Sprout className="w-4 h-4" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <h2 className="text-sm font-semibold text-white truncate">{c.title}</h2>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[11px] font-medium text-emerald-200 shrink-0">
+                  <h2 className="text-sm font-bold truncate">{c.title}</h2>
+                  <span
+                    className={`px-2 py-0.5 rounded-full border text-xs font-medium shrink-0 ${
+                      sunlight
+                        ? 'bg-emerald-50 border-emerald-400 text-emerald-900'
+                        : 'bg-emerald-500/20 border-emerald-400/40 text-emerald-100'
+                    }`}
+                  >
                     {c.scopeBadge}
                   </span>
                 </div>
-                <p className="text-xs text-white/65 truncate">{areaName}</p>
+                <p className={`text-xs truncate ${mutedText}`}>{areaName}</p>
               </div>
             </div>
             <div className="flex items-center gap-1 shrink-0">
@@ -254,7 +305,7 @@ export const FarmerChatbot: React.FC<FarmerChatbotProps> = ({
                   onClick={() => setMessages([])}
                   title={c.clearTitle}
                   aria-label={c.clearTitle}
-                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/15 text-white/75 flex items-center justify-center cursor-pointer"
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer ${iconBtn}`}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -264,7 +315,7 @@ export const FarmerChatbot: React.FC<FarmerChatbotProps> = ({
                 onClick={() => setOpen(false)}
                 title={c.closeTitle}
                 aria-label={c.closeTitle}
-                className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/15 text-white/85 flex items-center justify-center cursor-pointer"
+                className={`w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer ${iconBtn}`}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -273,7 +324,7 @@ export const FarmerChatbot: React.FC<FarmerChatbotProps> = ({
 
           {/* Messages */}
           <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-2.5">
-            <div className="rounded-xl bg-white/[0.07] border border-white/15 px-3 py-2.5 text-[13px] text-white/90 leading-relaxed">
+            <div className={`rounded-xl px-3.5 py-2.5 text-[13px] leading-relaxed ${assistantBubble}`}>
               {c.welcome(areaName, currentCrop)}
             </div>
 
@@ -285,7 +336,11 @@ export const FarmerChatbot: React.FC<FarmerChatbotProps> = ({
                     type="button"
                     disabled={!backendOnline || sending}
                     onClick={() => void sendMessage(promptText)}
-                    className="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/15 text-xs font-medium text-white/90 text-left cursor-pointer disabled:opacity-50 transition-colors"
+                    className={`px-3 py-1.5 rounded-xl border text-xs font-semibold text-left cursor-pointer disabled:opacity-50 transition-colors ${
+                      sunlight
+                        ? 'bg-white border-[#B8C6AE] text-[#1F2937] hover:bg-[#EEF2EB]'
+                        : 'bg-white/[0.08] hover:bg-white/[0.16] border-white/20 text-white'
+                    }`}
                   >
                     {promptText}
                   </button>
@@ -301,12 +356,14 @@ export const FarmerChatbot: React.FC<FarmerChatbotProps> = ({
                 <div
                   className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap ${
                     msg.role === 'user'
-                      ? 'bg-[#356B2B] border border-white/20 text-white rounded-br-sm'
+                      ? sunlight
+                        ? 'bg-[#1E561C] text-white rounded-br-sm'
+                        : 'bg-[#356B2B] border border-white/25 text-white rounded-br-sm'
                       : msg.isError
-                        ? 'bg-red-500/15 border border-red-400/35 text-red-100 rounded-bl-sm'
+                        ? `${errBubble} rounded-bl-sm`
                         : msg.inScope === false
-                          ? 'bg-amber-500/15 border border-amber-400/35 text-amber-100 rounded-bl-sm'
-                          : 'bg-white/[0.08] border border-white/15 text-white/95 rounded-bl-sm'
+                          ? `${refusalBubble} rounded-bl-sm`
+                          : `${assistantBubble} rounded-bl-sm`
                   }`}
                 >
                   {msg.content}
@@ -316,8 +373,8 @@ export const FarmerChatbot: React.FC<FarmerChatbotProps> = ({
 
             {sending && (
               <div className="flex justify-start">
-                <div className="rounded-2xl rounded-bl-sm bg-white/[0.08] border border-white/15 px-3.5 py-2 text-[13px] text-white/75 inline-flex items-center gap-2">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-300" />
+                <div className={`rounded-2xl rounded-bl-sm px-3.5 py-2 text-[13px] inline-flex items-center gap-2 ${assistantBubble} ${mutedText}`}>
+                  <Loader2 className={`w-3.5 h-3.5 animate-spin ${sunlight ? 'text-[#1E561C]' : 'text-emerald-300'}`} />
                   <span>{c.thinking}</span>
                 </div>
               </div>
@@ -328,10 +385,10 @@ export const FarmerChatbot: React.FC<FarmerChatbotProps> = ({
           {/* Input */}
           <form
             onSubmit={handleSubmit}
-            className="p-3 border-t border-white/15 bg-white/[0.03] shrink-0 space-y-1.5"
+            className={`p-3 shrink-0 space-y-1.5 ${sunlight ? 'border-t border-[#D4DEC9] bg-[#F3F6F0]' : 'border-t border-white/15 bg-white/[0.04]'}`}
           >
             {!backendOnline && (
-              <div className="text-xs text-amber-200 px-1">{c.offline}</div>
+              <div className={`text-xs font-medium px-1 ${sunlight ? 'text-amber-900' : 'text-amber-200'}`}>{c.offline}</div>
             )}
             <div className="flex items-center gap-2">
               <input
@@ -342,14 +399,16 @@ export const FarmerChatbot: React.FC<FarmerChatbotProps> = ({
                 placeholder={c.placeholder}
                 maxLength={600}
                 disabled={!backendOnline || sending}
-                className="flex-1 h-10 px-3.5 rounded-xl bg-white/10 border border-white/20 text-[13px] text-white placeholder:text-white/45 focus:outline-none focus:border-emerald-400/60 disabled:opacity-50"
+                className={`flex-1 h-10 px-3.5 rounded-xl border text-[13px] focus:outline-none disabled:opacity-50 ${inputClass}`}
               />
               <button
                 type="submit"
                 disabled={!backendOnline || sending || !input.trim()}
                 title={c.sendTitle}
                 aria-label={c.sendTitle}
-                className="h-10 w-10 rounded-xl bg-[#356B2B] hover:bg-[#3F7D33] disabled:bg-white/10 disabled:text-white/40 border border-white/20 text-white inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                className={`h-10 w-10 rounded-xl disabled:opacity-40 text-white inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
+                  sunlight ? 'bg-[#1E561C] hover:bg-[#164215]' : 'bg-[#356B2B] hover:bg-[#3F7D33] border border-white/25'
+                }`}
               >
                 <Send className="w-4 h-4" />
               </button>
@@ -358,16 +417,18 @@ export const FarmerChatbot: React.FC<FarmerChatbotProps> = ({
         </section>
       )}
 
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-expanded={open}
-        aria-label={c.buttonLabel}
-        className="h-11 px-4 rounded-full bg-gradient-to-br from-[#356B2B] to-[#274B1F] hover:brightness-110 border border-white/25 text-white text-[13px] font-semibold shadow-[0_12px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.25)] inline-flex items-center gap-2 cursor-pointer transition-all"
-      >
-        {open ? <X className="w-4 h-4" /> : <MessageCircle className="w-4 h-4" />}
-        <span>{c.buttonLabel}</span>
-      </button>
+      {!hideLauncher && (
+        <button
+          type="button"
+          onClick={() => setOpen((prev) => !prev)}
+          aria-expanded={open}
+          aria-label={c.buttonLabel}
+          className="h-11 px-4 rounded-full bg-gradient-to-br from-[#356B2B] to-[#274B1F] hover:brightness-110 border border-white/25 text-white text-[13px] font-semibold shadow-[0_12px_32px_rgba(0,0,0,0.45)] inline-flex items-center gap-2 cursor-pointer transition-all"
+        >
+          {open ? <X className="w-4 h-4" /> : <MessageCircle className="w-4 h-4" />}
+          <span>{c.buttonLabel}</span>
+        </button>
+      )}
     </div>
   );
 };
