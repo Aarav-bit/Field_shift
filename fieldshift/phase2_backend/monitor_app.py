@@ -10,12 +10,13 @@ import re
 import threading
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Literal
 
 import requests
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, Field
 from sqlalchemy import func
 
 from config.settings import PROJECT_ROOT, settings
@@ -29,6 +30,7 @@ from phase2_backend.orchestrator import (
     ScheduledSyncAgent,
     seed_all_zone1_parcels,
 )
+from phase2_backend.ollama_advisor import OllamaAgronomistAgent
 from phase2_backend.rotation_engine import Agent3RotationAdvisor
 from phase2_backend.security import (
     PriorityLiteral,
@@ -188,6 +190,20 @@ class _WorkflowState:
 _state = _WorkflowState()
 _orchestrator = MultiAgentOrchestrator()
 _rotator = Agent3RotationAdvisor()
+_advisor = OllamaAgronomistAgent()
+
+
+class _ChatTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(..., min_length=1, max_length=600)
+
+
+class _ChatRequest(BaseModel):
+    zone_id: str = Field(..., min_length=1, max_length=64)
+    message: str = Field(..., min_length=1, max_length=600)
+    lang: Literal["en", "hi", "pa", "mr"] = "en"
+    priority: PriorityLiteral | None = None
+    history: list[_ChatTurn] = Field(default_factory=list, max_length=8)
 
 
 def _trigger_background_run(zone_id: str, priority: str | None, trigger_type: str) -> bool:
@@ -613,6 +629,69 @@ def get_zone_rotations(
             **ranked,
         }
     )
+
+
+@app.post("/api/chat")
+def farmer_chat(body: _ChatRequest, request: Request) -> JSONResponse:
+    """Answer strictly farming-related questions grounded in the selected zone's live DB data."""
+    authenticate_request(request, require_csrf=True)
+    rate_limiter.check(client_ip_for(request), "chat", limit=20, window_seconds=60)
+
+    try:
+        z = get_farmer_by_id(body.zone_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    with get_db_session() as db:
+        parcel_db = db.get(FarmParcel, body.zone_id)
+        latest_run = (
+            db.query(WorkflowRun)
+            .filter(WorkflowRun.farmer_id == body.zone_id)
+            .order_by(WorkflowRun.id.desc())
+            .first()
+        )
+        latest_hm = (
+            db.query(ParcelHeatmap)
+            .filter(ParcelHeatmap.farmer_id == body.zone_id)
+            .order_by(ParcelHeatmap.id.desc())
+            .first()
+        )
+        latest_tel = (
+            db.query(DailyTelemetry)
+            .filter(DailyTelemetry.farmer_id == body.zone_id)
+            .order_by(DailyTelemetry.date.desc())
+            .first()
+        )
+
+    soil_res = json.loads(parcel_db.soilgrids_json) if parcel_db and parcel_db.soilgrids_json else None
+    pred_res = json.loads(latest_run.prediction_json) if latest_run and latest_run.prediction_json else None
+    hm_sum = json.loads(latest_hm.summary_json) if latest_hm and latest_hm.summary_json else None
+    tel_dict = (
+        {
+            "date": latest_tel.date,
+            "temp_max_C": latest_tel.temp_max_c,
+            "temp_min_C": latest_tel.temp_min_c,
+            "rainfall_mm": latest_tel.rainfall_mm,
+            "et0_fao_mm": latest_tel.et0_fao_mm,
+            "rootzone_wetness": latest_tel.rootzone_wetness,
+        }
+        if latest_tel
+        else None
+    )
+    rot_res = _rotator.recommend(z, soil_res, pred_res, priority=body.priority)
+
+    result = _advisor.chat(
+        parcel=z,
+        soil_res=soil_res,
+        heatmap_summary=hm_sum,
+        latest_telemetry=tel_dict,
+        prediction_res=pred_res,
+        rotation_res=rot_res,
+        message=body.message,
+        history=[{"role": t.role, "content": t.content} for t in body.history],
+        lang=body.lang,
+    )
+    return JSONResponse({"zone_id": body.zone_id, **result})
 
 
 @app.post("/api/zone1/batch-sync")

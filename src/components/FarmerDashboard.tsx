@@ -53,6 +53,7 @@ import {
   localizeWorkflowNodeMeta,
 } from '../i18n/localizeDomainData';
 import { LeftSidebarNav } from './LeftSidebarNav';
+import { FarmerChatbot } from './FarmerChatbot';
 
 interface FarmerDashboardProps {
   cities: CitySummary[];
@@ -2291,6 +2292,15 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
           </div>
         </div>
       )}
+
+      <FarmerChatbot
+        zoneId={selectedZoneId}
+        areaName={localizedAreaName}
+        currentCrop={currentCropLabel}
+        priority={priority === 'auto' ? null : priority}
+        lang={lang}
+        backendOnline={backendOnline}
+      />
     </div>
   );
 };

@@ -334,6 +334,21 @@ export interface MainAgentOutput {
   };
 }
 
+export interface ChatTurn {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface ChatResponse {
+  zone_id: string;
+  in_scope: boolean;
+  reply: string;
+  mode: string;
+  model: string;
+  latency_ms?: number;
+  error?: string;
+}
+
 export interface WorkflowNodeResponse<T = Record<string, unknown>> {
   id: string;
   label: string;
@@ -458,6 +473,24 @@ export const fieldshiftApi = {
     }),
   getWorkflowNode: <T,>(nodeId: string) =>
     requestJson<WorkflowNodeResponse<T>>(`/api/workflow/node/${encodeURIComponent(nodeId)}`),
+  sendChatMessage: (payload: {
+    zoneId: string;
+    message: string;
+    lang: 'en' | 'hi' | 'pa' | 'mr';
+    priority?: BackendPriority | null;
+    history?: ChatTurn[];
+  }) =>
+    requestJson<ChatResponse>('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        zone_id: payload.zoneId,
+        message: payload.message,
+        lang: payload.lang,
+        priority: payload.priority ?? null,
+        history: payload.history ?? [],
+      }),
+    }),
   getAerialPhotoUrl: (zoneId: string) => `${API_BASE}/api/zones/${encodeURIComponent(zoneId)}/aerial.jpg`,
   getSentinelRgbUrl: (zoneId: string) => `${API_BASE}/api/zones/${encodeURIComponent(zoneId)}/sentinel_rgb.jpg`,
 };
