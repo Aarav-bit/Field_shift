@@ -2,7 +2,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   ArrowRight,
+  Camera,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   CloudRain,
   Crosshair,
   Loader2,
@@ -16,6 +19,7 @@ import {
   RefreshCw,
   Search,
   ShieldCheck,
+  SlidersHorizontal,
   Sun,
   Wind,
   X,
@@ -153,14 +157,6 @@ function stressBandLabel(
   };
 }
 
-function getSegmentColor(fillRatio: number, segIdx: number, totalSegs: number, sunlight: boolean): string {
-  const segPos = (segIdx + 0.5) / totalSegs;
-  if (segPos > fillRatio) return sunlight ? '#D4DEC9' : 'rgba(255,255,255,0.2)';
-  if (segPos < 0.45) return sunlight ? '#1E561C' : '#4ADE80';
-  if (segPos < 0.78) return sunlight ? '#B45309' : '#FBBF24';
-  return sunlight ? '#B91C1C' : '#F87171';
-}
-
 export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
   cities,
   zones,
@@ -180,6 +176,8 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<DashboardTab>('today');
   const [chatOpen, setChatOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const toolsRef = useRef<HTMLDivElement | null>(null);
   const [sunlight, setSunlight] = useState<boolean>(() => {
     try {
       return localStorage.getItem('fieldshift_theme') === 'sunlight';
@@ -187,6 +185,24 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
       return false;
     }
   });
+
+  useEffect(() => {
+    if (!toolsOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (toolsRef.current && !toolsRef.current.contains(e.target as Node)) {
+        setToolsOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setToolsOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [toolsOpen]);
 
   const toggleSunlight = () => {
     setSunlight((prev) => {
@@ -204,6 +220,30 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
   const [layerMode, setLayerMode] = useState<LayerMode>('ndvi');
   const [opacity, setOpacity] = useState<number>(42);
   const [zoomLevel, setZoomLevel] = useState<number>(1);
+  const [showHealthyZones, setShowHealthyZones] = useState<boolean>(false);
+
+  // Per-zone field inspection records (localStorage-persisted; photos kept as session object URLs)
+  type InspectionOutcome = 'irrigate' | 'monitor' | 'escalate' | 'dismiss';
+  type InspectionRecord = {
+    checked: string[];
+    note: string;
+    photoName: string | null;
+    outcome: InspectionOutcome;
+    inspectedAt: string;
+  };
+  const [inspections, setInspections] = useState<Record<string, InspectionRecord>>(() => {
+    try {
+      const raw = localStorage.getItem('fieldshift_inspections_v1');
+      return raw ? (JSON.parse(raw) as Record<string, InspectionRecord>) : {};
+    } catch {
+      return {};
+    }
+  });
+  const [draftChecked, setDraftChecked] = useState<string[]>([]);
+  const [draftNote, setDraftNote] = useState<string>('');
+  const [draftOutcome, setDraftOutcome] = useState<InspectionOutcome>('monitor');
+  const [draftPhotoName, setDraftPhotoName] = useState<string | null>(null);
+  const [draftPhotoPreview, setDraftPhotoPreview] = useState<string | null>(null);
   const [selectedCorner, setSelectedCorner] = useState<CornerId>('FIELD');
   const [hoverText, setHoverText] = useState<string | null>(null);
   const [imgError, setImgError] = useState<boolean>(false);
@@ -736,13 +776,61 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
       : null;
 
   const rankedCrops = rotations?.ranked_4_rotations ?? [];
-  const bestSwitch = rankedCrops.length > 1 ? rankedCrops[1] : rankedCrops[0] ?? null;
+  const activeGoal = priority === 'auto' ? (rotations?.priority_used ?? 'auto') : priority;
+
+  // Rank crop plans strictly by the selected goal (never mismatching goal vs sort order)
+  const rankedByGoal = useMemo(() => {
+    const scoreText = (val: string | undefined, highWords: RegExp, medWords: RegExp) => {
+      const s = val ?? '';
+      if (highWords.test(s)) return 3;
+      if (medWords.test(s)) return 2;
+      return 1;
+    };
+    return [...rankedCrops].sort((a, b) => {
+      if (activeGoal === 'save_water') {
+        const diff = (b.et_savings_pct ?? 0) - (a.et_savings_pct ?? 0);
+        if (Math.abs(diff) > 0.01) return diff;
+        return a.evidence.avg_et_water_demand - b.evidence.avg_et_water_demand;
+      }
+      if (activeGoal === 'soil_n2') {
+        const diff =
+          scoreText(b.tradeoffs.nitrogen_n2, /high|strong|fix|build|add|\+/i, /mod|bal|steady/i) -
+          scoreText(a.tradeoffs.nitrogen_n2, /high|strong|fix|build|add|\+/i, /mod|bal|steady/i);
+        if (diff !== 0) return diff;
+      } else if (activeGoal === 'pest_break') {
+        const diff =
+          scoreText(b.tradeoffs.pest_cycle, /strong|high|break|low risk|good/i, /mod|fair/i) -
+          scoreText(a.tradeoffs.pest_cycle, /strong|high|break|low risk|good/i, /mod|fair/i);
+        if (diff !== 0) return diff;
+      } else if (activeGoal === 'cash_income') {
+        const diff =
+          scoreText(b.tradeoffs.cash_income, /high|strong|better|premium/i, /mod|stable|steady|good/i) -
+          scoreText(a.tradeoffs.cash_income, /high|strong|better|premium/i, /mod|stable|steady|good/i);
+        if (diff !== 0) return diff;
+      }
+      const healthDiff = b.evidence.healthy_days_pct - a.evidence.healthy_days_pct;
+      if (Math.abs(healthDiff) > 0.01) return healthDiff;
+      return a.rank - b.rank;
+    });
+  }, [rankedCrops, activeGoal]);
+
+  const goalRankLabel =
+    activeGoal === 'save_water'
+      ? lang === 'hi' ? 'पानी बचत के आधार पर' : 'Water saved'
+      : activeGoal === 'soil_n2'
+        ? lang === 'hi' ? 'मिट्टी पोषण (N₂)' : 'Soil N₂ benefit'
+        : activeGoal === 'pest_break'
+          ? lang === 'hi' ? 'कीट रोकथाम लाभ' : 'Pest-break benefit'
+          : activeGoal === 'cash_income'
+            ? lang === 'hi' ? 'आमदनी संभावना' : 'Income signal'
+            : lang === 'hi' ? 'स्वस्थ दिन %' : 'Healthy days %';
+
+  const bestSwitch =
+    rankedByGoal.find((item) => item.crop_rotation !== selectedZone?.current_rotation) ??
+    rankedByGoal[0] ??
+    null;
 
   const quadrantStats = prediction?.parcel_quadrant_diagnostics?.quadrants;
-  const selectedCornerData =
-    selectedCorner !== 'FIELD' && quadrantStats
-      ? quadrantStats[CORNER_KEY_MAP[selectedCorner]] ?? quadrantStats[selectedCorner] ?? null
-      : null;
 
   const highHazardAlert =
     mainAudit?.nearby_hazards?.show_hazard_banner || advisory?.show_hazard_banner;
@@ -770,10 +858,16 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
     return telemetry.slice(-14);
   }, [telemetry, todayIso]);
 
+  const shortDateFmt = useMemo(
+    () => new Intl.DateTimeFormat(lang === 'hi' ? 'hi-IN' : 'en-US', { month: 'short', day: 'numeric' }),
+    [lang]
+  );
+  const formatShortDate = (iso: string) => shortDateFmt.format(new Date(`${iso}T00:00:00`));
+
   const rainCombinedSeries = useMemo(() => {
     const observed = soilTrendRecords.map((r) => ({
       date: r.date,
-      label: r.date.slice(5),
+      label: formatShortDate(r.date),
       rainMm: Math.max(0, r.rainfall_mm || 0),
       isForecast: false,
     }));
@@ -782,20 +876,20 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
       .slice(0, 5)
       .map((r) => ({
         date: r.date,
-        label: r.date.slice(5),
+        label: formatShortDate(r.date),
         rainMm: Math.max(0, r.rainfall_mm || 0),
         isForecast: true,
       }));
-    return [...observed.slice(-9), ...upcoming];
-  }, [soilTrendRecords, telemetry, todayIso]);
+    return [...observed.slice(-8), ...upcoming];
+  }, [soilTrendRecords, telemetry, todayIso, shortDateFmt]);
 
   const soilChart = useMemo(() => {
     if (soilTrendRecords.length === 0) return null;
     const w = 620;
     const hM = 156;
-    const hR = 76;
-    const padL = 46;
-    const padR = 18;
+    const hR = 78;
+    const padL = 48;
+    const padR = 24;
     const padT = 14;
     const padBM = 24;
     const padBR = 22;
@@ -817,10 +911,21 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
         x,
         y,
         pct,
-        dateLabel: r.date.slice(5),
+        dateLabel: formatShortDate(r.date),
         fullDate: r.date,
       };
     });
+
+    // Pick at most 3 non-overlapping moisture X-axis labels (first, middle, last with >= 95px clearance)
+    const moistureLabelIdxs = new Set<number>([0]);
+    if (pts.length > 1) {
+      const lastIdx = pts.length - 1;
+      const midIdx = Math.floor(lastIdx / 2);
+      if (midIdx > 0 && pts[midIdx].x - pts[0].x >= 95 && pts[lastIdx].x - pts[midIdx].x >= 95) {
+        moistureLabelIdxs.add(midIdx);
+      }
+      if (pts[lastIdx].x - pts[0].x >= 60) moistureLabelIdxs.add(lastIdx);
+    }
 
     const firstPct = pts[0]?.pct ?? 0;
     const lastPct = pts[pts.length - 1]?.pct ?? 0;
@@ -846,7 +951,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
       return {
         ...r,
         x: padL + i * barSlot + barSlot / 2,
-        barW: Math.max(6, Math.min(22, barSlot * 0.58)),
+        barW: Math.max(8, Math.min(24, barSlot * 0.6)),
         barH,
         y: 10 + plotHR - barH,
       };
@@ -854,6 +959,18 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
     const firstForecastIdx = rainCombinedSeries.findIndex((r) => r.isForecast);
     const forecastDividerX =
       firstForecastIdx > 0 ? padL + firstForecastIdx * barSlot : null;
+
+    // Non-overlapping rain X-axis labels (min 110px pixel spacing)
+    const rainLabelIdxs = new Set<number>();
+    let lastLabelX = -999;
+    rainBars.forEach((b, idx) => {
+      const isLast = idx === rainBars.length - 1;
+      if (idx === 0 || (isLast && b.x - lastLabelX >= 72) || b.x - lastLabelX >= 120) {
+        if (!isLast && rainBars.length > 1 && rainBars[rainBars.length - 1].x - b.x < 72) return;
+        rainLabelIdxs.add(idx);
+        lastLabelX = b.x;
+      }
+    });
 
     return {
       w,
@@ -866,6 +983,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
       plotHM,
       plotHR,
       pts,
+      moistureLabelIdxs,
       linePath,
       areaPath,
       dryLineY,
@@ -874,9 +992,10 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
       trendDelta,
       maxRain,
       rainBars,
+      rainLabelIdxs,
       forecastDividerX,
     };
-  }, [soilTrendRecords, rainCombinedSeries]);
+  }, [soilTrendRecords, rainCombinedSeries, shortDateFmt]);
 
   const aerialUrl = fieldshiftApi.getAerialPhotoUrl(selectedZoneId);
   const photoSrc =
@@ -932,7 +1051,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
         null
       : null;
 
-  // Ranked per-corner scouting actions sorted weakest-first for Field Map tab
+  // Ranked zone actions sorted weakest-first (strictly separating greenness from water index!)
   const zoneActions = useMemo(() => {
     return (['NW', 'NE', 'SW', 'SE'] as const)
       .map((corner) => {
@@ -941,6 +1060,8 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
         const greenPct = qStat
           ? Math.round(Math.max(0, Math.min(1, qStat.mean_ndvi)) * 100)
           : null;
+        const ndwi = qStat?.mean_ndwi ?? null;
+        const bsi = qStat?.mean_bsi ?? null;
         const isWeakest = weakestZoneKey === backendKey || weakestZoneKey === corner;
         const severity: Severity =
           greenPct !== null && greenPct < 35
@@ -948,34 +1069,238 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
             : isWeakest || (greenPct !== null && greenPct < 50)
               ? 'warning'
               : 'healthy';
-        const moistureWord =
-          qStat == null
-            ? null
-            : qStat.mean_ndwi > 0.05
-              ? d.moist
-              : d.moderateDry;
         return {
           corner,
           backendKey,
           label: localizeCornerName(backendKey, lang),
           greenPct,
+          ndwi,
+          bsi,
           severity,
-          moistureWord,
           isWeakest,
         };
       })
       .sort((a, b) => (a.greenPct ?? 999) - (b.greenPct ?? 999));
-  }, [quadrantStats, weakestZoneKey, lang, d]);
+  }, [quadrantStats, weakestZoneKey, lang]);
 
-  const attentionCornersCount = zoneActions.filter((z) => z.severity !== 'healthy').length;
+  const attentionZones = zoneActions.filter((z) => z.severity !== 'healthy');
+  const healthyZones = zoneActions.filter((z) => z.severity === 'healthy');
+  const attentionCornersCount = attentionZones.length;
 
-  // Single dominant "Today's Action" decision — answers 1. What's wrong? 2. Urgency? 3. Next step?
+  // Hydrate inline inspection draft when switching selected zone
+  const activeInspectKey = selectedCorner !== 'FIELD' ? `${selectedZoneId}:${selectedCorner}` : null;
+  useEffect(() => {
+    if (!activeInspectKey) return;
+    const saved = inspections[activeInspectKey];
+    setDraftChecked(saved?.checked ?? []);
+    setDraftNote(saved?.note ?? '');
+    setDraftOutcome(saved?.outcome ?? 'monitor');
+    setDraftPhotoName(saved?.photoName ?? null);
+    setDraftPhotoPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+  }, [activeInspectKey]);
+
+  useEffect(() => {
+    return () => {
+      if (draftPhotoPreview) URL.revokeObjectURL(draftPhotoPreview);
+    };
+  }, [draftPhotoPreview]);
+
+  const saveInspection = () => {
+    if (!activeInspectKey) return;
+    const record: InspectionRecord = {
+      checked: draftChecked,
+      note: draftNote.trim(),
+      photoName: draftPhotoName,
+      outcome: draftOutcome,
+      inspectedAt: new Date().toLocaleTimeString(lang === 'hi' ? 'hi-IN' : 'en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+    };
+    setInspections((prev) => {
+      const next = { ...prev, [activeInspectKey]: record };
+      try {
+        localStorage.setItem('fieldshift_inspections_v1', JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors
+      }
+      return next;
+    });
+  };
+
+  // Real cartographic bbox width & scale bar computed from WGS-84 coordinates
+  const bboxScale = useMemo(() => {
+    const bb = selectedZone?.bbox;
+    if (!bb || bb.length !== 4) return { widthM: null as number | null, scaleM: 200, barPct: 28 };
+    const [minLon, minLat, maxLon, maxLat] = bb;
+    const midLatRad = ((minLat + maxLat) / 2) * (Math.PI / 180);
+    const widthM = Math.max(50, Math.abs(maxLon - minLon) * 111320 * Math.cos(midLatRad));
+    const targetM = widthM * 0.25;
+    const steps = [25, 50, 100, 150, 200, 250, 500, 1000];
+    const scaleM = steps.reduce((best, s) => (Math.abs(s - targetM) < Math.abs(best - targetM) ? s : best), 200);
+    const barPct = Math.max(12, Math.min(48, (scaleM / widthM) * 100));
+    return { widthM, scaleM, barPct };
+  }, [selectedZone]);
+
+  // Layer-strict zone readout — Plant Health NEVER implies moisture / drying
+  const describeZoneForLayer = (
+    z: { greenPct: number | null; ndwi: number | null; bsi: number | null },
+    layer: LayerMode
+  ): string => {
+    if (layer === 'ndwi') {
+      if (z.ndwi == null) return lang === 'hi' ? 'जल सूचकांक उपलब्ध नहीं' : 'Water index unavailable';
+      return z.ndwi <= 0.05
+        ? lang === 'hi'
+          ? `जल सूचकांक: ${z.ndwi.toFixed(2)} — सूखने का संकेत (खेत में जांचें)`
+          : `Water index: ${z.ndwi.toFixed(2)} — possible drying trend (verify on ground)`
+        : lang === 'hi'
+          ? `जल सूचकांक: ${z.ndwi.toFixed(2)} — पर्याप्त नमी संकेत`
+          : `Water index: ${z.ndwi.toFixed(2)} — adequate moisture signal`;
+    }
+    if (layer === 'bsi') {
+      return z.bsi != null
+        ? lang === 'hi' ? `खुली मिट्टी सूचकांक: ${z.bsi.toFixed(2)}` : `Bare soil index: ${z.bsi.toFixed(2)}`
+        : lang === 'hi' ? 'खुली मिट्टी डेटा उपलब्ध नहीं' : 'Bare soil data unavailable';
+    }
+    if (layer === 'dem') {
+      return lang === 'hi' ? 'ऊँचाई / ढलान (30m DEM)' : 'Elevation / slope (30m DEM)';
+    }
+    if (layer === 's2rgb' || layer === 'photo') {
+      return z.greenPct != null
+        ? lang === 'hi'
+          ? `दृश्य संदर्भ · हरियाली: ${z.greenPct}%`
+          : `Visual layer · Canopy greenness: ${z.greenPct}%`
+        : lang === 'hi' ? 'दृश्य संदर्भ परत' : 'Visual reference layer';
+    }
+    // ndvi (Plant Health) — greenness only, never moisture
+    if (z.greenPct == null) return lang === 'hi' ? 'हरियाली डेटा उपलब्ध नहीं' : 'Canopy greenness unavailable';
+    const band =
+      z.greenPct < 35
+        ? lang === 'hi' ? 'कम' : 'low'
+        : z.greenPct < 50
+          ? lang === 'hi' ? 'मध्यम' : 'moderate'
+          : lang === 'hi' ? 'अच्छा' : 'healthy';
+    return lang === 'hi'
+      ? `फसल हरियाली: ${z.greenPct}% — ${band}`
+      : `Canopy greenness: ${z.greenPct}% — ${band}`;
+  };
+
+  const currentPlanItem =
+    rankedCrops.find((r) => r.crop_rotation === selectedZone?.current_rotation) ??
+    rankedCrops[rankedCrops.length - 1] ??
+    null;
+
+  // Single dominant "Today's Action" decision — Action / Why / Recheck + freshness-adjusted confidence
+  const fmtMm = (val: number) => `${val.toFixed(1)} ${unitMm}`;
+  const moistureLastDate = soilTrendRecords[soilTrendRecords.length - 1]?.date ?? null;
+
+  const daysOld = (iso: string | null): number | null => {
+    if (!iso) return null;
+    const a = Date.parse(`${todayIso}T00:00:00Z`);
+    const b = Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
+    if (Number.isNaN(a) || Number.isNaN(b)) return null;
+    return Math.max(0, Math.round((a - b) / 86_400_000));
+  };
+
+  const ageLabel = (days: number): string =>
+    days === 0
+      ? lang === 'hi' ? 'आज' : 'today'
+      : days === 1
+        ? lang === 'hi' ? '1 दिन पुराना' : '1 day old'
+        : lang === 'hi' ? `${days} दिन पुराना` : `${days} days old`;
+
+  const soilAgeDays = daysOld(moistureLastDate);
+  const satAgeDays = daysOld(imageDateStr);
+  const soilIsStale = soilAgeDays !== null && soilAgeDays > 3;
+  const satIsStale = satAgeDays !== null && satAgeDays > 7;
+  const anyDataStale = soilIsStale || satIsStale;
+
+  const freshnessParts: string[] = [];
+  if (soilAgeDays !== null) {
+    freshnessParts.push(
+      lang === 'hi' ? `मिट्टी डेटा: ${ageLabel(soilAgeDays)}` : `Soil reading: ${ageLabel(soilAgeDays)}`
+    );
+  }
+  if (satAgeDays !== null) {
+    freshnessParts.push(
+      lang === 'hi' ? `उपग्रह छवि: ${ageLabel(satAgeDays)}` : `Satellite image: ${ageLabel(satAgeDays)}`
+    );
+  }
+  const freshnessText = freshnessParts.join(' · ');
+
+  // Calibrated qualitative confidence downgraded automatically when inputs are stale
+  const confidenceTier: 'high' | 'medium' | 'low' = (() => {
+    const rawPct = prediction?.stress_diagnosis?.confidence_pct ?? null;
+    let rank = rawPct == null ? 1 : rawPct >= 80 ? 2 : rawPct >= 60 ? 1 : 0;
+    if (anyDataStale) rank = Math.max(0, rank - 1);
+    if ((soilAgeDays !== null && soilAgeDays > 7) || (satAgeDays !== null && satAgeDays > 14)) {
+      rank = 0;
+    }
+    return rank === 2 ? 'high' : rank === 1 ? 'medium' : 'low';
+  })();
+
+  const confidenceLabel =
+    confidenceTier === 'high'
+      ? lang === 'hi' ? 'उच्च भरोसा' : 'High confidence'
+      : confidenceTier === 'medium'
+        ? lang === 'hi' ? 'मध्यम भरोसा' : 'Medium confidence'
+        : lang === 'hi' ? 'कम भरोसा' : 'Low confidence';
+
+  const canonicalWeakZone = weakestZoneLabel
+    ? lang === 'hi'
+      ? `${weakestZoneLabel} ज़ोन`
+      : `${weakestZoneLabel} zone`
+    : null;
+
+  const rawDriver = prediction?.stress_diagnosis?.predicted_driver ?? null;
+  const driverLooksHealthy = rawDriver
+    ? /normal|healthy|none|optimal|no stress|low risk/i.test(rawDriver)
+    : false;
+  const weakGreenPct = weakestStat
+    ? Math.round(Math.max(0, Math.min(1, weakestStat.mean_ndvi)) * 100)
+    : null;
+
+  // Never output nonsensical "Stress driver: Normal healthy growth" alongside low greenness or stress
+  const stressExplanation = (() => {
+    if (rawDriver && !driverLooksHealthy) {
+      return localizeStressDriver(rawDriver, lang);
+    }
+    if (canonicalWeakZone && weakGreenPct != null && weakGreenPct < 50) {
+      return lang === 'hi'
+        ? `कुल फसल सामान्य है, पर ${canonicalWeakZone} हरियाली कम (${weakGreenPct}%) है — कारण अनिश्चित।`
+        : `Overall growth is healthy, but ${canonicalWeakZone} greenness is low at ${weakGreenPct}%.`;
+    }
+    if (stressMeta.severity !== 'healthy') {
+      return lang === 'hi'
+        ? 'कारण अनिश्चित — खेत में जाकर जांचें।'
+        : 'Cause uncertain — verify on ground.';
+    }
+    return rawDriver ? localizeStressDriver(rawDriver, lang) : fieldStateText;
+  })();
+
+  const stressShortSub =
+    driverLooksHealthy && canonicalWeakZone && weakGreenPct != null && weakGreenPct < 50
+      ? lang === 'hi'
+        ? `${canonicalWeakZone} में हरियाली ${weakGreenPct}%`
+        : `${canonicalWeakZone} low (${weakGreenPct}%)`
+      : driverLooksHealthy && stressMeta.severity !== 'healthy'
+        ? lang === 'hi'
+          ? 'कारण अनिश्चित — जांचें'
+          : 'Cause uncertain — verify'
+        : stressExplanation;
+
   const todayDecision = useMemo(() => {
-    const wGreen = weakestStat ? Math.round(Math.max(0, Math.min(1, weakestStat.mean_ndvi)) * 100) : null;
-    const confidencePct = prediction?.stress_diagnosis?.confidence_pct ?? null;
-    const driverText = prediction?.stress_diagnosis?.predicted_driver
-      ? localizeStressDriver(prediction.stress_diagnosis.predicted_driver, lang)
-      : null;
+    const rainText = `${forecastRain5d.toFixed(1)} ${unitMm}`;
+    const confLine = `${confidenceLabel}${freshnessText ? ` · ${freshnessText}` : ''}${
+      anyDataStale
+        ? lang === 'hi'
+          ? ' · खेत में पुष्टि करें'
+          : ' · verify on ground'
+        : ''
+    }`;
 
     if (!backendOnline || errorMsg) {
       return {
@@ -985,12 +1310,16 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
           lang === 'hi'
             ? 'ताज़ा खेत डेटा लोड नहीं हो सका।'
             : 'Live farm data could not refresh.',
-        why: !backendOnline
-          ? d.backendOfflineMsg
-          : errorMsg ?? '',
+        why: !backendOnline ? d.backendOfflineMsg : errorMsg ?? '',
+        recheckTrigger:
+          lang === 'hi'
+            ? 'कनेक्शन जुड़ने पर "अपडेट करें" दबाकर फिर जांचें।'
+            : 'Tap Refresh once connected to load today’s readings.',
         confidenceText: lang === 'hi' ? 'कनेक्शन स्थिति' : 'Connection status',
         ctaLabel: lang === 'hi' ? 'सिस्टम स्थिति देखें' : 'Check system status',
         ctaAction: () => setDrawer('system'),
+        secondaryLabel: null as string | null,
+        secondaryAction: null as (() => void) | null,
       };
     }
 
@@ -1004,65 +1333,78 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
             : 'Severe weather alert near your field.',
         why:
           mainAudit?.nearby_hazards?.summary ||
-          (lang === 'hi' ? 'तैयारी और सुरक्षा के लिए पूरा विवरण देखें।' : 'Review alert details and protect sensitive crops before impact.'),
-        confidenceText: lang === 'hi' ? 'आपदा एवं मौसम फ़ीड' : 'GDACS / EONET & forecast feeds',
-        ctaLabel: lang === 'hi' ? 'चेतावनी विवरण देखें' : 'Review alert details',
+          (lang === 'hi'
+            ? 'तैयारी और सुरक्षा के लिए पूरा विवरण देखें।'
+            : 'Review alert details and protect sensitive crops before impact.'),
+        recheckTrigger:
+          lang === 'hi'
+            ? 'चेतावनी हटने तक हर 3 घंटे में अलर्ट जांचें।'
+            : 'Every 3 hours until the alert clears.',
+        confidenceText: confLine,
+        ctaLabel: lang === 'hi' ? 'चेतावनी जांच खोलें' : 'Start alert check',
         ctaAction: () => setDrawer('weather'),
+        secondaryLabel: null as string | null,
+        secondaryAction: null as (() => void) | null,
       };
     }
 
     if (wetnessPct != null && wetnessPct < 35) {
       return {
         severity: 'critical' as Severity,
-        urgencyLabel: lang === 'hi' ? 'आज सिंचाई करें' : 'Act Now',
+        urgencyLabel: lang === 'hi' ? 'आज सिंचाई करें' : 'Irrigate today',
         headline:
           lang === 'hi'
             ? `आज सिंचाई करें — मिट्टी सूखी है (${wetnessPct}%)।`
-            : `Irrigate today — soil is below the dry alert line (${wetnessPct}%).`,
+            : `Irrigate today — soil moisture is below the 35% dry alert line (${wetnessPct}%).`,
         why:
           lang === 'hi'
-            ? `जड़ क्षेत्र में नमी 35% सुरक्षा सीमा से नीचे है और अगले 5 दिन में ${forecastRain5d.toFixed(0)} ${unitMm} बारिश की संभावना है।`
-            : `Root-zone moisture dropped under 35% with only ${forecastRain5d.toFixed(0)} ${unitMm} rain forecast over the next 5 days.${driverText ? ` Main driver: ${driverText}.` : ''}`,
-        confidenceText:
-          confidencePct != null
-            ? lang === 'hi'
-              ? `${confidencePct.toFixed(0)}% मॉडल भरोसा`
-              : `${confidencePct.toFixed(0)}% model confidence`
-            : lang === 'hi'
-              ? 'नवीनतम मिट्टी व मौसम डेटा पर आधारित'
-              : 'Based on latest soil & weather telemetry',
-        ctaLabel: lang === 'hi' ? 'सिंचाई व मौसम विवरण' : 'See watering details',
+            ? `नमी ${wetnessPct}% (35% सीमा से नीचे); अगले 5 दिन में ${rainText} बारिश अनुमानित है। ${stressExplanation}`
+            : `Moisture is ${wetnessPct}%, below the 35% dry alert line, with ${rainText} rain forecast over 5 days.${!driverLooksHealthy ? ` ${stressExplanation}` : ''}`,
+        recheckTrigger:
+          lang === 'hi'
+            ? 'सिंचाई के 12 घंटे बाद नमी जांचें (लक्ष्य: 45–60%)।'
+            : '12 hours after watering (target: 45–60%).',
+        confidenceText: confLine,
+        ctaLabel: lang === 'hi' ? 'सिंचाई जांच शुरू करें' : 'Start watering check',
         ctaAction: () => setDrawer('weather'),
+        secondaryLabel: canonicalWeakZone
+          ? lang === 'hi'
+            ? `यह सलाह क्यों?`
+            : 'Open Area Health Map'
+          : null,
+        secondaryAction: canonicalWeakZone
+          ? () => {
+              if (weakestCornerId) setSelectedCorner(weakestCornerId);
+              setActiveTab('field');
+            }
+          : null,
       };
     }
 
     if (wetnessPct != null && wetnessPct < 40) {
       return {
         severity: 'warning' as Severity,
-        urgencyLabel: lang === 'hi' ? 'जल्द कदम उठाएं' : 'Action Soon',
+        urgencyLabel: lang === 'hi' ? 'आज जांचें' : 'Inspect today',
         headline:
           lang === 'hi'
-            ? `सिंचाई की योजना बनाएं — नमी कम हो रही है (${wetnessPct}%)।`
-            : `Plan irrigation soon — moisture is getting low (${wetnessPct}%).`,
+            ? `सिंचाई की तैयारी करें — नमी ${wetnessPct}% है।`
+            : `Plan irrigation soon — moisture is approaching the 35% alert line (${wetnessPct}%).`,
         why:
           lang === 'hi'
-            ? `अगले 5 दिन में ${forecastRain5d.toFixed(0)} ${unitMm} बारिश का अनुमान है।${weakestZoneLabel ? ` पहले ${weakestZoneLabel} कोने की जांच करें।` : ''}`
-            : `Forecast shows ${forecastRain5d.toFixed(0)} ${unitMm} rain in the next 5 days.${weakestZoneLabel ? ` Check the ${weakestZoneLabel} corner first.` : ''}`,
-        confidenceText:
-          confidencePct != null
-            ? lang === 'hi'
-              ? `${confidencePct.toFixed(0)}% मॉडल भरोसा`
-              : `${confidencePct.toFixed(0)}% model confidence`
-            : lang === 'hi'
-              ? 'नवीनतम मिट्टी डेटा पर आधारित'
-              : 'Based on latest soil telemetry',
-        ctaLabel: weakestCornerId
+            ? `नमी ${wetnessPct}% है और अगले 5 दिन में ${rainText} बारिश का अनुमान है।`
+            : `Moisture is ${wetnessPct}% with ${rainText} rain forecast over 5 days.${canonicalWeakZone && weakGreenPct != null ? ` ${canonicalWeakZone} greenness is ${weakGreenPct}%.` : ''}`,
+        recheckTrigger:
+          lang === 'hi'
+            ? 'कल सुबह 7 बजे या नमी 35% तक गिरने पर।'
+            : 'Tomorrow at 7 AM or if moisture drops to 35%.',
+        confidenceText: confLine,
+        ctaLabel: canonicalWeakZone
           ? lang === 'hi'
-            ? `${weakestZoneLabel} कोना देखें`
-            : `Scout ${weakestZoneLabel} corner`
+            ? `${canonicalWeakZone} जांच खोलें`
+            : `Open ${weakestZoneLabel} inspection`
           : lang === 'hi'
-            ? 'विवरण देखें'
-            : 'See watering details',
+            ? 'खेत जांच शुरू करें'
+            : 'Start field check',
         ctaAction: () => {
           if (weakestCornerId) {
             setSelectedCorner(weakestCornerId);
@@ -1071,64 +1413,85 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
             setDrawer('weather');
           }
         },
+        secondaryLabel: lang === 'hi' ? 'यह सलाह क्यों?' : 'Why this recommendation?',
+        secondaryAction: () => setDrawer('weather'),
       };
     }
 
-    if (stressMeta.severity === 'critical' && weakestZoneLabel) {
+    if (stressMeta.severity === 'critical') {
       return {
         severity: 'critical' as Severity,
-        urgencyLabel: lang === 'hi' ? 'तुरंत जांचें' : 'Act Now',
+        urgencyLabel: lang === 'hi' ? 'आज जांचें' : 'Inspect today',
         headline:
           lang === 'hi'
-            ? `${weakestZoneLabel} कोने की तुरंत जांच करें${driverText ? ` (${driverText})` : ''}।`
-            : `Inspect the ${weakestZoneLabel} corner today — crop stress is high.`,
-        why:
+            ? `${canonicalWeakZone ?? 'खेत'} में अधिक तनाव की तुरंत जांच करें।`
+            : `Inspect high stress in the ${canonicalWeakZone ?? 'field'} today.`,
+        why: `${wetnessPct != null ? (lang === 'hi' ? `नमी ${wetnessPct}% है। ` : `Moisture is ${wetnessPct}%. `) : ''}${stressExplanation}`,
+        recheckTrigger:
           lang === 'hi'
-            ? `मुख्य कारण: ${driverText ?? 'तनाव संकेत'}।${wetnessPct != null ? ` मिट्टी में नमी ${wetnessPct}% है।` : ''}`
-            : `${driverText ? `Primary driver: ${driverText}. ` : ''}${wGreen != null ? `${weakestZoneLabel} greenness is ${wGreen}%. ` : ''}${wetnessPct != null ? `Soil moisture is ${wetnessPct}%.` : ''}`.trim(),
-        confidenceText:
-          confidencePct != null
-            ? lang === 'hi'
-              ? `${confidencePct.toFixed(0)}% मॉडल भरोसा`
-              : `${confidencePct.toFixed(0)}% model confidence`
-            : lang === 'hi'
-              ? 'उपग्रह व मौसम विश्लेषण'
-              : 'Satellite & weather analysis',
-        ctaLabel: lang === 'hi' ? `${weakestZoneLabel} कोना खोलें` : `Scout ${weakestZoneLabel} corner`,
+            ? 'शाम 5 बजे और कल सुबह 7 बजे फिर जांचें।'
+            : 'Tomorrow at 7 AM or immediately if leaves wilt further.',
+        confidenceText: confLine,
+        ctaLabel: weakestCornerId
+          ? lang === 'hi'
+            ? `${canonicalWeakZone} जांच खोलें`
+            : `Open ${weakestZoneLabel} inspection`
+          : lang === 'hi'
+            ? 'खेत जांच शुरू करें'
+            : 'Start field check',
         ctaAction: () => {
-          if (weakestCornerId) setSelectedCorner(weakestCornerId);
-          setActiveTab('field');
+          if (weakestCornerId) {
+            setSelectedCorner(weakestCornerId);
+            setActiveTab('field');
+          } else {
+            setDrawer('weather');
+          }
         },
+        secondaryLabel: lang === 'hi' ? 'यह सलाह क्यों?' : 'Why this recommendation?',
+        secondaryAction: () => setDrawer('weather'),
       };
     }
 
-    if (weakestZoneLabel && ((wGreen != null && wGreen < 50) || stressMeta.severity === 'warning')) {
+    if (
+      stressMeta.severity === 'warning' ||
+      (canonicalWeakZone && weakGreenPct != null && weakGreenPct < 50)
+    ) {
       return {
         severity: 'warning' as Severity,
-        urgencyLabel: lang === 'hi' ? 'आज जांचें' : 'Action Soon',
-        headline:
-          lang === 'hi'
-            ? `आज सिंचाई न करें। शाम से पहले ${weakestZoneLabel} कोने की जांच करें।`
-            : `Don't irrigate today. Scout the ${weakestZoneLabel} corner before evening.`,
+        urgencyLabel: lang === 'hi' ? 'आज जांचें' : 'Inspect today',
+        headline: canonicalWeakZone
+          ? lang === 'hi'
+            ? `शाम से पहले ${canonicalWeakZone} की जांच करें। आज सिंचाई न करें।`
+            : `Inspect the ${canonicalWeakZone} before evening. Skip irrigation today.`
+          : lang === 'hi'
+            ? 'शाम से पहले खेत की जांच करें। आज सिंचाई न करें।'
+            : 'Inspect your field before evening. Skip irrigation today.',
         why:
           lang === 'hi'
-            ? `${wetnessPct != null ? `मिट्टी की नमी ${wetnessPct}% (सुरक्षित सीमा 40–75%) है, ` : ''}पर ${weakestZoneLabel} कोने में हरियाली ${wGreen != null ? `${wGreen}%` : 'कम'} है${driverText ? ` (${driverText})` : ''}।`
-            : `${wetnessPct != null ? `Soil moisture is ${wetnessPct}% (within the 40–75% safe band), ` : ''}but ${weakestZoneLabel} shows weaker canopy${wGreen != null ? ` (${wGreen}% greenness)` : ''}${driverText ? ` · ${driverText}` : ''}.`,
-        confidenceText:
-          confidencePct != null
-            ? lang === 'hi'
-              ? `${confidencePct.toFixed(0)}% मॉडल भरोसा`
-              : `${confidencePct.toFixed(0)}% model confidence`
-            : lang === 'hi'
-              ? 'नवीनतम उपग्रह छवि पर आधारित'
-              : imageDateStr
-                ? `Satellite pass ${imageDateStr}`
-                : 'Latest satellite & soil check',
-        ctaLabel: lang === 'hi' ? `${weakestZoneLabel} कोना देखें` : `Scout ${weakestZoneLabel} corner`,
+            ? `${wetnessPct != null ? `नमी ${wetnessPct}% है (40–75% सुरक्षित सीमा में)` : ''}${canonicalWeakZone && weakGreenPct != null ? `; ${canonicalWeakZone} हरियाली ${weakGreenPct}% है` : ''}${driverLooksHealthy ? '' : `; ${stressExplanation}`}`
+            : `${wetnessPct != null ? `Moisture is ${wetnessPct}%, within the 40–75% safe band` : 'Moisture looks steady'}${canonicalWeakZone && weakGreenPct != null ? `; ${weakestZoneLabel} greenness is ${weakGreenPct}%` : ''}.${driverLooksHealthy && !(canonicalWeakZone && weakGreenPct != null && weakGreenPct < 50) ? ' Cause uncertain — verify on ground.' : !driverLooksHealthy ? ` ${stressExplanation}.` : ''}`,
+        recheckTrigger:
+          lang === 'hi'
+            ? 'कल सुबह 7 बजे या नमी 40% तक पहुंचने पर।'
+            : 'Tomorrow at 7 AM or when moisture reaches 40%.',
+        confidenceText: confLine,
+        ctaLabel: weakestCornerId
+          ? lang === 'hi'
+            ? `${canonicalWeakZone} जांच खोलें`
+            : `Open ${weakestZoneLabel} inspection`
+          : lang === 'hi'
+            ? 'खेत जांच शुरू करें'
+            : 'Start field check',
         ctaAction: () => {
-          if (weakestCornerId) setSelectedCorner(weakestCornerId);
-          setActiveTab('field');
+          if (weakestCornerId) {
+            setSelectedCorner(weakestCornerId);
+            setActiveTab('field');
+          } else {
+            setActiveTab('field');
+          }
         },
+        secondaryLabel: lang === 'hi' ? 'यह सलाह क्यों?' : 'Why this recommendation?',
+        secondaryAction: () => setDrawer('weather'),
       };
     }
 
@@ -1144,9 +1507,15 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
           lang === 'hi'
             ? `${localizedAreaName} के लिए अभी ताज़ा उपग्रह व मिट्टी रीडिंग उपलब्ध नहीं हैं।`
             : `No recent satellite or moisture run is cached for ${localizedAreaName} yet.`,
+        recheckTrigger:
+          lang === 'hi'
+            ? 'पहली रिपोर्ट के बाद हर सुबह 7 बजे स्थिति जांचें।'
+            : 'Daily around 7 AM once synced.',
         confidenceText: lang === 'hi' ? 'सिंक की प्रतीक्षा' : 'Waiting for first sync',
-        ctaLabel: lang === 'hi' ? 'ताज़ा जांच चलाएं' : 'Refresh field check',
+        ctaLabel: lang === 'hi' ? 'ताज़ा जांच चलाएं' : 'Start field check',
         ctaAction: () => void handleRunWorkflow(),
+        secondaryLabel: null as string | null,
+        secondaryAction: null as (() => void) | null,
       };
     }
 
@@ -1155,22 +1524,21 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
       urgencyLabel: lang === 'hi' ? 'सब ठीक है' : 'On Track',
       headline:
         lang === 'hi'
-          ? 'आज सिंचाई की जरूरत नहीं है। खेत की स्थिति सामान्य है।'
-          : "No urgent action today. Don't irrigate yet — field is on track.",
+          ? 'आज सिंचाई छोड़ दें — फसल और मिट्टी सुरक्षित सीमा में हैं।'
+          : 'Skip irrigation today — moisture and crop health are in a safe range.',
       why:
         lang === 'hi'
-          ? `${wetnessPct != null ? `मिट्टी की नमी ${wetnessPct}% सही सीमा में है। ` : ''}अगले 5 दिन में ${forecastRain5d.toFixed(0)} ${unitMm} बारिश का अनुमान है।`
-          : `${wetnessPct != null ? `Soil moisture is ${wetnessPct}% inside the 40–75% safe band. ` : ''}Forecast shows ${forecastRain5d.toFixed(0)} ${unitMm} rain over the next 5 days.`,
-      confidenceText:
-        confidencePct != null
-          ? lang === 'hi'
-            ? `${confidencePct.toFixed(0)}% मॉडल भरोसा`
-            : `${confidencePct.toFixed(0)}% model confidence`
-          : lang === 'hi'
-            ? 'नवीनतम मौसम व मिट्टी डेटा'
-            : 'Latest soil & weather readings',
-      ctaLabel: lang === 'hi' ? 'फसल मैप देखें' : 'Open Field Map',
+          ? `${wetnessPct != null ? `नमी ${wetnessPct}% (40–75% सुरक्षित सीमा में) है। ` : ''}अगले 5 दिन में ${rainText} बारिश अनुमानित है।`
+          : `${wetnessPct != null ? `Moisture is ${wetnessPct}%, within the 40–75% safe band. ` : ''}Forecast shows ${rainText} rain over 5 days.`,
+      recheckTrigger:
+        lang === 'hi'
+          ? 'कल सुबह 7 बजे या नमी 40% तक पहुंचने पर।'
+          : 'Tomorrow at 7 AM or when moisture reaches 40%.',
+      confidenceText: confLine,
+      ctaLabel: lang === 'hi' ? 'खेत का मैप खोलें' : 'Start field check',
       ctaAction: () => setActiveTab('field'),
+      secondaryLabel: lang === 'hi' ? 'यह सलाह क्यों?' : 'Why this recommendation?',
+      secondaryAction: () => setDrawer('weather'),
     };
   }, [
     backendOnline,
@@ -1179,20 +1547,24 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
     mainAudit,
     wetnessPct,
     stressMeta.severity,
+    canonicalWeakZone,
     weakestZoneLabel,
     weakestCornerId,
-    weakestStat,
-    prediction,
+    weakGreenPct,
+    stressExplanation,
+    driverLooksHealthy,
+    confidenceLabel,
+    freshnessText,
+    anyDataStale,
     forecastRain5d,
     unitMm,
     heatmap,
     localizedAreaName,
-    imageDateStr,
     lang,
     d,
   ]);
 
-  // Moisture chart plain-language takeaway
+  // Moisture chart plain-language takeaway (exact .1 rounding matches chart!)
   const moistureTakeaway = useMemo(() => {
     if (!soilChart || wetnessPct == null) return '';
     const delta = soilChart.trendDelta;
@@ -1225,13 +1597,13 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
               ? 'यह 40–75% सुरक्षित सीमा में है।'
               : 'inside the 40–75% safe band.';
     const rainPhrase =
-      forecastRain5d > 2
+      forecastRain5d > 0.5
         ? lang === 'hi'
-          ? ` अगले 5 दिन में ${forecastRain5d.toFixed(0)} ${unitMm} बारिश की संभावना।`
-          : ` ${forecastRain5d.toFixed(0)} ${unitMm} rain expected in the next 5 days.`
+          ? ` अगले 5 दिन में ${forecastRain5d.toFixed(1)} ${unitMm} बारिश की संभावना।`
+          : ` ${forecastRain5d.toFixed(1)} ${unitMm} rain forecast over the next 5 days.`
         : lang === 'hi'
-          ? ' अगले 5 दिन शुष्क रहने की संभावना।'
-          : ' Next 5 days look dry.';
+          ? ` अगले 5 दिन शुष्क (${forecastRain5d.toFixed(1)} ${unitMm} बारिश)।`
+          : ` Next 5 days look dry (${forecastRain5d.toFixed(1)} ${unitMm} rain).`;
     return lang === 'hi'
       ? `नमी ${wetnessPct}% पर ${trendPhrase} — ${zonePhrase}${rainPhrase}`
       : `Moisture ${trendPhrase} at ${wetnessPct}% — ${zonePhrase}${rainPhrase}`;
@@ -1247,18 +1619,17 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
       onClick: () => void;
     }[] = [];
 
-    if (weakestZoneLabel && weakestCornerId) {
-      const wGreen = weakestStat ? Math.round(Math.max(0, Math.min(1, weakestStat.mean_ndvi)) * 100) : null;
+    if (canonicalWeakZone && weakestCornerId) {
       items.push({
-        severity: wGreen != null && wGreen < 35 ? 'critical' : 'warning',
+        severity: weakGreenPct != null && weakGreenPct < 35 ? 'critical' : 'warning',
         title:
           lang === 'hi'
-            ? `${weakestZoneLabel} कोने की जांच करें`
-            : `Walk & inspect ${weakestZoneLabel} corner`,
+            ? `${canonicalWeakZone} की जांच करें`
+            : `Inspect ${canonicalWeakZone}`,
         desc:
           lang === 'hi'
-            ? `सबसे कमजोर भाग${wGreen != null ? ` (${wGreen}% हरियाली)` : ''} — पीले पत्तों या नमी कमी देखें।`
-            : `Lowest canopy zone${wGreen != null ? ` (${wGreen}% greenness)` : ''} — check leaves, soil cracks, or drainage.`,
+            ? `सबसे कमजोर ज़ोन${weakGreenPct != null ? ` (${weakGreenPct}% हरियाली)` : ''} — पीले पत्तों या नमी कमी देखें।`
+            : `Lowest greenness${weakGreenPct != null ? ` (${weakGreenPct}%)` : ''} — check leaves, soil cracks, or drainage.`,
         actionLabel: lang === 'hi' ? 'मैप' : 'Open map',
         onClick: () => {
           setSelectedCorner(weakestCornerId);
@@ -1334,17 +1705,17 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
             ? 'text-sky-900'
             : 'text-sky-300';
 
-  // Theme tokens — high-contrast Frosted Glass (default) + outdoor Sunlight Light mode
+  // Theme tokens — high-contrast dark glass (default) + crisp Daylight outdoor mode
   const shellClass = sunlight
-    ? 'bg-white border border-[#C6D1BF] shadow-sm'
-    : 'bg-gradient-to-br from-[#2B3820]/74 via-[#1E2A16]/80 to-[#141D10]/86 backdrop-blur-2xl border border-white/25 shadow-[0_32px_90px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.22)]';
+    ? 'bg-white border border-[#BFCBB7] shadow-sm'
+    : 'bg-gradient-to-br from-[#202C18]/88 via-[#182212]/90 to-[#11190D]/92 backdrop-blur-2xl border border-white/25 shadow-[0_32px_90px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.22)]';
   const cardClass = sunlight
-    ? 'rounded-2xl bg-[#F7F9F5] border border-[#D4DEC9]'
-    : 'rounded-2xl bg-white/[0.08] border border-white/20 backdrop-blur-md';
-  const dividerClass = sunlight ? 'border-[#D4DEC9]' : 'border-white/15';
+    ? 'rounded-2xl bg-[#F7F9F5] border border-[#CFD9C4]'
+    : 'rounded-2xl bg-white/[0.08] border border-white/22 backdrop-blur-md';
+  const dividerClass = sunlight ? 'border-[#CFD9C4]' : 'border-white/18';
   const textPrimary = sunlight ? 'text-[#111827]' : 'text-white';
-  const textSecondary = sunlight ? 'text-[#374151]' : 'text-white/85';
-  const textMuted = sunlight ? 'text-[#4B5563]' : 'text-white/75';
+  const textSecondary = sunlight ? 'text-[#283240]' : 'text-white/95';
+  const textMuted = sunlight ? 'text-[#374151]' : 'text-white/85';
   const btnSecondary = sunlight
     ? 'bg-[#EEF2EB] hover:bg-[#DFE7D9] border border-[#B8C6AE] text-[#111827]'
     : 'bg-white/12 hover:bg-white/20 border border-white/25 text-white';
@@ -1389,17 +1760,21 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
 
   const heroCtaTone =
     todayDecision.severity === 'critical'
-      ? 'bg-red-600 hover:bg-red-700 text-white'
+      ? sunlight
+        ? 'bg-red-700 hover:bg-red-800 text-white'
+        : 'bg-red-500/20 hover:bg-red-500/30 border border-red-400/50 text-red-100'
       : todayDecision.severity === 'warning'
         ? sunlight
           ? 'bg-amber-800 hover:bg-amber-900 text-white'
-          : 'bg-amber-400 hover:bg-amber-300 text-[#1F1600]'
-        : btnPrimary;
+          : 'bg-amber-400/16 hover:bg-amber-400/26 border border-amber-300/45 text-amber-100'
+        : sunlight
+          ? 'bg-[#1E561C] hover:bg-[#164215] text-white'
+          : 'bg-emerald-500/18 hover:bg-emerald-500/28 border border-emerald-300/45 text-emerald-100';
 
   const moistureStroke = sunlight ? '#0369A1' : '#38BDF8';
   const dryLineStroke = sunlight ? '#B91C1C' : '#F87171';
-  const axisFill = sunlight ? '#374151' : 'rgba(255,255,255,0.85)';
-  const gridStroke = sunlight ? '#D4DEC9' : 'rgba(255,255,255,0.14)';
+  const axisFill = sunlight ? '#374151' : 'rgba(255,255,255,0.9)';
+  const gridStroke = sunlight ? '#C6D1BF' : 'rgba(255,255,255,0.22)';
   const safeBandFill = sunlight ? 'rgba(30,86,28,0.12)' : 'rgba(74,222,128,0.14)';
   const safeBandLabel = sunlight ? '#1E561C' : '#86EFAC';
 
@@ -1467,7 +1842,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
         onOpenProfile={onOpenLogin}
       />
 
-      <main className="relative z-10 flex-1 min-w-0 px-3 sm:px-6 lg:px-8 py-4 sm:py-5 max-w-[1320px] mx-auto w-full">
+      <main className="relative z-10 flex-1 min-w-0 px-3 sm:px-6 lg:px-8 pt-4 sm:pt-5 pb-20 max-w-[1320px] mx-auto w-full">
         <div className={`rounded-[22px] p-4 sm:p-5 space-y-5 ${shellClass}`}>
           {/* TOP HEADER BAR — Clear labels, view tabs, docked Bhoomi & Sunlight toggle */}
           <header className={`flex flex-col gap-3.5 border-b pb-4 ${dividerClass}`}>
@@ -1522,40 +1897,102 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                   )}
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => setChatOpen((prev) => !prev)}
-                  aria-expanded={chatOpen}
-                  className={`h-9 px-3 rounded-xl text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-                    chatOpen ? btnPrimary : btnSecondary
-                  }`}
-                >
-                  <MessageCircle className="w-4 h-4 shrink-0" />
-                  <span>{lang === 'hi' ? 'भूमि' : 'Bhoomi'}</span>
-                </button>
+                <div ref={toolsRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setToolsOpen((prev) => !prev)}
+                    aria-expanded={toolsOpen}
+                    aria-haspopup="menu"
+                    className={`h-9 px-3 rounded-xl text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                      toolsOpen || chatOpen ? btnPrimary : btnSecondary
+                    }`}
+                  >
+                    <SlidersHorizontal className="w-4 h-4 shrink-0" />
+                    <span>{lang === 'hi' ? 'टूल्स' : 'Tools'}</span>
+                    <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={toggleSunlight}
-                  title={sunlight ? 'Switch to frosted glass mode' : 'Switch to high-contrast sunlight mode'}
-                  className={`h-9 px-3 rounded-xl text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${btnSecondary}`}
-                >
-                  {sunlight ? <Moon className="w-4 h-4 shrink-0" /> : <Sun className="w-4 h-4 shrink-0" />}
-                  <span>
-                    {sunlight
-                      ? lang === 'hi' ? 'डार्क' : 'Glass'
-                      : lang === 'hi' ? 'धूप मोड' : 'Sunlight'}
-                  </span>
-                </button>
+                  {toolsOpen && (
+                    <div
+                      role="menu"
+                      className={`absolute right-0 mt-2 w-64 rounded-2xl p-1.5 z-40 border shadow-2xl ${modalClass}`}
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setToolsOpen(false);
+                          setChatOpen(true);
+                        }}
+                        className={`w-full px-3 py-2.5 rounded-xl text-left flex items-start gap-2.5 cursor-pointer transition-colors ${
+                          sunlight ? 'hover:bg-[#EEF2EB]' : 'hover:bg-white/10'
+                        }`}
+                      >
+                        <MessageCircle className={`w-4 h-4 mt-0.5 shrink-0 ${sunlight ? 'text-[#1E561C]' : 'text-emerald-300'}`} />
+                        <span>
+                          <span className={`block text-[13px] font-bold ${textPrimary}`}>
+                            {lang === 'hi' ? 'भूमि से पूछें' : 'Ask Bhoomi'}
+                          </span>
+                          <span className={`block text-xs ${textMuted}`}>
+                            {lang === 'hi' ? 'फसल व मिट्टी से जुड़े सवाल' : 'Farming-only crop assistant'}
+                          </span>
+                        </span>
+                      </button>
 
-                <button
-                  type="button"
-                  onClick={() => setDrawer('system')}
-                  className={`h-9 px-3 rounded-xl text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${btnSecondary}`}
-                >
-                  <Activity className="w-4 h-4 shrink-0" />
-                  <span>{lang === 'hi' ? 'सिस्टम' : 'System'}</span>
-                </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setToolsOpen(false);
+                          toggleSunlight();
+                        }}
+                        className={`w-full px-3 py-2.5 rounded-xl text-left flex items-start gap-2.5 cursor-pointer transition-colors ${
+                          sunlight ? 'hover:bg-[#EEF2EB]' : 'hover:bg-white/10'
+                        }`}
+                      >
+                        {sunlight ? (
+                          <Moon className="w-4 h-4 mt-0.5 shrink-0 text-[#374151]" />
+                        ) : (
+                          <Sun className="w-4 h-4 mt-0.5 shrink-0 text-amber-300" />
+                        )}
+                        <span>
+                          <span className={`block text-[13px] font-bold ${textPrimary}`}>
+                            {sunlight
+                              ? lang === 'hi' ? 'डार्क ग्लास मोड' : 'Dark glass mode'
+                              : lang === 'hi' ? 'डेलाइट (धूप) मोड' : 'Daylight mode'}
+                          </span>
+                          <span className={`block text-xs ${textMuted}`}>
+                            {sunlight
+                              ? lang === 'hi' ? 'कम रोशनी के लिए' : 'For low-light viewing'
+                              : lang === 'hi' ? 'तेज़ धूप में साफ दिखे' : 'High contrast for outdoors'}
+                          </span>
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setToolsOpen(false);
+                          setDrawer('system');
+                        }}
+                        className={`w-full px-3 py-2.5 rounded-xl text-left flex items-start gap-2.5 cursor-pointer transition-colors ${
+                          sunlight ? 'hover:bg-[#EEF2EB]' : 'hover:bg-white/10'
+                        }`}
+                      >
+                        <Activity className={`w-4 h-4 mt-0.5 shrink-0 ${sunlight ? 'text-sky-800' : 'text-sky-300'}`} />
+                        <span>
+                          <span className={`block text-[13px] font-bold ${textPrimary}`}>
+                            {lang === 'hi' ? 'सिस्टम स्थिति' : 'System status'}
+                          </span>
+                          <span className={`block text-xs ${textMuted}`}>
+                            {lang === 'hi' ? 'डेटा स्रोत व सिंक लॉग' : 'Data feeds & sync controls'}
+                          </span>
+                        </span>
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -1583,16 +2020,23 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                 }`}
               >
                 <MapIcon className="w-4 h-4" />
-                <span>{lang === 'hi' ? 'खेत का मैप' : 'Field Map'}</span>
+                <span>{lang === 'hi' ? 'क्षेत्र स्वास्थ्य मैप' : 'Area Health Map'}</span>
                 {attentionCornersCount > 0 && (
                   <span
+                    title={
+                      lang === 'hi'
+                        ? `${attentionCornersCount} ज़ोन को आज जांच की जरूरत है`
+                        : `${attentionCornersCount} field zone${attentionCornersCount > 1 ? 's' : ''} need inspection`
+                    }
                     className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                       sunlight
-                        ? 'bg-amber-600 text-white'
+                        ? 'bg-amber-700 text-white'
                         : 'bg-amber-400 text-[#1F1600]'
                     }`}
                   >
-                    {attentionCornersCount}
+                    {lang === 'hi'
+                      ? `${attentionCornersCount} समस्या`
+                      : `${attentionCornersCount} issue${attentionCornersCount > 1 ? 's' : ''}`}
                   </span>
                 )}
               </button>
@@ -1619,19 +2063,37 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                     {todayDecision.headline}
                   </h2>
                   <p className={`text-sm sm:text-[15px] leading-relaxed ${textSecondary}`}>
+                    <span className={`font-bold ${textPrimary}`}>{lang === 'hi' ? 'क्यों:' : 'Why:'}</span>{' '}
                     {todayDecision.why}
+                  </p>
+                  <p className={`text-[13px] ${textSecondary}`}>
+                    <span className={`font-bold ${textPrimary}`}>{lang === 'hi' ? 'पुनः जांच:' : 'Recheck:'}</span>{' '}
+                    {todayDecision.recheckTrigger}
                   </p>
                 </div>
 
-                <div className="shrink-0">
+                <div className="shrink-0 flex flex-col items-start lg:items-end gap-1.5">
                   <button
                     type="button"
                     onClick={todayDecision.ctaAction}
-                    className={`h-11 px-5 rounded-xl text-sm font-bold inline-flex items-center gap-2 cursor-pointer transition-colors shadow-sm ${heroCtaTone}`}
+                    className={`h-9 px-3.5 rounded-lg text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${heroCtaTone}`}
                   >
                     <span>{todayDecision.ctaLabel}</span>
-                    <ArrowRight className="w-4 h-4 shrink-0" />
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                   </button>
+                  {todayDecision.secondaryLabel && todayDecision.secondaryAction && (
+                    <button
+                      type="button"
+                      onClick={todayDecision.secondaryAction}
+                      className={`text-xs font-medium cursor-pointer transition-colors ${
+                        sunlight
+                          ? 'text-[#374151] hover:text-[#111827] hover:underline'
+                          : 'text-white/75 hover:text-white hover:underline'
+                      }`}
+                    >
+                      {todayDecision.secondaryLabel} →
+                    </button>
+                  )}
                 </div>
               </section>
 
@@ -1654,15 +2116,13 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
 
                 <div className="p-4">
                   <div className={`text-xs font-semibold uppercase tracking-wide ${textMuted}`}>
-                    {d.cropStressIndex}
+                    {lang === 'hi' ? 'पूरे खेत का तनाव' : 'Farm-wide crop stress'}
                   </div>
                   <div className={`text-2xl font-bold mt-1 ${stressMeta.colorClass}`}>
                     {stressMeta.text}
                   </div>
-                  <div className={`text-[13px] mt-0.5 truncate ${textSecondary}`}>
-                    {prediction?.stress_diagnosis?.predicted_driver
-                      ? localizeStressDriver(prediction.stress_diagnosis.predicted_driver, lang)
-                      : fieldStateText}
+                  <div className={`text-[13px] mt-0.5 truncate ${textSecondary}`} title={stressExplanation}>
+                    {stressShortSub}
                   </div>
                 </div>
 
@@ -1681,7 +2141,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
 
                 <div className="p-4">
                   <div className={`text-xs font-semibold uppercase tracking-wide ${textMuted}`}>
-                    {d.waterNeed}
+                    {lang === 'hi' ? 'आज की पानी खपत' : 'Current Water Use'}
                   </div>
                   <div className={`text-2xl font-bold tabular-nums mt-1 ${sunlight ? 'text-sky-900' : 'text-sky-300'}`}>
                     {latestTelemetry?.et0_fao_mm != null
@@ -1734,8 +2194,23 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                     <div className="space-y-2.5">
                       {/* Panel A: Soil Moisture (%) ONLY */}
                       <div>
-                        <div className={`text-xs font-semibold mb-1 ${textMuted}`}>
-                          {lang === 'hi' ? 'मिट्टी की नमी (%)' : 'Soil Moisture (%)'}
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold mb-1">
+                          <span className={textMuted}>
+                            {lang === 'hi' ? 'मिट्टी की नमी (%)' : 'Soil Moisture (%)'}
+                          </span>
+                          {moistureLastDate && (
+                            <span
+                              className={
+                                soilIsStale
+                                  ? sunlight ? 'text-amber-900' : 'text-amber-300'
+                                  : textMuted
+                              }
+                            >
+                              {lang === 'hi'
+                                ? `डेटा: ${formatShortDate(moistureLastDate)} तक${soilAgeDays != null ? ` (${ageLabel(soilAgeDays)}${soilIsStale ? ' · पुराना' : ''})` : ''}`
+                                : `Data through ${formatShortDate(moistureLastDate)}${soilAgeDays != null ? ` · ${ageLabel(soilAgeDays)}${soilIsStale ? ' (Stale)' : ''}` : ''}`}
+                            </span>
+                          )}
                         </div>
                         <svg
                           viewBox={`0 0 ${soilChart.w} ${soilChart.hM}`}
@@ -1808,11 +2283,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                           />
 
                           {soilChart.pts.map((p, idx) => {
-                            const step = Math.max(1, Math.floor((soilChart.pts.length - 1) / 4));
-                            const showLabel =
-                              idx === 0 ||
-                              idx === soilChart.pts.length - 1 ||
-                              idx % step === 0;
+                            const showLabel = soilChart.moistureLabelIdxs.has(idx);
                             return (
                               <g key={idx}>
                                 <circle
@@ -1823,7 +2294,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                                   stroke={sunlight ? '#FFFFFF' : '#172114'}
                                   strokeWidth="2"
                                 >
-                                  <title>{`${p.fullDate}: ${p.pct}%`}</title>
+                                  <title>{`${p.dateLabel}: ${p.pct}%`}</title>
                                 </circle>
                                 {showLabel && (
                                   <text
@@ -1845,9 +2316,11 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
 
                       {/* Panel B: Separate Rainfall (mm) Axis + Forecast */}
                       <div className={`border-t pt-2.5 ${dividerClass}`}>
-                        <div className="flex items-center justify-between text-xs font-semibold mb-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold mb-1">
                           <span className={textMuted}>
-                            {lang === 'hi' ? `बारिश (${unitMm}) — हालिया + पूर्वानुमान` : `Rainfall (${unitMm}) — Recent + 5-day forecast`}
+                            {lang === 'hi'
+                              ? `बारिश (${unitMm}) · ठोस: वास्तविक · धारीदार: पूर्वानुमान`
+                              : `Rainfall (${unitMm}) · Solid: Observed · Hatched: Forecast`}
                           </span>
                           <span className={sunlight ? 'text-sky-900' : 'text-sky-300'}>
                             {lang === 'hi'
@@ -1861,6 +2334,17 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                           role="img"
                           aria-label="Rainfall in millimeters"
                         >
+                          <defs>
+                            <pattern
+                              id="forecastHatch"
+                              width="6"
+                              height="6"
+                              patternTransform="rotate(45)"
+                              patternUnits="userSpaceOnUse"
+                            >
+                              <line x1="0" y1="0" x2="0" y2="6" stroke={moistureStroke} strokeWidth="2.5" strokeOpacity="0.8" />
+                            </pattern>
+                          </defs>
                           {[0, soilChart.maxRain].map((tick) => {
                             const y = 10 + (1 - tick / soilChart.maxRain) * soilChart.plotHR;
                             return (
@@ -1911,29 +2395,30 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                           )}
 
                           {soilChart.rainBars.map((b, idx) => {
-                            const step = Math.max(1, Math.floor(soilChart.rainBars.length / 5));
-                            const showDate =
-                              idx === 0 ||
-                              idx === soilChart.rainBars.length - 1 ||
-                              idx % step === 0;
+                            const showDate = soilChart.rainLabelIdxs.has(idx);
+                            const barY = b.rainMm > 0 ? Math.min(b.y, 10 + soilChart.plotHR - 4) : 10 + soilChart.plotHR - 1.5;
+                            const barHeight = b.rainMm > 0 ? Math.max(4, b.barH) : 1.5;
                             return (
                               <g key={b.date}>
                                 <rect
                                   x={b.x - b.barW / 2}
-                                  y={b.rainMm > 0 ? Math.min(b.y, 10 + soilChart.plotHR - 3) : 10 + soilChart.plotHR - 1}
+                                  y={barY}
                                   width={b.barW}
-                                  height={b.rainMm > 0 ? Math.max(3, b.barH) : 1}
+                                  height={barHeight}
                                   rx={2}
-                                  fill={moistureStroke}
-                                  opacity={b.isForecast ? 0.45 : b.rainMm > 0 ? 0.9 : 0.25}
+                                  fill={b.isForecast ? 'url(#forecastHatch)' : moistureStroke}
+                                  stroke={b.isForecast ? moistureStroke : 'none'}
+                                  strokeWidth={b.isForecast ? 1 : 0}
+                                  strokeDasharray={b.isForecast ? '2 2' : undefined}
+                                  opacity={b.rainMm > 0 ? 0.95 : b.isForecast ? 0.45 : 0.35}
                                 >
-                                  <title>{`${b.date}${b.isForecast ? ' (forecast)' : ''}: ${b.rainMm.toFixed(1)} ${unitMm}`}</title>
+                                  <title>{`${b.label}${b.isForecast ? ' (forecast)' : ' (observed)'}: ${b.rainMm.toFixed(1)} ${unitMm}`}</title>
                                 </rect>
                                 {showDate && (
                                   <text
                                     x={b.x}
                                     y={soilChart.hR - 4}
-                                    textAnchor="middle"
+                                    textAnchor={idx === 0 ? 'start' : idx === soilChart.rainBars.length - 1 ? 'end' : 'middle'}
                                     fill={axisFill}
                                     fontSize="12"
                                     fontWeight="500"
@@ -1973,8 +2458,8 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                         <span>·</span>
                         <span>
                           {lang === 'hi'
-                            ? `14-दिन बारिश: ${totalRain14d.toFixed(0)} ${unitMm}`
-                            : `14d rain: ${totalRain14d.toFixed(0)} ${unitMm}`}
+                            ? `14-दिन बारिश: ${fmtMm(totalRain14d)}`
+                            : `14d rain: ${fmtMm(totalRain14d)}`}
                         </span>
                       </p>
                     </div>
@@ -2006,7 +2491,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                           <div className={`text-xs tabular-nums ${textMuted}`}>{day.minC}°</div>
                           {day.rainMm > 0 && (
                             <div className={`text-xs font-semibold tabular-nums ${sunlight ? 'text-sky-800' : 'text-sky-300'}`}>
-                              {day.rainMm.toFixed(0)}mm
+                              {day.rainMm.toFixed(1)}mm
                             </div>
                           )}
                         </div>
@@ -2061,317 +2546,286 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                 </div>
               </section>
 
-              {/* 4. EVIDENCE-BACKED CROP PLAN + NON-DUPLICATED FIELD & SOIL PROFILE */}
-              <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                {/* Crop Rotation Plan with trade-offs & assumptions */}
-                <div className={`lg:col-span-7 ${cardClass} p-4 sm:p-5 space-y-4`}>
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <h3 className={`text-base font-bold ${textPrimary}`}>{d.cropShiftTitle}</h3>
-                      <p className={`text-[13px] mt-0.5 ${textSecondary}`}>
-                        {rotations?.farmer_verdict?.suitability_status
-                          ? `${lang === 'hi' ? 'स्थिति' : 'Current fit'}: ${rotations.farmer_verdict.suitability_status}`
-                          : lang === 'hi'
-                            ? 'लक्ष्य चुनकर अगली फसल के फायदे व जोखिम देखें'
-                            : 'Select a goal to weigh water, soil, pest, and income trade-offs'}
-                      </p>
+              {/* 4. STREAMLINED CROP PLAN + NON-EMPTY FIELD & SOIL PROFILE */}
+              <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                {/* Crop Shift — default to Current vs Recommended + 3 clear metrics */}
+                <div className={`lg:col-span-7 ${cardClass} p-4 sm:p-5 flex flex-col justify-between gap-4`}>
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <h3 className={`text-base font-bold ${textPrimary}`}>{d.cropShiftTitle}</h3>
+                        <p className={`text-[13px] mt-0.5 ${textSecondary}`}>
+                          {rotations?.farmer_verdict?.suitability_status
+                            ? `${lang === 'hi' ? 'वर्तमान स्थिति' : 'Current fit'}: ${rotations.farmer_verdict.suitability_status}`
+                            : lang === 'hi'
+                              ? 'मुख्य लक्ष्य चुनें — पूरी तुलना "योजना की तुलना" में है।'
+                              : 'Pick your goal to preview the top seasonal shift.'}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setDrawer('rotations')}
+                        className={`text-[13px] cursor-pointer shrink-0 ${linkAccent}`}
+                      >
+                        {lang === 'hi' ? 'योजना की तुलना →' : 'Compare plan →'}
+                      </button>
                     </div>
+
+                    {/* Goal Picker */}
+                    <div className="flex flex-wrap gap-1.5">
+                      {PRIORITY_KEYS.map((key) => (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => setPriority(key)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                            priority === key ? btnPrimary : btnSecondary
+                          }`}
+                        >
+                          {localizePriorityName(key, lang)}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Current vs Recommended hairline split */}
+                    <div className={`grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x ${dividerClass} border-y ${dividerClass} py-3.5 gap-3 sm:gap-0`}>
+                      <div className="sm:pr-4">
+                        <div className={`text-xs font-semibold uppercase tracking-wide ${textMuted}`}>
+                          {d.currentCropLabel}
+                        </div>
+                        <div className={`text-base font-bold mt-0.5 ${textPrimary}`}>{currentCropLabel}</div>
+                      </div>
+                      <div className="pt-3 sm:pt-0 sm:pl-4">
+                        <div className={`text-xs font-semibold uppercase tracking-wide ${sunlight ? 'text-[#1E561C]' : 'text-emerald-300'}`}>
+                          {lang === 'hi' ? 'अगले सीजन की योजना (कटाई के बाद)' : 'Next-season plan · after current harvest'}
+                        </div>
+                        <div className={`text-base font-bold mt-0.5 ${textPrimary}`}>
+                          {bestCropLabel ?? currentCropLabel}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Strictly 3 concise metrics — full ranking & assumptions live in Compare plan */}
+                    {bestSwitch && tradeOffs && (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[13px]">
+                        <div>
+                          <div className={`text-xs font-medium ${textMuted}`}>
+                            {lang === 'hi' ? 'अनुमानित पानी (सीजन औसत)' : 'Est. Plan Water Use'}
+                          </div>
+                          <div className={`font-bold mt-0.5 tabular-nums ${textPrimary}`}>
+                            {bestSwitch.evidence.avg_et_water_demand.toFixed(1)} {d.perDayUnit}
+                          </div>
+                          {bestSwitch.et_savings_pct != null && bestSwitch.et_savings_pct > 0 && (
+                            <div className={`text-xs font-semibold mt-0.5 ${sunlight ? 'text-[#1E561C]' : 'text-emerald-300'}`}>
+                              {lang === 'hi'
+                                ? `${bestSwitch.et_savings_pct.toFixed(0)}% कम पानी`
+                                : `${bestSwitch.et_savings_pct.toFixed(0)}% less vs current`}
+                            </div>
+                          )}
+                        </div>
+                        <div>
+                          <div className={`text-xs font-medium ${textMuted}`}>
+                            {lang === 'hi' ? 'अनुमानित स्वस्थ दिन' : 'Estimated healthy days'}
+                          </div>
+                          <div className={`font-bold mt-0.5 tabular-nums ${textPrimary}`}>
+                            {bestSwitch.evidence.healthy_days_pct.toFixed(0)}%{' '}
+                            <span className={`text-xs font-normal ${textSecondary}`}>
+                              {lang === 'hi' ? 'अगले सीजन का' : 'of next season'}
+                            </span>
+                          </div>
+                          {currentPlanItem && bestSwitch.crop_rotation !== currentPlanItem.crop_rotation && (() => {
+                            const delta = Math.round(
+                              bestSwitch.evidence.healthy_days_pct - currentPlanItem.evidence.healthy_days_pct
+                            );
+                            return (
+                              <div className={`text-xs font-semibold mt-0.5 ${
+                                delta > 0
+                                  ? sunlight ? 'text-[#1E561C]' : 'text-emerald-300'
+                                  : delta < 0
+                                    ? sunlight ? 'text-amber-900' : 'text-amber-300'
+                                    : textMuted
+                              }`}>
+                                {delta === 0
+                                  ? lang === 'hi' ? 'वर्तमान योजना के बराबर' : 'Same vs current plan'
+                                  : lang === 'hi'
+                                    ? `${delta > 0 ? '+' : ''}${delta}% वर्तमान की तुलना में`
+                                    : `${delta > 0 ? '+' : ''}${delta}% vs current plan`}
+                              </div>
+                            );
+                          })()}
+                          <div className={`text-xs mt-0.5 ${textMuted}`}>
+                            {bestSwitch.evidence.drought_days_pct.toFixed(0)}%{' '}
+                            {lang === 'hi' ? 'सूखा जोखिम' : 'drought risk'}
+                          </div>
+                        </div>
+                        <div>
+                          <div className={`text-xs font-medium ${textMuted}`}>
+                            {lang === 'hi' ? 'मिट्टी व कीट लाभ' : 'Soil & Pest Impact'}
+                          </div>
+                          <div className={`font-semibold mt-0.5 ${textPrimary}`}>
+                            {tradeOffs.nitrogen_n2}
+                          </div>
+                          <div className={`text-xs mt-0.5 ${textMuted}`}>
+                            {tradeOffs.pest_cycle}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className={`text-xs border-t pt-2.5 flex flex-wrap items-center justify-between gap-2 ${dividerClass} ${textMuted}`}>
+                    <span>
+                      {lang === 'hi'
+                        ? `क्रमबद्ध आधार: ${goalRankLabel}`
+                        : `Ranked by: ${goalRankLabel} · ${confidenceLabel}`}
+                    </span>
                     <button
                       type="button"
                       onClick={() => setDrawer('rotations')}
-                      className={`text-[13px] cursor-pointer shrink-0 ${linkAccent}`}
+                      className={`text-xs cursor-pointer ${linkAccent}`}
                     >
-                      {lang === 'hi' ? 'सभी योजनाएं →' : 'Compare plan →'}
+                      {lang === 'hi' ? 'मान्यताएं व तुलना देखें →' : 'Assumptions & ranking →'}
                     </button>
                   </div>
-
-                  {/* Goal Picker */}
-                  <div className="flex flex-wrap gap-1.5">
-                    {PRIORITY_KEYS.map((key) => (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => setPriority(key)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-                          priority === key ? btnPrimary : btnSecondary
-                        }`}
-                      >
-                        {localizePriorityName(key, lang)}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Current vs Recommended hairline split */}
-                  <div className={`grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x ${dividerClass} border-y ${dividerClass} py-3.5 gap-3 sm:gap-0`}>
-                    <div className="sm:pr-4">
-                      <div className={`text-xs font-semibold uppercase tracking-wide ${textMuted}`}>
-                        {d.currentCropLabel}
-                      </div>
-                      <div className={`text-base font-bold mt-0.5 ${textPrimary}`}>{currentCropLabel}</div>
-                      {rankedCrops[0] && (
-                        <div className={`text-[13px] mt-1 ${textSecondary}`}>
-                          {rankedCrops[0].evidence.healthy_days_pct.toFixed(0)}%{' '}
-                          {lang === 'hi' ? 'अच्छे दिन' : 'healthy days'} ·{' '}
-                          {rankedCrops[0].evidence.drought_days_pct.toFixed(0)}%{' '}
-                          {lang === 'hi' ? 'सूखा जोखिम' : 'drought-risk days'}
-                        </div>
-                      )}
-                    </div>
-                    <div className="pt-3 sm:pt-0 sm:pl-4">
-                      <div className={`text-xs font-semibold uppercase tracking-wide ${sunlight ? 'text-[#1E561C]' : 'text-emerald-300'}`}>
-                        {d.recommendedCropLabel}
-                      </div>
-                      <div className={`text-base font-bold mt-0.5 ${textPrimary}`}>
-                        {bestCropLabel ?? currentCropLabel}
-                      </div>
-                      {bestSwitch && (
-                        <div className={`text-[13px] mt-1 font-medium ${sunlight ? 'text-[#1E561C]' : 'text-emerald-300'}`}>
-                          {bestSwitch.et_savings_pct && bestSwitch.et_savings_pct > 0
-                            ? lang === 'hi'
-                              ? `${bestSwitch.et_savings_pct.toFixed(0)}% पानी बचत`
-                              : `Saves ${bestSwitch.et_savings_pct.toFixed(0)}% water`
-                            : `${bestSwitch.evidence.avg_et_water_demand.toFixed(1)} ${d.perDayUnit}`}{' '}
-                          · {bestSwitch.evidence.healthy_days_pct.toFixed(0)}%{' '}
-                          {lang === 'hi' ? 'अच्छे दिन' : 'healthy days'}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Trade-off breakdown + rationale + assumptions */}
-                  {bestSwitch && tradeOffs && (
-                    <div className="space-y-3">
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[13px]">
-                        <div>
-                          <div className={`text-xs font-medium ${textMuted}`}>{d.waterMetric}</div>
-                          <div className={`font-semibold mt-0.5 ${textPrimary}`}>
-                            {bestSwitch.evidence.avg_et_water_demand.toFixed(1)} {d.perDayUnit}
-                          </div>
-                        </div>
-                        <div>
-                          <div className={`text-xs font-medium ${textMuted}`}>{d.n2Metric}</div>
-                          <div className={`font-semibold mt-0.5 ${textPrimary}`}>{tradeOffs.nitrogen_n2}</div>
-                        </div>
-                        <div>
-                          <div className={`text-xs font-medium ${textMuted}`}>{d.pestMetric}</div>
-                          <div className={`font-semibold mt-0.5 ${textPrimary}`}>{tradeOffs.pest_cycle}</div>
-                        </div>
-                        <div>
-                          <div className={`text-xs font-medium ${textMuted}`}>{d.incomeMetric}</div>
-                          <div className={`font-semibold mt-0.5 ${textPrimary}`}>{tradeOffs.cash_income}</div>
-                        </div>
-                      </div>
-
-                      <p className={`text-[13px] leading-relaxed ${textSecondary}`}>
-                        {localizeRotationReason(bestSwitch, selectedZone?.city ?? selectedCity, lang)}
-                      </p>
-
-                      <div className={`text-xs leading-relaxed border-t pt-2.5 ${dividerClass} ${textMuted}`}>
-                        <span className="font-semibold">
-                          {lang === 'hi' ? 'मान्यताएं व सावधानी:' : 'Assumptions & note:'}
-                        </span>{' '}
-                        {assumptionNote}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Top 3 Fit Bars */}
-                  {rankedCrops.length > 0 && (
-                    <div className={`space-y-2 border-t pt-3 ${dividerClass}`}>
-                      {rankedCrops.slice(0, 3).map((item, idx) => {
-                        const pct = Math.max(0, Math.min(100, item.evidence.healthy_days_pct));
-                        const shortName = localizeCropRotation(item.crop_rotation, lang)
-                          .split('->')
-                          .map((s) => s.trim())
-                          .join(' · ');
-                        const segs = 16;
-                        return (
-                          <div key={`${item.rank}-${item.crop_rotation}`} className="space-y-1">
-                            <div className="flex items-center justify-between gap-2 text-[13px]">
-                              <span className={`font-medium ${textPrimary}`}>
-                                #{idx + 1} · {shortName}
-                              </span>
-                              <span className={`font-semibold tabular-nums shrink-0 ${sunlight ? 'text-[#1E561C]' : 'text-emerald-300'}`}>
-                                {item.et_savings_pct && item.et_savings_pct > 0
-                                  ? `${item.et_savings_pct.toFixed(0)}% ${d.h2oSavedUnit}`
-                                  : `${pct.toFixed(0)}% ${d.fitUnit}`}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-[3px]">
-                              {Array.from({ length: segs }).map((_, sIdx) => (
-                                <span
-                                  key={sIdx}
-                                  className="h-1.5 flex-1 rounded-full"
-                                  style={{ background: getSegmentColor(pct / 100, sIdx, segs, sunlight) }}
-                                />
-                              ))}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
                 </div>
 
-                {/* Non-Duplicated Field & Soil Profile (Zero repeated moisture or temp!) */}
-                <div className={`lg:col-span-5 ${cardClass} p-4 sm:p-5 space-y-3`}>
-                  <div className="flex items-center justify-between gap-2">
-                    <div>
-                      <h3 className={`text-base font-bold ${textPrimary}`}>
-                        {lang === 'hi' ? 'मिट्टी और भूमि प्रोफ़ाइल' : 'Field & Soil Profile'}
-                      </h3>
-                      <p className={`text-xs mt-0.5 ${textMuted}`}>
-                        {lang === 'hi' ? '0–30 सेमी मिट्टी व उपग्रह जानकारी' : '0–30 cm soil & satellite metadata'}
-                      </p>
+                {/* Intentional Field & Soil Profile — hides unavailable "--" / "Pending sync" rows */}
+                <div className={`lg:col-span-5 ${cardClass} p-4 sm:p-5 flex flex-col justify-between gap-3`}>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <h3 className={`text-base font-bold ${textPrimary}`}>
+                          {lang === 'hi' ? 'मिट्टी और भूमि प्रोफ़ाइल' : 'Field & Soil Profile'}
+                        </h3>
+                        <p className={`text-xs mt-0.5 ${textMuted}`}>
+                          {lang === 'hi' ? 'सिर्फ सत्यापित उपलब्ध जानकारी' : 'Available soil & satellite data'}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('field')}
+                        className={`text-[13px] cursor-pointer shrink-0 ${linkAccent}`}
+                      >
+                        {lang === 'hi' ? 'मैप →' : 'Area Map →'}
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('field')}
-                      className={`text-[13px] cursor-pointer shrink-0 ${linkAccent}`}
-                    >
-                      {lang === 'hi' ? 'मैप खोलें →' : 'Field Map →'}
-                    </button>
+
+                    <dl className={`divide-y ${dividerClass} text-[13px]`}>
+                      <div className="py-2.5 flex items-center justify-between gap-3">
+                        <dt className={textSecondary}>{d.farmOverviewTitle}</dt>
+                        <dd className="text-right">
+                          <div className={`font-semibold ${textPrimary}`}>
+                            {localizeSoilTexture(selectedZone?.soil_texture ?? 'Alluvial Loam', lang)}
+                          </div>
+                          <div className={`text-xs ${textMuted}`}>
+                            {slopeDeg != null
+                              ? slopeDeg < 2
+                                ? lang === 'hi' ? 'समतल जमीन' : 'Flat land'
+                                : lang === 'hi' ? `हल्की ढलान (${slopeDeg.toFixed(1)}°)` : `Gentle slope (${slopeDeg.toFixed(1)}°)`
+                              : lang === 'hi' ? 'खेती योग्य भूमि' : 'Level farmland'}
+                          </div>
+                        </dd>
+                      </div>
+
+                      {(heatmap || prediction) && (
+                        <div className="py-2.5 flex items-center justify-between gap-3">
+                          <dt className={textSecondary}>
+                            {lang === 'hi' ? 'फसल वृद्धि स्थिति' : 'Crop State'}
+                          </dt>
+                          <dd className={`font-semibold text-right ${stressMeta.colorClass}`}>
+                            {fieldStateText}
+                          </dd>
+                        </div>
+                      )}
+
+                      {soilPh != null && (
+                        <div className="py-2.5 flex items-center justify-between gap-3">
+                          <dt className={textSecondary}>{d.soilPh}</dt>
+                          <dd className="text-right">
+                            <span className={`font-bold tabular-nums ${textPrimary}`}>
+                              {soilPh.toFixed(1)}
+                            </span>
+                            {soilPhStatus && (
+                              <span className={`ml-2 text-xs font-semibold ${sunlight ? 'text-[#1E561C]' : 'text-emerald-300'}`}>
+                                {soilPhStatus}
+                              </span>
+                            )}
+                          </dd>
+                        </div>
+                      )}
+
+                      {soilSoc != null && (
+                        <div className="py-2.5 flex items-center justify-between gap-3">
+                          <dt className={textSecondary}>
+                            {lang === 'hi' ? 'जैविक कार्बन (SOC)' : 'Organic Matter (SOC)'}
+                          </dt>
+                          <dd className={`font-semibold tabular-nums ${textPrimary}`}>
+                            {soilSoc.toFixed(1)} g/kg ·{' '}
+                            {soilSoc >= 8
+                              ? lang === 'hi' ? 'मजबूत' : 'Rich'
+                              : soilSoc >= 5
+                                ? lang === 'hi' ? 'मध्यम' : 'Moderate'
+                                : lang === 'hi' ? 'खाद डालें' : 'Needs Compost'}
+                          </dd>
+                        </div>
+                      )}
+
+                      {imageDateStr && (
+                        <div className="py-2.5 flex items-center justify-between gap-3">
+                          <dt className={textSecondary}>
+                            {lang === 'hi' ? 'उपग्रह छवि दिनांक' : 'Satellite Image Date'}
+                          </dt>
+                          <dd className="text-right">
+                            <div className={`font-semibold tabular-nums ${textPrimary}`}>
+                              {imageDateStr}
+                            </div>
+                            {cloudCoverPct !== null && (
+                              <div className={`text-xs ${textMuted}`}>
+                                {lang === 'hi' ? `बादल: ${cloudCoverPct}%` : `Cloud cover: ${cloudCoverPct}%`}
+                              </div>
+                            )}
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
                   </div>
 
-                  <dl className={`divide-y ${dividerClass} text-[13px]`}>
-                    <div className="py-3 flex items-center justify-between gap-3">
-                      <dt className={textSecondary}>{d.soilPh}</dt>
-                      <dd className="text-right">
-                        <span className={`font-bold tabular-nums ${textPrimary}`}>
-                          {soilPh != null ? soilPh.toFixed(1) : '--'}
-                        </span>
-                        {soilPhStatus && (
-                          <span className={`ml-2 text-xs font-semibold ${sunlight ? 'text-[#1E561C]' : 'text-emerald-300'}`}>
-                            {soilPhStatus}
-                          </span>
-                        )}
-                      </dd>
+                  {(soilPh == null || soilSoc == null || !imageDateStr) && (
+                    <div className={`rounded-xl px-3.5 py-2.5 text-xs leading-relaxed ${subRowBg} ${textSecondary}`}>
+                      {lang === 'hi'
+                        ? 'मिट्टी pH/SOC या ताज़ा उपग्रह छवि अभी उपलब्ध नहीं है — लाने के लिए ऊपर "अपडेट करें" दबाएं।'
+                        : 'Soil lab (pH / SOC) or latest satellite pass isn’t synced yet — tap Refresh to fetch updates.'}
                     </div>
-
-                    <div className="py-3 flex items-center justify-between gap-3">
-                      <dt className={textSecondary}>{d.farmOverviewTitle}</dt>
-                      <dd className="text-right">
-                        <div className={`font-semibold ${textPrimary}`}>
-                          {localizeSoilTexture(selectedZone?.soil_texture ?? 'Alluvial Loam', lang)}
-                        </div>
-                        <div className={`text-xs ${textMuted}`}>
-                          {slopeDeg != null
-                            ? slopeDeg < 2
-                              ? lang === 'hi' ? 'समतल जमीन' : 'Flat land'
-                              : lang === 'hi' ? `हल्की ढलान (${slopeDeg.toFixed(1)}°)` : `Gentle slope (${slopeDeg.toFixed(1)}°)`
-                            : lang === 'hi' ? 'खेती योग्य भूमि' : 'Level farmland'}
-                        </div>
-                      </dd>
-                    </div>
-
-                    <div className="py-3 flex items-center justify-between gap-3">
-                      <dt className={textSecondary}>
-                        {lang === 'hi' ? 'जैविक कार्बन (मिट्टी ताकत)' : 'Organic Matter (SOC)'}
-                      </dt>
-                      <dd className={`font-semibold tabular-nums ${textPrimary}`}>
-                        {soilSoc != null
-                          ? `${soilSoc.toFixed(1)} g/kg · ${
-                              soilSoc >= 8
-                                ? lang === 'hi' ? 'मजबूत' : 'Rich'
-                                : soilSoc >= 5
-                                  ? lang === 'hi' ? 'मध्यम' : 'Moderate'
-                                  : lang === 'hi' ? 'खाद डालें' : 'Needs Compost'
-                            }`
-                          : lang === 'hi' ? 'जांच लंबित' : 'Pending sync'}
-                      </dd>
-                    </div>
-
-                    <div className="py-3 flex items-center justify-between gap-3">
-                      <dt className={textSecondary}>
-                        {lang === 'hi' ? 'फसल वृद्धि स्थिति' : 'Crop State'}
-                      </dt>
-                      <dd className={`font-semibold text-right ${stressMeta.colorClass}`}>
-                        {fieldStateText}
-                      </dd>
-                    </div>
-
-                    <div className="py-3 flex items-center justify-between gap-3">
-                      <dt className={textSecondary}>
-                        {lang === 'hi' ? 'उपग्रह छवि दिनांक' : 'Satellite Image Date'}
-                      </dt>
-                      <dd className="text-right">
-                        <div className={`font-semibold tabular-nums ${textPrimary}`}>
-                          {imageDateStr ?? '--'}
-                        </div>
-                        {cloudCoverPct !== null && (
-                          <div className={`text-xs ${textMuted}`}>
-                            {lang === 'hi' ? `बादल: ${cloudCoverPct}%` : `Cloud cover: ${cloudCoverPct}%`}
-                          </div>
-                        )}
-                      </dd>
-                    </div>
-                  </dl>
+                  )}
                 </div>
               </section>
             </div>
           ) : (
-            /* TAB 2: DEDICATED FIELD MAP & DIRECT ZONE ACTIONS */
+            /* TAB 2: AREA HEALTH MAP (HONEST REGIONAL BBOX) & INSPECTION WORKFLOW */
             <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-              <div className={`${expandedMap ? 'lg:col-span-12' : 'lg:col-span-8'} ${cardClass} p-4 sm:p-5 space-y-3.5`}>
+              <div className={`${expandedMap ? 'lg:col-span-12' : 'lg:col-span-8'} ${cardClass} p-4 sm:p-5 space-y-3`}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <h2 className={`text-base font-bold ${textPrimary}`}>{d.fieldOverviewTitle}</h2>
-                    <p className={`text-[13px] mt-0.5 ${textSecondary}`}>
-                      {imageDateStr
+                    <h2 className={`text-base font-bold ${textPrimary}`}>
+                      {lang === 'hi' ? 'क्षेत्र स्वास्थ्य मैप' : 'Area Health Map'}
+                    </h2>
+                    <p className={`text-xs mt-0.5 ${textSecondary}`}>
+                      {bboxScale.widthM != null
                         ? lang === 'hi'
-                          ? `उपग्रह छवि: ${imageDateStr}${cloudCoverPct != null ? ` · बादल ${cloudCoverPct}%` : ''}`
-                          : `Sentinel-2 pass: ${imageDateStr}${cloudCoverPct != null ? ` · ${cloudCoverPct}% cloud` : ''}`
+                          ? `क्षेत्रीय उपग्रह सीमा (~${Math.round(bboxScale.widthM)} मी चौड़ी) — सर्वेक्षण किया हुआ प्लॉट बॉर्डर नहीं है`
+                          : `Regional Sentinel-2 area (~${Math.round(bboxScale.widthM)} m wide) — not a surveyed parcel boundary`
                         : lang === 'hi'
-                          ? 'किसी कोने को जांचने के लिए उस पर क्लिक करें'
-                          : 'Click any zone to inspect its health'}
+                          ? 'किसी ज़ोन को जांचने के लिए उस पर क्लिक करें'
+                          : 'Click any sub-area zone to inspect its evidence'}
                     </p>
                   </div>
-
-                  {/* Clearly labeled map controls */}
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setZoomLevel((z) => Math.min(1.6, Number((z + 0.15).toFixed(2))))}
-                      aria-label={d.tooltipZoomIn}
-                      className={`h-8 px-2.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 cursor-pointer ${btnSecondary}`}
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>{lang === 'hi' ? 'बड़ा' : 'Zoom'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setZoomLevel((z) => Math.max(0.85, Number((z - 0.15).toFixed(2))))}
-                      aria-label={d.tooltipZoomOut}
-                      className={`h-8 px-2.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 cursor-pointer ${btnSecondary}`}
-                    >
-                      <Minus className="w-3.5 h-3.5" />
-                      <span>{lang === 'hi' ? 'छोटा' : 'Out'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setZoomLevel(1);
-                        setSelectedCorner('FIELD');
-                      }}
-                      aria-label={d.tooltipCenterField}
-                      className={`h-8 px-2.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 cursor-pointer ${btnSecondary}`}
-                    >
-                      <Crosshair className="w-3.5 h-3.5" />
-                      <span>{lang === 'hi' ? 'रीसेट' : 'Reset'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setExpandedMap((prev) => !prev)}
-                      aria-label={expandedMap ? d.tooltipShowPanel : d.tooltipExpandMap}
-                      className={`h-8 px-2.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 cursor-pointer ${btnSecondary}`}
-                    >
-                      {expandedMap ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-                      <span>{expandedMap ? (lang === 'hi' ? 'पैनल' : 'Panel') : (lang === 'hi' ? 'पूरा' : 'Expand')}</span>
-                    </button>
+                  <div className={`text-xs font-semibold ${textSecondary}`}>
+                    {lang === 'hi' ? 'पूरे खेत का तनाव:' : 'Farm-wide crop stress:'}{' '}
+                    <span className={stressMeta.colorClass}>{stressMeta.text}</span>
                   </div>
                 </div>
 
-                {/* Layer Switcher */}
+                {/* Layer Switcher + P2.8 Overlay opacity */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap gap-1.5">
                     {(
@@ -2399,10 +2853,9 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                       ))}
                   </div>
 
-                  {/* Overlay Opacity slider right where farmers need it */}
                   {layerMode !== 'photo' && layerMode !== 's2rgb' && (
                     <label className={`inline-flex items-center gap-2 text-xs font-semibold ${textSecondary}`}>
-                      <span>{lang === 'hi' ? 'पारदर्शिता' : 'Tint'}: {opacity}%</span>
+                      <span>{lang === 'hi' ? 'ओवरले अपारदर्शिता' : 'Overlay opacity'}: {opacity}%</span>
                       <input
                         type="range"
                         min={15}
@@ -2415,19 +2868,10 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                   )}
                 </div>
 
-                {/* Map Frame */}
-                <div className={`relative rounded-xl overflow-hidden border bg-[#1B2618] flex items-center justify-center p-3 sm:p-5 min-h-[340px] sm:min-h-[400px] ${dividerClass}`}>
-                  {!imgError && (
-                    <img
-                      src={aerialUrl}
-                      alt=""
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-110 blur-[7px] brightness-[0.55]"
-                    />
-                  )}
-
+                {/* P2.10 Full-canvas Map with solid cartographic border, North arrow, Scale bar & P2.9 standard map controls */}
+                <div className={`relative rounded-xl overflow-hidden border bg-[#161F13] flex items-center justify-center p-1.5 sm:p-2 min-h-[380px] sm:min-h-[460px] ${dividerClass}`}>
                   <div
-                    className="relative z-10 w-full max-w-[480px] rounded-xl overflow-hidden border-2 border-dashed border-white/85 shadow-[0_14px_38px_rgba(0,0,0,0.45)] transition-transform duration-200"
+                    className="relative z-10 w-full max-w-[680px] mx-auto rounded-lg overflow-hidden border-2 border-white/85 shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-transform duration-200"
                     style={{
                       aspectRatio: `${cols}/${rows}`,
                       transform: `scale(${zoomLevel})`,
@@ -2436,7 +2880,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                     {!imgError ? (
                       <img
                         src={photoSrc}
-                        alt={`Satellite parcel view of ${selectedZoneId}`}
+                        alt={`Satellite area health view of ${localizedAreaName}`}
                         onError={() => setImgError(true)}
                         className="w-full h-full object-fill block"
                       />
@@ -2456,13 +2900,15 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                       className="absolute inset-0 w-full h-full cursor-crosshair transition-opacity duration-150"
                     />
 
-                    {/* Subtle high-contrast quadrant labels pinned neatly to outer corners so land stays clear */}
+                    {/* Solid sub-area gridlines + compact corner status pills */}
                     <div className="absolute inset-0 grid grid-cols-2 grid-rows-2 pointer-events-none">
                       {(['NW', 'NE', 'SW', 'SE'] as const).map((corner) => {
                         const zAction = zoneActions.find((z) => z.corner === corner);
                         const isSelected = selectedCorner === corner;
-                        const dotClass =
-                          zAction?.severity === 'critical'
+                        const isDone = Boolean(inspections[`${selectedZoneId}:${corner}`]);
+                        const dotClass = isDone
+                          ? 'bg-emerald-400'
+                          : zAction?.severity === 'critical'
                             ? 'bg-red-500'
                             : zAction?.severity === 'warning'
                               ? 'bg-amber-400'
@@ -2481,18 +2927,26 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                             key={corner}
                             type="button"
                             onClick={() => setSelectedCorner(isSelected ? 'FIELD' : corner)}
-                            className={`pointer-events-auto border border-white/30 flex p-2 cursor-pointer transition-colors ${align} ${
+                            className={`pointer-events-auto border border-white/35 flex p-2 cursor-pointer transition-colors ${align} ${
                               isSelected ? 'ring-2 ring-inset ring-white bg-white/[0.12]' : 'hover:bg-white/[0.06]'
                             }`}
                           >
-                            <span className="px-2 py-1 rounded-lg bg-black/78 backdrop-blur-sm border border-white/25 text-left leading-tight">
+                            <span className="px-2 py-1 rounded-md bg-black/80 backdrop-blur-sm border border-white/25 text-left leading-tight">
                               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-white">
                                 <span className={`w-2 h-2 rounded-full shrink-0 ${dotClass}`} />
                                 {corner}
-                                {zAction?.greenPct != null && (
+                                {zAction?.greenPct != null && layerMode !== 'ndwi' && layerMode !== 'bsi' && layerMode !== 'dem' && (
                                   <span className="text-white/90 font-semibold tabular-nums">
                                     {zAction.greenPct}%
                                   </span>
+                                )}
+                                {layerMode === 'ndwi' && zAction?.ndwi != null && (
+                                  <span className="text-sky-200 font-semibold tabular-nums">
+                                    {zAction.ndwi.toFixed(2)}
+                                  </span>
+                                )}
+                                {isDone && (
+                                  <CheckCircle2 className="w-3 h-3 text-emerald-300 shrink-0" />
                                 )}
                               </span>
                             </span>
@@ -2500,113 +2954,452 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                         );
                       })}
                     </div>
+
+                    {/* North Arrow (cartographic orientation) */}
+                    <div
+                      aria-label="North arrow"
+                      className="pointer-events-none absolute top-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-black/75 border border-white/25 text-white text-xs font-bold inline-flex items-center gap-1"
+                    >
+                      <span>↑</span>
+                      <span>N</span>
+                    </div>
+
+                    {/* Exact computed Scale Bar from WGS-84 bbox */}
+                    {bboxScale.widthM != null && (
+                      <div
+                        aria-label={`Map scale: ${bboxScale.scaleM} meters`}
+                        className="pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 flex flex-col items-center bg-black/70 px-2 py-1 rounded border border-white/20"
+                        style={{ width: `${bboxScale.barPct}%`, minWidth: '72px' }}
+                      >
+                        <div className="w-full h-1.5 border-x-2 border-b-2 border-white" />
+                        <span className="text-xs font-semibold text-white leading-none mt-1 tabular-nums">
+                          {bboxScale.scaleM} m
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* P2.9 Standard icon-only map controls with clear tooltips */}
+                  <div className="absolute top-3 right-3 z-20 flex flex-col gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setZoomLevel((z) => Math.min(1.6, Number((z + 0.15).toFixed(2))))}
+                      title={lang === 'hi' ? 'ज़ूम इन' : 'Zoom in'}
+                      aria-label={lang === 'hi' ? 'ज़ूम इन' : 'Zoom in'}
+                      className="w-8 h-8 rounded-lg bg-black/75 hover:bg-black/90 border border-white/25 text-white flex items-center justify-center cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setZoomLevel((z) => Math.max(0.85, Number((z - 0.15).toFixed(2))))}
+                      title={lang === 'hi' ? 'ज़ूम आउट' : 'Zoom out'}
+                      aria-label={lang === 'hi' ? 'ज़ूम आउट' : 'Zoom out'}
+                      className="w-8 h-8 rounded-lg bg-black/75 hover:bg-black/90 border border-white/25 text-white flex items-center justify-center cursor-pointer"
+                    >
+                      <Minus className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setZoomLevel(1);
+                        setSelectedCorner('FIELD');
+                      }}
+                      title={lang === 'hi' ? 'मैप रीसेट करें' : 'Reset view'}
+                      aria-label={lang === 'hi' ? 'मैप रीसेट करें' : 'Reset view'}
+                      className="w-8 h-8 rounded-lg bg-black/75 hover:bg-black/90 border border-white/25 text-white flex items-center justify-center cursor-pointer"
+                    >
+                      <Crosshair className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setExpandedMap((prev) => !prev)}
+                      title={expandedMap ? (lang === 'hi' ? 'साइड पैनल दिखाएं' : 'Show inspection panel') : (lang === 'hi' ? 'मैप बड़ा करें' : 'Expand map')}
+                      aria-label={expandedMap ? 'Show inspection panel' : 'Expand map'}
+                      className="w-8 h-8 rounded-lg bg-black/75 hover:bg-black/90 border border-white/25 text-white flex items-center justify-center cursor-pointer"
+                    >
+                      {expandedMap ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+                    </button>
                   </div>
                 </div>
 
-                {/* Health Legend + Live Readout */}
+                {/* Layer-strict Legend + Live Readout (no drying claim on Plant Health!) */}
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                   <div className={`flex flex-wrap items-center gap-4 text-xs font-semibold ${textSecondary}`}>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
-                      {d.healthyLegend} (≥50%)
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block" />
-                      {lang === 'hi' ? 'जल्द जांचें' : 'Action Soon'} (35–49%)
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-red-500 inline-block" />
-                      {lang === 'hi' ? 'तुरंत जांचें' : 'Act Now'} (&lt;35%)
-                    </span>
+                    {layerMode === 'ndwi' ? (
+                      <>
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block" />
+                          {lang === 'hi' ? 'पर्याप्त नमी संकेत (>0.05)' : 'Moisture signal (>0.05)'}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block" />
+                          {lang === 'hi' ? 'संभावित सूखापन — जांचें (≤0.05)' : 'Possible drying — verify (≤0.05)'}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
+                          {lang === 'hi' ? 'स्वस्थ हरियाली (≥50%)' : 'Healthy canopy (≥50%)'}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block" />
+                          {lang === 'hi' ? 'मध्यम (35–49%)' : 'Moderate (35–49%)'}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="w-2.5 h-2.5 rounded-full bg-red-500 inline-block" />
+                          {satIsStale
+                            ? lang === 'hi' ? 'कम — पुष्टि करें (<35%)' : 'Low — verify (<35%)'
+                            : lang === 'hi' ? 'कम — जांचें (<35%)' : 'Critical (<35%)'}
+                        </span>
+                      </>
+                    )}
                   </div>
                   <div className={`text-xs font-semibold ${textPrimary}`}>
-                    {selectedCornerData
-                      ? `${localizeCornerName(CORNER_KEY_MAP[selectedCorner as Exclude<CornerId, 'FIELD'>], lang)}: ${Math.round(Math.max(0, Math.min(1, selectedCornerData.mean_ndvi)) * 100)}% ${d.greennessWord} · ${selectedCornerData.mean_ndwi > 0.05 ? d.moist : d.moderateDry}`
+                    {selectedCorner !== 'FIELD'
+                      ? (() => {
+                          const zObj = zoneActions.find((z) => z.corner === selectedCorner);
+                          return zObj ? `${zObj.label}: ${describeZoneForLayer(zObj, layerMode)}` : hoverText ?? d.hoverPrompt;
+                        })()
                       : hoverText ?? d.hoverPrompt}
                   </div>
                 </div>
               </div>
 
-              {/* Zone Action Checklist (sorted weakest first!) */}
+              {/* P1.6 EXCEPTION-FIRST RAIL + P1.5 COMPLETE INSPECTION WORKFLOW */}
               {!expandedMap && (
-                <div className={`lg:col-span-4 ${cardClass} p-4 sm:p-5 space-y-3`}>
-                  <div>
-                    <h3 className={`text-base font-bold ${textPrimary}`}>
-                      {lang === 'hi' ? 'कोने के अनुसार कदम' : 'Zone Actions'}
-                    </h3>
-                    <p className={`text-[13px] mt-0.5 ${textSecondary}`}>
-                      {lang === 'hi'
-                        ? 'सबसे कमजोर कोना सबसे ऊपर है। चुनने के लिए क्लिक करें।'
-                        : 'Weakest zone appears first. Tap any corner to highlight it.'}
-                    </p>
-                  </div>
-
-                  <div className={`divide-y ${dividerClass}`}>
-                    {zoneActions.map((z) => {
-                      const isSel = selectedCorner === z.corner;
-                      const dotClass =
-                        z.severity === 'critical'
-                          ? 'bg-red-500'
-                          : z.severity === 'warning'
-                            ? 'bg-amber-400'
-                            : 'bg-emerald-500';
-                      const actionVerb =
-                        z.severity === 'critical'
-                          ? lang === 'hi'
-                            ? `तुरंत ${z.label} जांचें`
-                            : `Scout ${z.label} now`
-                          : z.severity === 'warning'
-                            ? lang === 'hi'
-                              ? `${z.label} कोना देखें`
-                              : `Scout ${z.label} corner`
-                            : lang === 'hi'
-                              ? `${z.label} सामान्य है`
-                              : `${z.label} looks healthy`;
+                <div className={`lg:col-span-4 ${cardClass} p-4 sm:p-5 space-y-4`}>
+                  {selectedCorner !== 'FIELD' ? (
+                    (() => {
+                      const zObj = zoneActions.find((z) => z.corner === selectedCorner);
+                      if (!zObj) return null;
+                      const savedRec = activeInspectKey ? inspections[activeInspectKey] : undefined;
+                      const checks = [
+                        {
+                          id: 'leaves',
+                          label: lang === 'hi' ? 'पीले पत्ते, मुरझाना या कीट क्षति जांचें' : 'Check leaves for yellowing, wilting, or pests',
+                        },
+                        {
+                          id: 'soil',
+                          label: lang === 'hi' ? '5–10 सेमी नीचे मिट्टी की नमी महसूस करें' : 'Check soil moisture 5–10 cm below surface',
+                        },
+                        {
+                          id: 'drain',
+                          label: lang === 'hi' ? 'जल-निकासी, दरार या रुकी नाली देखें' : 'Check drainage, cracks, or blocked channels',
+                        },
+                      ];
+                      const outcomes: { id: InspectionOutcome; label: string }[] = [
+                        { id: 'irrigate', label: lang === 'hi' ? 'सिंचाई' : 'Irrigate' },
+                        { id: 'monitor', label: lang === 'hi' ? 'निगरानी' : 'Monitor' },
+                        { id: 'escalate', label: lang === 'hi' ? 'विशेषज्ञ' : 'Escalate' },
+                        { id: 'dismiss', label: lang === 'hi' ? 'ठीक है' : 'Dismiss' },
+                      ];
+                      const severityText =
+                        zObj.severity === 'critical'
+                          ? satIsStale
+                            ? lang === 'hi' ? 'गंभीर — खेत में पुष्टि करें' : 'Critical — verify on ground'
+                            : lang === 'hi' ? 'गंभीर — आज जांचें' : 'Critical — inspect today'
+                          : zObj.severity === 'warning'
+                            ? lang === 'hi' ? 'आज जांचें' : 'Inspect today'
+                            : lang === 'hi' ? 'स्वस्थ' : 'Healthy';
 
                       return (
-                        <button
-                          key={z.corner}
-                          type="button"
-                          onClick={() => setSelectedCorner(isSel ? 'FIELD' : z.corner)}
-                          className={`w-full py-3 px-2.5 text-left flex items-center justify-between gap-3 rounded-xl transition-colors cursor-pointer ${
-                            isSel
-                              ? sunlight
-                                ? 'bg-[#E7EDE2]'
-                                : 'bg-white/14'
-                              : sunlight
-                                ? 'hover:bg-[#EEF2EB]'
-                                : 'hover:bg-white/[0.06]'
-                          }`}
-                        >
-                          <div className="min-w-0 space-y-0.5">
-                            <div className={`text-sm font-bold flex items-center gap-2 ${textPrimary}`}>
-                              <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${dotClass}`} />
-                              <span className="truncate">{actionVerb}</span>
+                        <div className="space-y-3.5">
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <h3 className={`text-base font-bold ${textPrimary}`}>
+                                {lang === 'hi' ? `${zObj.label} ज़ोन निरीक्षण` : `${zObj.label} zone inspection`}
+                              </h3>
+                              <p className={`text-xs font-semibold mt-0.5 ${
+                                zObj.severity === 'critical'
+                                  ? sunlight ? 'text-red-800' : 'text-red-300'
+                                  : zObj.severity === 'warning'
+                                    ? sunlight ? 'text-amber-900' : 'text-amber-300'
+                                    : sunlight ? 'text-[#1E561C]' : 'text-emerald-300'
+                              }`}>
+                                {zObj.label} zone: {severityText}
+                              </p>
                             </div>
-                            <div className={`text-xs pl-4.5 ${textSecondary}`}>
-                              {z.greenPct != null ? `${z.greenPct}% ${d.greennessWord}` : d.stressPending}
-                              {z.moistureWord ? ` · ${z.moistureWord}` : ''}
+                            <button
+                              type="button"
+                              onClick={() => setSelectedCorner('FIELD')}
+                              className={`text-xs cursor-pointer shrink-0 ${linkAccent}`}
+                            >
+                              ← {lang === 'hi' ? 'सूची' : 'All zones'}
+                            </button>
+                          </div>
+
+                          {/* Evidence block (strictly separates zone greenness vs farm-wide stress) */}
+                          <div className={`rounded-xl p-3 space-y-1 text-xs ${subRowBg}`}>
+                            <div className={`font-semibold ${textPrimary}`}>
+                              {describeZoneForLayer(zObj, layerMode)}
+                            </div>
+                            {layerMode === 'ndvi' && zObj.ndwi != null && (
+                              <div className={textSecondary}>
+                                {lang === 'hi' ? 'फील्ड वाटर परत से:' : 'Water index (separate layer):'}{' '}
+                                {zObj.ndwi.toFixed(2)}{zObj.ndwi <= 0.05 ? (lang === 'hi' ? ' (संभावित सूखापन)' : ' — possible drying trend') : ''}
+                              </div>
+                            )}
+                            <div className={textMuted}>
+                              {lang === 'hi' ? 'पूरे खेत का तनाव:' : 'Farm-wide crop stress:'}{' '}
+                              <span className={`font-semibold ${stressMeta.colorClass}`}>{stressMeta.text}</span>
                             </div>
                           </div>
-                          <span
-                            className={`text-xs font-bold shrink-0 ${
-                              z.severity === 'critical'
-                                ? sunlight ? 'text-red-800' : 'text-red-300'
-                                : z.severity === 'warning'
-                                  ? sunlight ? 'text-amber-900' : 'text-amber-300'
-                                  : sunlight ? 'text-emerald-900' : 'text-emerald-300'
-                            }`}
+
+                          {/* Checklist */}
+                          <div className="space-y-2">
+                            <div className={`text-xs font-bold uppercase tracking-wide ${textMuted}`}>
+                              {lang === 'hi' ? 'जांच सूची' : 'Inspection checklist'}
+                            </div>
+                            {checks.map((chk) => {
+                              const checked = draftChecked.includes(chk.id);
+                              return (
+                                <label key={chk.id} className={`flex items-start gap-2.5 text-[13px] cursor-pointer ${textSecondary}`}>
+                                  <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={() =>
+                                      setDraftChecked((prev) =>
+                                        checked ? prev.filter((x) => x !== chk.id) : [...prev, chk.id]
+                                      )
+                                    }
+                                    className="mt-1 accent-[#356B2B] shrink-0"
+                                  />
+                                  <span>{chk.label}</span>
+                                </label>
+                              );
+                            })}
+                          </div>
+
+                          {/* Note & Photo */}
+                          <div className="space-y-2">
+                            <textarea
+                              value={draftNote}
+                              onChange={(e) => setDraftNote(e.target.value)}
+                              rows={2}
+                              maxLength={400}
+                              placeholder={lang === 'hi' ? 'फील्ड नोट जोड़ें (वैकल्पिक)...' : 'Add field observation note (optional)...'}
+                              className={`w-full px-3 py-2 rounded-xl border text-[13px] resize-none ${
+                                sunlight
+                                  ? 'bg-white border-[#B8C6AE] text-[#111827] placeholder:text-[#6B7280]'
+                                  : 'bg-white/10 border-white/25 text-white placeholder:text-white/55'
+                              }`}
+                            />
+                            <div className="flex flex-wrap items-center gap-2">
+                              <label className={`h-8 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${btnSecondary}`}>
+                                <Camera className="w-3.5 h-3.5" />
+                                <span>{lang === 'hi' ? 'फ़ोटो जोड़ें' : 'Add photo'}</span>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="sr-only"
+                                  onChange={(e) => {
+                                    const f = e.target.files?.[0];
+                                    if (!f) return;
+                                    setDraftPhotoName(f.name);
+                                    setDraftPhotoPreview((prev) => {
+                                      if (prev) URL.revokeObjectURL(prev);
+                                      return URL.createObjectURL(f);
+                                    });
+                                  }}
+                                />
+                              </label>
+                              {draftPhotoName && (
+                                <span className={`inline-flex items-center gap-1.5 text-xs ${textSecondary}`}>
+                                  <span className="truncate max-w-[140px]">{draftPhotoName}</span>
+                                  <button
+                                    type="button"
+                                    aria-label="Remove photo"
+                                    onClick={() => {
+                                      setDraftPhotoName(null);
+                                      setDraftPhotoPreview((prev) => {
+                                        if (prev) URL.revokeObjectURL(prev);
+                                        return null;
+                                      });
+                                    }}
+                                    className="cursor-pointer"
+                                  >
+                                    <X className="w-3.5 h-3.5" />
+                                  </button>
+                                </span>
+                              )}
+                            </div>
+                            {draftPhotoPreview && (
+                              <img
+                                src={draftPhotoPreview}
+                                alt="Attached field inspection photo"
+                                className="w-full h-28 object-cover rounded-xl border border-white/20"
+                              />
+                            )}
+                          </div>
+
+                          {/* Outcome */}
+                          <div className="space-y-1.5">
+                            <div className={`text-xs font-bold uppercase tracking-wide ${textMuted}`}>
+                              {lang === 'hi' ? 'परिणाम चुनें' : 'Inspection outcome'}
+                            </div>
+                            <div className="grid grid-cols-2 gap-1.5">
+                              {outcomes.map((o) => (
+                                <button
+                                  key={o.id}
+                                  type="button"
+                                  onClick={() => setDraftOutcome(o.id)}
+                                  className={`h-8 px-2.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                                    draftOutcome === o.id ? btnPrimary : btnSecondary
+                                  }`}
+                                >
+                                  {o.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={saveInspection}
+                            className={`w-full h-10 rounded-xl text-[13px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors ${btnPrimary}`}
                           >
-                            {z.severity === 'critical'
-                              ? lang === 'hi' ? 'जरूरी' : 'Act Now'
-                              : z.severity === 'warning'
-                                ? lang === 'hi' ? 'जांचें' : 'Soon'
-                                : lang === 'hi' ? 'सही' : 'Good'}
-                          </span>
-                        </button>
+                            <CheckCircle2 className="w-4 h-4" />
+                            <span>
+                              {savedRec
+                                ? lang === 'hi' ? 'निरीक्षण अपडेट करें' : 'Update inspection'
+                                : lang === 'hi' ? 'निरीक्षण पूरा चिह्नित करें' : 'Mark inspected'}
+                            </span>
+                          </button>
+
+                          {savedRec && (
+                            <div className={`text-xs font-semibold text-center ${sunlight ? 'text-[#1E561C]' : 'text-emerald-300'}`}>
+                              {lang === 'hi'
+                                ? `दर्ज: ${savedRec.outcome} · ${savedRec.inspectedAt}`
+                                : `Saved: ${savedRec.outcome} at ${savedRec.inspectedAt}`}
+                            </div>
+                          )}
+                        </div>
                       );
-                    })}
-                  </div>
+                    })()
+                  ) : (
+                    /* Exception-first Zone List (attention zones first; healthy collapsed!) */
+                    <div className="space-y-3">
+                      <div>
+                        <h3 className={`text-base font-bold ${textPrimary}`}>
+                          {attentionZones.length > 0
+                            ? lang === 'hi'
+                              ? `${attentionZones.length} ज़ोन को जांच की जरूरत`
+                              : `${attentionZones.length} zone${attentionZones.length > 1 ? 's' : ''} need attention`
+                            : lang === 'hi'
+                              ? 'सभी ज़ोन सामान्य हैं'
+                              : 'All zones look healthy'}
+                        </h3>
+                        <p className={`text-xs mt-0.5 ${textSecondary}`}>
+                          {lang === 'hi' ? 'पूरे खेत का तनाव:' : 'Farm-wide crop stress:'}{' '}
+                          <span className={`font-semibold ${stressMeta.colorClass}`}>{stressMeta.text}</span>
+                        </p>
+                      </div>
+
+                      <div className={`divide-y ${dividerClass}`}>
+                        {attentionZones.map((z) => {
+                          const savedRec = inspections[`${selectedZoneId}:${z.corner}`];
+                          const dotClass = savedRec
+                            ? 'bg-emerald-500'
+                            : z.severity === 'critical'
+                              ? 'bg-red-500'
+                              : 'bg-amber-400';
+                          return (
+                            <button
+                              key={z.corner}
+                              type="button"
+                              onClick={() => setSelectedCorner(z.corner)}
+                              className={`w-full py-3 px-2.5 text-left flex items-center justify-between gap-3 rounded-xl transition-colors cursor-pointer ${
+                                sunlight ? 'hover:bg-[#EEF2EB]' : 'hover:bg-white/[0.08]'
+                              }`}
+                            >
+                              <div className="min-w-0 space-y-0.5">
+                                <div className={`text-sm font-bold flex items-center gap-2 ${textPrimary}`}>
+                                  <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${dotClass}`} />
+                                  <span className="truncate">
+                                    {z.label} {lang === 'hi' ? 'ज़ोन' : 'zone'}
+                                  </span>
+                                </div>
+                                <div className={`text-xs pl-4.5 ${textSecondary}`}>
+                                  {describeZoneForLayer(z, layerMode)}
+                                </div>
+                              </div>
+                              <span
+                                className={`text-xs font-bold shrink-0 ${
+                                  savedRec
+                                    ? sunlight ? 'text-[#1E561C]' : 'text-emerald-300'
+                                    : z.severity === 'critical'
+                                      ? sunlight ? 'text-red-800' : 'text-red-300'
+                                      : sunlight ? 'text-amber-900' : 'text-amber-300'
+                                }`}
+                              >
+                                {savedRec
+                                  ? lang === 'hi' ? 'जांचा गया' : `Done (${savedRec.outcome})`
+                                  : z.severity === 'critical'
+                                    ? satIsStale
+                                      ? lang === 'hi' ? 'पुष्टि करें' : 'Verify'
+                                      : lang === 'hi' ? 'आज जांचें' : 'Critical'
+                                    : lang === 'hi' ? 'आज जांचें' : 'Inspect'}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {healthyZones.length > 0 && (
+                        <div className={`border-t pt-2.5 ${dividerClass}`}>
+                          <button
+                            type="button"
+                            onClick={() => setShowHealthyZones((prev) => !prev)}
+                            className={`w-full py-1.5 flex items-center justify-between text-xs font-semibold cursor-pointer ${textSecondary}`}
+                          >
+                            <span className="inline-flex items-center gap-1.5">
+                              {showHealthyZones ? (
+                                <ChevronDown className="w-3.5 h-3.5" />
+                              ) : (
+                                <ChevronRight className="w-3.5 h-3.5" />
+                              )}
+                              {lang === 'hi'
+                                ? `${healthyZones.length} स्वस्थ ज़ोन`
+                                : `${healthyZones.length} healthy zone${healthyZones.length > 1 ? 's' : ''}`}
+                            </span>
+                            <span className={`font-medium ${sunlight ? 'text-[#1E561C]' : 'text-emerald-300'}`}>
+                              {showHealthyZones ? (lang === 'hi' ? 'छुपाएं' : 'Hide') : (lang === 'hi' ? 'दिखाएं' : 'Show')}
+                            </span>
+                          </button>
+
+                          {showHealthyZones && (
+                            <div className={`divide-y mt-1 ${dividerClass}`}>
+                              {healthyZones.map((z) => (
+                                <button
+                                  key={z.corner}
+                                  type="button"
+                                  onClick={() => setSelectedCorner(z.corner)}
+                                  className={`w-full py-2.5 px-2.5 text-left flex items-center justify-between gap-2 rounded-lg cursor-pointer ${
+                                    sunlight ? 'hover:bg-[#EEF2EB]' : 'hover:bg-white/[0.06]'
+                                  }`}
+                                >
+                                  <div className="min-w-0">
+                                    <div className={`text-[13px] font-semibold flex items-center gap-2 ${textPrimary}`}>
+                                      <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                                      <span>{z.label} {lang === 'hi' ? 'ज़ोन' : 'zone'}</span>
+                                    </div>
+                                    <div className={`text-xs pl-4 ${textMuted}`}>
+                                      {describeZoneForLayer(z, layerMode)}
+                                    </div>
+                                  </div>
+                                  <span className={`text-xs font-semibold shrink-0 ${sunlight ? 'text-[#1E561C]' : 'text-emerald-300'}`}>
+                                    {lang === 'hi' ? 'स्वस्थ' : 'Healthy'}
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
             </section>
@@ -2617,7 +3410,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
       {/* DRAWERS FOR VILLAGE SEARCH, ROTATION COMPARISON, WEATHER DETAILS & SYSTEM */}
       {drawer !== 'none' && (
         <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className={`w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl p-5 space-y-4 ${modalClass}`}>
+          <div className={`w-full ${drawer === 'rotations' ? 'max-w-4xl' : 'max-w-2xl'} max-h-[85vh] overflow-y-auto rounded-2xl p-5 space-y-4 ${modalClass}`}>
             <div className={`flex items-center justify-between border-b pb-3 ${dividerClass}`}>
               <h2 className={`text-base font-bold ${textPrimary}`}>
                 {drawer === 'search' && `${d.drawerSearchTitle} (${zones.length} ${d.drawerZonesSuffix})`}
@@ -2715,19 +3508,28 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
 
             {drawer === 'weather' && (
               <div className="space-y-3 text-[13px]">
+                <div className={`rounded-xl p-3.5 ${subRowBg}`}>
+                  <div className={`text-xs font-bold uppercase tracking-wide ${textMuted}`}>
+                    {lang === 'hi' ? 'अगली जांच का समय' : 'Recheck Trigger'}
+                  </div>
+                  <div className={`font-semibold mt-1 ${textPrimary}`}>
+                    {todayDecision.recheckTrigger}
+                  </div>
+                </div>
                 {prediction?.stress_diagnosis ? (
                   <>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className={`rounded-xl p-3.5 space-y-1 ${subRowBg}`}>
                         <div className={`text-xs font-medium ${textMuted}`}>{d.stressDriverTitle}</div>
                         <div className={`font-bold text-sm ${textPrimary}`}>
-                          {localizeStressDriver(prediction.stress_diagnosis.predicted_driver, lang)}
+                          {stressExplanation}
                         </div>
                         <div className={`text-xs font-semibold ${stressMeta.colorClass}`}>
-                          {stressMeta.text}
-                          {prediction.stress_diagnosis.confidence_pct != null &&
-                            ` · ${prediction.stress_diagnosis.confidence_pct.toFixed(0)}% confidence`}
+                          {stressMeta.text} · {confidenceLabel}
                         </div>
+                        {freshnessText && (
+                          <div className={`text-xs ${textMuted}`}>{freshnessText}</div>
+                        )}
                       </div>
                       <div className={`rounded-xl p-3.5 space-y-1 ${subRowBg}`}>
                         <div className={`text-xs font-medium ${textMuted}`}>{d.balance7dTitle}</div>
@@ -2798,35 +3600,92 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                   </div>
                 </div>
 
-                <div className="space-y-2.5">
-                  {rankedCrops.map((item, idx) => {
-                    const tr = localizeTradeoffs(item.tradeoffs, lang);
-                    return (
-                      <div
-                        key={`${item.rank}-${item.crop_rotation}`}
-                        className={`rounded-xl p-3.5 space-y-1.5 text-[13px] ${subRowBg}`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className={`text-sm font-bold ${textPrimary}`}>
-                            #{idx + 1}: {localizeCropRotation(item.crop_rotation, lang)}
-                          </span>
-                          <span className={`text-xs font-bold tabular-nums ${sunlight ? 'text-[#1E561C]' : 'text-emerald-300'}`}>
-                            {item.evidence.healthy_days_pct.toFixed(0)}{d.healthyDaysSuffix}
-                          </span>
-                        </div>
-                        <p className={textSecondary}>
-                          {localizeRotationReason(item, selectedZone?.city ?? selectedCity, lang)}
-                        </p>
-                        <div className={`flex flex-wrap gap-3 text-xs ${textMuted}`}>
-                          <span>{d.waterMetric}: {item.evidence.avg_et_water_demand.toFixed(1)} {d.perDayUnit}</span>
-                          <span>{lang === 'hi' ? 'सूखा जोखिम' : 'Drought risk'}: {item.evidence.drought_days_pct.toFixed(0)}%</span>
-                          <span>{d.n2Metric}: {tr.nitrogen_n2}</span>
-                          <span>{d.pestMetric}: {tr.pest_cycle}</span>
-                          <span>{d.incomeMetric}: {tr.cash_income}</span>
-                        </div>
-                      </div>
-                    );
-                  })}
+                <div className="space-y-3">
+                  <div className={`text-xs ${textMuted}`}>
+                    {lang === 'hi'
+                      ? `आपके लक्ष्य (${localizePriorityName(activeGoal, lang)}) के अनुसार "${goalRankLabel}" पर क्रमबद्ध — कटाई के बाद अगले सीजन की योजना।`
+                      : `Next-season plans (after current harvest), ranked by your selected goal: ${goalRankLabel}. Confidence: ${confidenceLabel}${freshnessText ? ` (${freshnessText})` : ''}.`}
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className={`border-b ${dividerClass} ${textMuted}`}>
+                          <th className="py-2 pr-3 font-semibold">{lang === 'hi' ? 'फसल योजना' : 'Next-season plan'}</th>
+                          <th className="py-2 px-2 font-semibold text-right">{lang === 'hi' ? 'पानी बचत / उपयोग' : 'Water'}</th>
+                          <th className="py-2 px-2 font-semibold text-right">{lang === 'hi' ? 'स्वस्थ दिन' : 'Healthy Days'}</th>
+                          <th className="py-2 px-2 font-semibold text-right">{lang === 'hi' ? 'सूखा जोखिम' : 'Drought Risk'}</th>
+                          <th className="py-2 px-2 font-semibold">{d.pestMetric}</th>
+                          <th className="py-2 px-2 font-semibold">{lang === 'hi' ? 'लागत / आय' : 'Cost / Income'}</th>
+                          <th className="py-2 pl-2 font-semibold">{lang === 'hi' ? 'भरोसा' : 'Confidence'}</th>
+                        </tr>
+                      </thead>
+                      <tbody className={`divide-y ${dividerClass}`}>
+                        {rankedByGoal.map((item, idx) => {
+                          const tr = localizeTradeoffs(item.tradeoffs, lang);
+                          return (
+                            <tr key={`${item.rank}-${item.crop_rotation}`}>
+                              <td className="py-2.5 pr-3 align-top">
+                                <div className={`font-bold text-[13px] ${textPrimary}`}>
+                                  #{idx + 1} · {localizeCropRotation(item.crop_rotation, lang)}
+                                </div>
+                                <div className={`text-xs mt-0.5 ${textSecondary}`}>
+                                  {localizeRotationReason(item, selectedZone?.city ?? selectedCity, lang)}
+                                </div>
+                              </td>
+                              <td className={`py-2.5 px-2 text-right font-bold tabular-nums align-top ${sunlight ? 'text-[#1E561C]' : 'text-emerald-300'}`}>
+                                {item.et_savings_pct != null && item.et_savings_pct > 0
+                                  ? `-${item.et_savings_pct.toFixed(0)}%`
+                                  : `${item.evidence.avg_et_water_demand.toFixed(1)} ${d.perDayUnit}`}
+                                <div className={`font-normal ${textMuted}`}>
+                                  {item.evidence.avg_et_water_demand.toFixed(1)} {d.perDayUnit}
+                                </div>
+                              </td>
+                                <td className={`py-2.5 px-2 text-right tabular-nums align-top ${textPrimary}`}>
+                                  {item.evidence.healthy_days_pct.toFixed(0)}%
+                                  {currentPlanItem && item.crop_rotation !== currentPlanItem.crop_rotation && (() => {
+                                    const delta = Math.round(
+                                      item.evidence.healthy_days_pct - currentPlanItem.evidence.healthy_days_pct
+                                    );
+                                    return (
+                                      <div className={`text-xs font-semibold ${
+                                        delta > 0
+                                          ? sunlight ? 'text-[#1E561C]' : 'text-emerald-300'
+                                          : textMuted
+                                      }`}>
+                                        {delta > 0 ? `+${delta}%` : `${delta}%`} vs cur
+                                      </div>
+                                    );
+                                  })()}
+                                </td>
+                              <td className={`py-2.5 px-2 text-right tabular-nums align-top ${textPrimary}`}>
+                                {item.evidence.drought_days_pct.toFixed(0)}%
+                              </td>
+                              <td className={`py-2.5 px-2 align-top ${textSecondary}`}>{tr.pest_cycle}</td>
+                              <td className={`py-2.5 px-2 align-top ${textSecondary}`}>
+                                {tr.cash_income}
+                                <div className={`text-xs ${textMuted}`}>
+                                  {lang === 'hi' ? 'बीज खर्च स्थानीय जांचें' : 'Verify local seed cost'}
+                                </div>
+                              </td>
+                              <td className={`py-2.5 pl-2 align-top font-semibold ${textSecondary}`}>
+                                {confidenceTier === 'high'
+                                  ? lang === 'hi' ? 'उच्च' : 'High'
+                                  : confidenceTier === 'medium'
+                                    ? lang === 'hi' ? 'मध्यम' : 'Medium'
+                                    : lang === 'hi' ? 'कम' : 'Low'}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className={`rounded-xl p-3 text-xs leading-relaxed ${subRowBg} ${textSecondary}`}>
+                    <span className="font-bold">
+                      {lang === 'hi' ? 'मान्यताएं व सावधानी:' : 'Assumptions & note:'}
+                    </span>{' '}
+                    {assumptionNote}
+                  </div>
                 </div>
               </div>
             )}
@@ -2943,11 +3802,10 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
         </div>
       )}
 
-      {/* Bhoomi chat panel docked to top header button — zero floating overlap on cards */}
+      {/* Floating Bhoomi chat launcher visible bottom-right (with pb-20 clearance on main) */}
       <FarmerChatbot
         open={chatOpen}
         onOpenChange={setChatOpen}
-        hideLauncher
         sunlight={sunlight}
         zoneId={selectedZoneId}
         areaName={localizedAreaName}
