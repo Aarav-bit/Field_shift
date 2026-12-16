@@ -308,62 +308,64 @@ export const Hero: React.FC<HeroProps> = ({
               </div>
             </div>
 
-            {/* RIGHT COLUMN: Farmer Guidance + Precision Tractor Photo + Access Card */}
+            {/* RIGHT COLUMN: Simple Advice Card + Precision Tractor Photo + Farmer Access Portal */}
             <div className="lg:col-span-3 flex flex-col gap-2.5 xl:gap-3">
               <div className={`${GLASS_CARD_STYLE} p-3 xl:p-3.5`}>
                 <div className="text-[11px] font-medium text-white/75 border-b border-white/15 pb-1.5 text-center">
                   {bento.builtForTitle}
                 </div>
-                <div className="mt-1.5 xl:mt-2 text-base font-medium tracking-tight text-white">
-                  {bento.adviceTitle}
+                <div className="mt-2.5">
+                  <div className="text-sm font-semibold text-white">
+                    {bento.adviceTitle}
+                  </div>
+                  <p className="text-[10.5px] text-white/65 mt-1 leading-snug">
+                    {bento.adviceDesc}
+                  </p>
                 </div>
-                <p className="mt-0.5 xl:mt-1 text-[10.5px] text-white/65 leading-snug">
-                  {bento.adviceDesc}
-                </p>
               </div>
 
-              <div className="rounded-2xl overflow-hidden border border-white/25 shadow-lg h-24 xl:h-36 shrink-0">
+              <div className="relative rounded-2xl overflow-hidden border border-white/25 shadow-lg h-24 xl:h-32 shrink-0">
                 <img
                   src="/images/bento-precision-tractor.jpg"
                   alt="Precision farming tractor over green crop rows"
                   className="w-full h-full object-cover"
                 />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
               </div>
 
-              <div className={`${GLASS_CARD_STYLE} p-3 xl:p-3.5 flex-1 flex flex-col justify-between gap-2 xl:gap-2.5`}>
+              <div className={`${GLASS_CARD_STYLE} p-3 xl:p-3.5 flex-1 flex flex-col justify-between`}>
                 <div>
                   <div className="text-[11px] font-medium text-white/75 border-b border-white/15 pb-1.5 text-center">
                     {bento.portalTitle}
                   </div>
-                  <div className="mt-1.5 xl:mt-2 text-lg font-light text-white tracking-tight">
-                    {bento.zoneReadyTitlePrefix} <span className="font-semibold">1</span>{' '}
-                    {bento.zoneReadyTitleSuffix}
+                  <div className="mt-2.5 text-base font-semibold text-white">
+                    {farmerProfile
+                      ? `${copy.hero.loggedInPrefix} ${farmerProfile.name.split(/\s+/)[0]}`
+                      : `${bento.zoneReadyTitlePrefix} 1 ${bento.zoneReadyTitleSuffix}`}
                   </div>
-                  <p className="text-[10.5px] text-white/65 mt-0.5 leading-snug">
+                  <p className="text-[10.5px] text-white/65 mt-1 leading-snug">
                     {bento.portalDesc}
                   </p>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
-                  <Magnet magnetStrength={4}>
+                <div className="mt-3 space-y-2">
+                  <Magnet className="w-full" magnetStrength={4}>
                     <button
                       type="button"
-                      onClick={farmerProfile ? onOpenDashboard : onOpenLogin}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 xl:px-4 xl:py-2 rounded-full bg-[#356B2B] hover:bg-[#2A5622] text-white text-[11px] xl:text-xs font-semibold shadow-sm transition-colors cursor-pointer"
+                      onClick={onOpenDashboard}
+                      className="w-full h-9 rounded-full bg-[#477D39] hover:bg-[#528F42] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-md transition-colors cursor-pointer"
                     >
-                      <span>{farmerProfile ? bento.openDashboardBtn : copy.nav.farmerLogin}</span>
+                      <span>{bento.openDashboardBtn}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </Magnet>
-                  {farmerProfile && (
-                    <button
-                      type="button"
-                      onClick={onOpenLogin}
-                      className="px-3 py-1.5 xl:px-3.5 xl:py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[11px] xl:text-xs font-semibold transition-colors cursor-pointer"
-                    >
-                      {copy.hero.farmerCta}
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={onOpenLogin}
+                    className="w-full h-8 rounded-full bg-white/[0.08] hover:bg-white/[0.15] border border-white/20 text-white/90 text-[11px] font-medium transition-colors cursor-pointer"
+                  >
+                    {copy.hero.farmerCta}
+                  </button>
                 </div>
               </div>
             </div>

@@ -90,7 +90,7 @@ export const LeftSidebarNav: React.FC<LeftSidebarNavProps> = ({
           onClick={() => onChangeLang('en')}
           title="English"
           aria-label="Switch language to English"
-          className={`w-9 h-9 rounded-lg text-sm font-bold tracking-tight flex items-center justify-center transition-colors cursor-pointer ${
+          className={`w-9 h-8 rounded-lg text-[11px] font-bold tracking-tight flex items-center justify-center transition-colors cursor-pointer ${
             lang === 'en'
               ? 'bg-[#356B2B] text-white ring-1 ring-[#B6CE9F]/45 shadow-sm'
               : 'bg-white/[0.05] text-white/65 hover:text-white hover:bg-white/15'
@@ -105,7 +105,7 @@ export const LeftSidebarNav: React.FC<LeftSidebarNavProps> = ({
           onClick={() => onChangeLang('hi')}
           title="हिन्दी (Hindi)"
           aria-label="Switch language to Hindi"
-          className={`w-9 h-9 rounded-lg text-sm font-bold flex items-center justify-center transition-colors cursor-pointer ${
+          className={`w-9 h-8 rounded-lg text-[11px] font-bold flex items-center justify-center transition-colors cursor-pointer ${
             lang === 'hi'
               ? 'bg-[#356B2B] text-white ring-1 ring-[#B6CE9F]/45 shadow-sm'
               : 'bg-white/[0.05] text-white/65 hover:text-white hover:bg-white/15'
@@ -126,7 +126,7 @@ export const LeftSidebarNav: React.FC<LeftSidebarNavProps> = ({
               : copy.dashboard.sidebarProfileLoginTitle
           }
           aria-label={copy.dashboard.sidebarProfilePrefix}
-          className="relative w-9 h-9 rounded-full bg-gradient-to-br from-[#477D39] to-[#274B1F] text-white text-sm font-bold flex items-center justify-center ring-1 ring-white/30 hover:brightness-110 transition-all cursor-pointer shrink-0"
+          className="relative w-9 h-9 rounded-full bg-gradient-to-br from-[#477D39] to-[#274B1F] text-white text-xs font-bold flex items-center justify-center ring-1 ring-white/30 hover:brightness-110 transition-all cursor-pointer shrink-0"
         >
           {firstName ? firstName.slice(0, 1).toUpperCase() : <User className="w-4 h-4" />}
           <span

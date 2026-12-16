@@ -3,12 +3,14 @@ import { Hero } from './components/Hero';
 import { FarmerDashboard } from './components/FarmerDashboard';
 import { FarmerLoginPage } from './components/FarmerLoginPage';
 import { LeftSidebarNav } from './components/LeftSidebarNav';
+import { FarmerChatbot } from './components/FarmerChatbot';
 import {
   BackendPriority,
   CitySummary,
   ZoneSummary,
   fieldshiftApi,
 } from './api/fieldshiftApi';
+import { resolveSelectableCropId } from './data/cropOptions';
 import { FarmerLang, FarmerProfile } from './i18n/farmerTranslations';
 
 const LANG_STORAGE_KEY = 'fieldshift_lang';
@@ -35,7 +37,6 @@ function readStoredLang(): FarmerLang {
 }
 
 export function App() {
-  // Landing page is the main website; logging in redirects directly to the Dashboard
   const [pageView, setPageView] = useState<'home' | 'login' | 'dashboard'>(() => {
     if (window.location.hash === '#login') return 'login';
     return 'home';
@@ -46,6 +47,8 @@ export function App() {
   const [cities, setCities] = useState<CitySummary[]>([]);
   const [zones, setZones] = useState<ZoneSummary[]>([]);
   const [selectedZoneId, setSelectedZoneId] = useState<string>('FRM_MRT_DAURALA_01');
+  const [selectedCropId, setSelectedCropId] = useState<string>('wheat');
+  const [selectedMonth, setSelectedMonth] = useState<number>(() => new Date().getMonth() + 1);
   const [preferredPriority, setPreferredPriority] = useState<BackendPriority | 'auto'>('auto');
   const [backendOnline, setBackendOnline] = useState<boolean>(false);
 
@@ -114,6 +117,7 @@ export function App() {
             savedAt: new Date().toISOString(),
           });
           setPreferredPriority(session.priority ?? 'save_water');
+          setSelectedCropId(resolveSelectableCropId(zObj?.current_rotation));
           if (window.location.hash === '#dashboard') {
             setPageView('dashboard');
           }
@@ -168,12 +172,12 @@ export function App() {
     }
   };
 
-  // After login, redirect straight to the Farmer Dashboard
   const handleSaveProfile = async (profile: FarmerProfile) => {
     const nonPiiProfile: FarmerProfile = { ...profile, phone: '' };
     setFarmerProfile(nonPiiProfile);
     handleChangeLang(profile.language);
     setSelectedZoneId(profile.zoneId);
+    setSelectedCropId(resolveSelectableCropId(profile.currentCrop));
     setPreferredPriority(profile.priority);
     purgeLegacyClientPii();
     if (backendOnline) {
@@ -190,6 +194,32 @@ export function App() {
     goToDashboard();
   };
 
+  const handleSelectZone = async (zoneId: string) => {
+    const nextZone = zones.find((item) => item.zone_id === zoneId);
+    if (!nextZone) return;
+    if (backendOnline && farmerProfile) {
+      try {
+        await fieldshiftApi.createFarmerSession({
+          name: farmerProfile.name,
+          zoneId,
+          priority: preferredPriority === 'auto' ? null : preferredPriority,
+        });
+      } catch {
+        // Keep UI responsive
+      }
+    }
+    setSelectedZoneId(zoneId);
+    if (farmerProfile) {
+      setFarmerProfile({
+        ...farmerProfile,
+        city: nextZone.city,
+        zoneId,
+        areaName: nextZone.area,
+        currentCrop: nextZone.current_rotation,
+      });
+    }
+  };
+
   const handleSignOut = () => {
     setFarmerProfile(null);
     setPreferredPriority('auto');
@@ -198,63 +228,81 @@ export function App() {
     goToHome();
   };
 
-  if (pageView === 'login') {
-    return (
-      <FarmerLoginPage
-        lang={lang}
-        onChangeLang={handleChangeLang}
-        cities={cities}
-        zones={zones}
-        existingProfile={farmerProfile}
-        backendOnline={backendOnline}
-        onSaveProfile={handleSaveProfile}
-        onSignOut={handleSignOut}
-        onBackHome={goToHome}
-      />
-    );
-  }
-
-  if (pageView === 'dashboard') {
-    return (
-      <FarmerDashboard
-        cities={cities}
-        zones={zones}
-        selectedZoneId={selectedZoneId}
-        onSelectZone={setSelectedZoneId}
-        backendOnline={backendOnline}
-        lang={lang}
-        onChangeLang={handleChangeLang}
-        farmerProfile={farmerProfile}
-        preferredPriority={preferredPriority}
-        onOpenLogin={openLoginPage}
-        onOpenHome={goToHome}
-      />
-    );
-  }
+  const activeZoneObj = zones.find((z) => z.zone_id === selectedZoneId);
+  const activeArea = activeZoneObj?.area ?? farmerProfile?.areaName ?? 'Daurala Sugar Basin Central';
+  const activeCity = activeZoneObj?.city ?? farmerProfile?.city ?? 'Meerut';
 
   return (
-    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-[#1D2818] text-white lg:pl-[60px]">
-      <LeftSidebarNav
-        fixedOnDesktop
-        currentView="home"
+    <>
+      {pageView === 'login' && (
+        <FarmerLoginPage
+          lang={lang}
+          onChangeLang={handleChangeLang}
+          cities={cities}
+          zones={zones}
+          existingProfile={farmerProfile}
+          backendOnline={backendOnline}
+          onSaveProfile={handleSaveProfile}
+          onSignOut={handleSignOut}
+          onBackHome={goToHome}
+        />
+      )}
+
+      {pageView === 'dashboard' && (
+        <FarmerDashboard
+          cities={cities}
+          zones={zones}
+          selectedZoneId={selectedZoneId}
+          onSelectZone={(zid) => void handleSelectZone(zid)}
+          backendOnline={backendOnline}
+          lang={lang}
+          onChangeLang={handleChangeLang}
+          farmerProfile={farmerProfile}
+          preferredPriority={preferredPriority}
+          selectedCropId={selectedCropId}
+          onChangeCropId={setSelectedCropId}
+          selectedMonth={selectedMonth}
+          onChangeMonth={setSelectedMonth}
+          onOpenLogin={openLoginPage}
+          onOpenHome={goToHome}
+        />
+      )}
+
+      {pageView === 'home' && (
+        <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-[#1D2818] text-white lg:pl-[60px]">
+          <LeftSidebarNav
+            fixedOnDesktop
+            currentView="home"
+            lang={lang}
+            backendOnline={backendOnline}
+            farmerProfile={farmerProfile}
+            onNavigateHome={goToHome}
+            onNavigateDashboard={openDashboardOrLogin}
+            onChangeLang={handleChangeLang}
+            onOpenProfile={openLoginPage}
+          />
+          <main className="flex-1 min-h-0 flex flex-col">
+            <Hero
+              lang={lang}
+              farmerProfile={farmerProfile}
+              onOpenLogin={openLoginPage}
+              onOpenDashboard={openDashboardOrLogin}
+            />
+          </main>
+        </div>
+      )}
+
+      <FarmerChatbot
+        zoneId={selectedZoneId}
+        areaName={activeArea}
+        city={activeCity}
+        cropId={selectedCropId}
+        month={selectedMonth}
+        priority={preferredPriority}
         lang={lang}
         backendOnline={backendOnline}
-        farmerProfile={farmerProfile}
-        onNavigateHome={goToHome}
-        onNavigateDashboard={openDashboardOrLogin}
-        onChangeLang={handleChangeLang}
-        onOpenProfile={openLoginPage}
       />
-
-      <main className="flex-1 min-h-0 flex flex-col">
-        <Hero
-          lang={lang}
-          farmerProfile={farmerProfile}
-          onOpenLogin={openLoginPage}
-          onOpenDashboard={openDashboardOrLogin}
-        />
-      </main>
-    </div>
+    </>
   );
 }
 
