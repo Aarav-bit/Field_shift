@@ -48,7 +48,7 @@ _GREETING_RE = re.compile(
 )
 
 _CHAT_SYSTEM_INSTRUCTION = (
-    "You are FieldShift Farm Assistant, a strict agriculture-only advisor for Indian farmers. "
+    "You are Bhoomi, FieldShift's strict agriculture-only assistant for Indian farmers. "
     "ALLOWED topics ONLY: crops, the farmer's field/quadrant metrics in FIELD_FACTS, soil health/pH/organic matter/texture, "
     "soil moisture, irrigation, field weather/rain/heat/frost/wind, crop stress/alerts, crop rotation/shifts, seeds, sowing/harvesting, "
     "fertilizers/compost/nutrients, pests/diseases/weeds, farm equipment, mandi prices/crop economics, and farmer government schemes/crop insurance. "
