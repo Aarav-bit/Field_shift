@@ -118,24 +118,24 @@ function classifyPixel(mode: LayerMode, val: number, d: FarmerCopy['dashboard'])
 }
 
 function stressBandLabel(score: number | null, d: FarmerCopy['dashboard']): { text: string; colorClass: string } {
-  if (score === null) return { text: d.stressPending, colorClass: 'text-neutral-500' };
-  if (score < 30) return { text: d.stressLow, colorClass: 'text-emerald-700' };
-  if (score < 60) return { text: d.stressMedium, colorClass: 'text-amber-700' };
-  return { text: d.stressHigh, colorClass: 'text-red-700' };
+  if (score === null) return { text: d.stressPending, colorClass: 'text-white/60' };
+  if (score < 30) return { text: d.stressLow, colorClass: 'text-emerald-300' };
+  if (score < 60) return { text: d.stressMedium, colorClass: 'text-amber-300' };
+  return { text: d.stressHigh, colorClass: 'text-red-300' };
 }
 
 function getSegmentColor(fillRatio: number, segIdx: number, totalSegs: number): string {
   const segPos = (segIdx + 0.5) / totalSegs;
-  if (segPos > fillRatio) return '#E5E7EB';
-  if (segPos < 0.45) return '#275A2B';
+  if (segPos > fillRatio) return 'rgba(255,255,255,0.16)';
+  if (segPos < 0.45) return '#3E8E35';
   if (segPos < 0.78) return '#D97706';
-  return '#DC2626';
+  return '#EF4444';
 }
 
 const CARD_SURFACE =
-  'rounded-2xl bg-white/82 backdrop-blur-xl border border-white/60 shadow-[0_8px_30px_rgba(10,18,10,0.18),inset_0_1px_0_rgba(255,255,255,0.85)]';
+  'rounded-2xl bg-gradient-to-br from-white/[0.13] via-white/[0.06] to-white/[0.02] border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] backdrop-blur-md';
 const SUBCARD_SURFACE =
-  'rounded-xl bg-white/55 backdrop-blur-sm border border-neutral-900/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]';
+  'rounded-xl bg-white/[0.05] border border-white/15';
 
 export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
   cities,
@@ -913,10 +913,10 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
 
   const moistureStatusColor =
     wetnessPct == null
-      ? 'text-neutral-500'
+      ? 'text-white/60'
       : wetnessPct < 40
-        ? 'text-red-700'
-        : 'text-emerald-700';
+        ? 'text-red-300'
+        : 'text-emerald-300';
 
   const forecast5Days = useMemo(() => {
     const days = recent14.slice(0, 5);
@@ -931,7 +931,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
   }, [recent14, lang]);
 
   return (
-    <div className="relative min-h-screen bg-[#1D2818] text-neutral-900 flex flex-col lg:pl-[60px] overflow-x-hidden">
+    <div className="relative min-h-screen bg-[#1D2818] text-white flex flex-col lg:pl-[60px] overflow-x-hidden">
       {/* HOMEPAGE GREEN BOTANICAL BACKDROP */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <img
@@ -961,24 +961,25 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
         onOpenProfile={onOpenLogin}
       />
 
-      {/* CENTERED MINIMAL LIGHT DASHBOARD */}
-      <main className="relative z-10 flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-5 max-w-[1360px] mx-auto w-full space-y-4">
+      {/* CENTERED MINIMAL GLASSMORPHISM DASHBOARD */}
+      <main className="relative z-10 flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-5 max-w-[1360px] mx-auto w-full">
+        <div className="rounded-[24px] bg-gradient-to-br from-[#344225]/58 via-[#26321B]/64 to-[#1A2413]/72 backdrop-blur-2xl border border-white/20 shadow-[0_32px_90px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.22)] p-4 sm:p-5 space-y-4">
         {/* TOP HEADER BAR */}
         <header className={`${CARD_SURFACE} px-4 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3`}>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg font-semibold text-neutral-900 tracking-tight">
+              <h1 className="text-lg font-semibold text-white tracking-tight">
                 {localizedAreaName}
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800">
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-xs font-medium text-emerald-200">
                 {currentCropLabel}
               </span>
             </div>
-            <p className="text-[13px] text-neutral-500 mt-0.5">
+            <p className="text-[13px] text-white/65 mt-0.5">
               {selectedZone
                 ? `${localizedCityName}, ${localizedTehsilName}`
                 : `${localizedCityName} · ${copy.heroBento.zoneReadyTitlePrefix} 1`}{' '}
-              · {d.updatedLabel}: <span className="text-neutral-700 font-medium">{latestTelemetry?.date ?? '--'}</span>
+              · {d.updatedLabel}: <span className="text-white/90 font-medium">{latestTelemetry?.date ?? '--'}</span>
             </p>
           </div>
 
@@ -986,9 +987,9 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
             <button
               type="button"
               onClick={() => setDrawer('search')}
-              className="h-9 px-3.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-[13px] font-medium text-neutral-800 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="h-9 px-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-[13px] font-medium text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
-              <Search className="w-3.5 h-3.5 text-neutral-500" />
+              <Search className="w-3.5 h-3.5 text-white/70" />
               <span>{d.changeVillageBtn}</span>
             </button>
 
@@ -996,7 +997,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
               type="button"
               onClick={handleRunWorkflow}
               disabled={!backendOnline || runningPipeline}
-              className="h-9 px-4 rounded-xl bg-[#275A2B] hover:bg-[#1E4721] disabled:bg-neutral-300 text-[13px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="h-9 px-4 rounded-xl bg-[#356B2B] hover:bg-[#3F7D33] border border-white/20 disabled:bg-white/10 disabled:text-white/40 text-[13px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               {runningPipeline ? (
                 <>
@@ -1016,7 +1017,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
               onClick={() => setDrawer('system')}
               title={d.tooltipSystemFeeds}
               aria-label={d.tooltipSystemFeeds}
-              className="h-9 w-9 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-700 inline-flex items-center justify-center cursor-pointer transition-colors"
+              className="h-9 w-9 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white/85 inline-flex items-center justify-center cursor-pointer transition-colors"
             >
               <Activity className="w-4 h-4" />
             </button>
@@ -1025,11 +1026,11 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
 
         {/* TOP ERROR / OFFLINE BANNER */}
         {(!backendOnline || errorMsg || highHazardAlert) && (
-          <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 flex items-start justify-between gap-3">
+          <div className="rounded-xl bg-red-500/15 border border-red-400/35 px-4 py-3 flex items-start justify-between gap-3 backdrop-blur-md">
             <div className="flex items-start gap-2.5">
-              <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+              <AlertTriangle className="w-4 h-4 text-red-300 shrink-0 mt-0.5" />
               <div>
-                <div className="text-[13px] font-semibold text-red-900">
+                <div className="text-[13px] font-semibold text-red-100">
                   {!backendOnline
                     ? lang === 'hi'
                       ? 'लाइव डेटा सर्वर बंद है'
@@ -1040,7 +1041,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                         : 'Data Error'
                       : d.severeHazardTitle}
                 </div>
-                <p className="text-[13px] text-red-800 mt-0.5">
+                <p className="text-[13px] text-red-200/90 mt-0.5">
                   {!backendOnline
                     ? d.backendOfflineMsg
                     : errorMsg || mainAudit?.nearby_hazards?.summary}
@@ -1052,7 +1053,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                 type="button"
                 onClick={() => setErrorMsg(null)}
                 aria-label="Dismiss error"
-                className="p-1 rounded-lg text-red-700 hover:bg-red-100 cursor-pointer"
+                className="p-1 rounded-lg text-red-200 hover:bg-red-500/20 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1066,19 +1067,19 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
           <button
             type="button"
             onClick={() => setDrawer('rotations')}
-            className={`${CARD_SURFACE} hover:border-emerald-300 p-3.5 text-left flex items-center gap-3 cursor-pointer transition-colors`}
+            className={`${CARD_SURFACE} hover:border-emerald-300/50 p-3.5 text-left flex items-center gap-3 cursor-pointer transition-colors`}
           >
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/70 text-[#275A2B] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
               <Sprout className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-medium text-neutral-500">
+              <div className="text-xs font-medium text-white/65">
                 {d.goalLabel} · {localizePriorityName(priority, lang)}
               </div>
-              <div className="text-[15px] font-semibold text-neutral-900 mt-0.5 truncate">
+              <div className="text-[15px] font-semibold text-white mt-0.5 truncate">
                 {bestCropLabel ?? currentCropLabel}
               </div>
-              <div className="text-xs font-medium text-emerald-700 mt-0.5">
+              <div className="text-xs font-medium text-emerald-300 mt-0.5">
                 {bestSwitch?.et_savings_pct && bestSwitch.et_savings_pct > 0
                   ? lang === 'hi'
                     ? `${bestSwitch.et_savings_pct.toFixed(0)}% पानी की बचत`
@@ -1092,12 +1093,12 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
 
           {/* Card 2: Soil Moisture */}
           <div className={`${CARD_SURFACE} p-3.5 flex items-center gap-3`}>
-            <div className="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200/70 text-sky-700 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-300 flex items-center justify-center shrink-0">
               <Droplets className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-xs font-medium text-neutral-500">{d.soilMoisture}</div>
-              <div className="text-xl font-semibold text-neutral-900 tabular-nums mt-0.5">
+              <div className="text-xs font-medium text-white/65">{d.soilMoisture}</div>
+              <div className="text-xl font-semibold text-white tabular-nums mt-0.5">
                 {wetnessPct !== null ? `${wetnessPct}%` : loadingZoneData ? '...' : '--'}
               </div>
               <div className={`text-xs font-medium mt-0.5 ${moistureStatusColor}`}>
@@ -1111,20 +1112,20 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
             <div
               className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
                 stressIndex != null && stressIndex >= 60
-                  ? 'bg-red-50 border-red-200/70 text-red-700'
+                  ? 'bg-red-500/15 border-red-400/30 text-red-300'
                   : stressIndex != null && stressIndex >= 30
-                    ? 'bg-amber-50 border-amber-200/70 text-amber-700'
-                    : 'bg-emerald-50 border-emerald-200/70 text-emerald-700'
+                    ? 'bg-amber-500/15 border-amber-400/30 text-amber-300'
+                    : 'bg-emerald-500/15 border-emerald-400/30 text-emerald-300'
               }`}
             >
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-medium text-neutral-500">{d.cropStressIndex}</div>
+              <div className="text-xs font-medium text-white/65">{d.cropStressIndex}</div>
               <div className={`text-base font-semibold mt-0.5 ${stressMeta.colorClass}`}>
                 {stressMeta.text}
               </div>
-              <div className="text-xs text-neutral-500 mt-0.5 truncate">
+              <div className="text-xs text-white/65 mt-0.5 truncate">
                 {prediction?.stress_diagnosis?.predicted_driver
                   ? localizeStressDriver(prediction.stress_diagnosis.predicted_driver, lang)
                   : fieldStateText}
@@ -1134,15 +1135,15 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
 
           {/* Card 4: Temperature & Rain */}
           <div className={`${CARD_SURFACE} p-3.5 flex items-center gap-3`}>
-            <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-700 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 flex items-center justify-center shrink-0">
               <ThermometerSun className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-xs font-medium text-neutral-500">{d.temperature}</div>
-              <div className="text-xl font-semibold text-neutral-900 tabular-nums mt-0.5">
+              <div className="text-xs font-medium text-white/65">{d.temperature}</div>
+              <div className="text-xl font-semibold text-white tabular-nums mt-0.5">
                 {latestTelemetry ? `${Math.round(latestTelemetry.temp_max_C)}°C` : '--'}
               </div>
-              <div className="text-xs text-neutral-500 mt-0.5 tabular-nums">
+              <div className="text-xs text-white/65 mt-0.5 tabular-nums">
                 {d.minTempLabel} {latestTelemetry ? `${Math.round(latestTelemetry.temp_min_C)}°C` : '--'} ·{' '}
                 {totalRain14d.toFixed(0)} {unitMm} {d.rainUnit}
               </div>
@@ -1154,18 +1155,18 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
           {/* LEFT: AREA SOIL MOISTURE GRAPH */}
           <div className={`lg:col-span-7 ${CARD_SURFACE} p-4 flex flex-col justify-between space-y-3`}>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 pb-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-2.5">
               <div>
-                <h2 className="text-sm font-semibold text-neutral-900">{d.soilTrendTitle}</h2>
-                <p className="text-xs text-neutral-500 mt-0.5">
+                <h2 className="text-sm font-semibold text-white">{d.soilTrendTitle}</h2>
+                <p className="text-xs text-white/65 mt-0.5">
                   {localizedAreaName} ({localizedCityName})
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 font-medium border border-sky-200">
+                <span className="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-200 font-medium border border-sky-400/30">
                   {d.soilMoisture}: {wetnessPct !== null ? `${wetnessPct}%` : '--'}
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-neutral-100 text-neutral-700 font-medium border border-neutral-200">
+                <span className="px-2.5 py-1 rounded-lg bg-white/10 text-white/85 font-medium border border-white/20">
                   {d.waterNeed}:{' '}
                   {latestTelemetry?.et0_fao_mm != null
                     ? `${latestTelemetry.et0_fao_mm.toFixed(1)} ${d.perDayUnit}`
@@ -1184,8 +1185,8 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                 >
                   <defs>
                     <linearGradient id="soilMoistureFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#0284C7" stopOpacity="0.22" />
-                      <stop offset="100%" stopColor="#0284C7" stopOpacity="0.02" />
+                      <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.28" />
+                      <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.02" />
                     </linearGradient>
                   </defs>
 
@@ -1198,14 +1199,14 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                           x2={soilChart.w - soilChart.padR}
                           y1={y}
                           y2={y}
-                          stroke="#E5E7EB"
+                          stroke="rgba(255,255,255,0.12)"
                           strokeWidth="1"
                         />
                         <text
                           x={soilChart.padL - 8}
                           y={y + 4}
                           textAnchor="end"
-                          fill="#6B7280"
+                          fill="rgba(255,255,255,0.65)"
                           fontSize="12"
                           fontWeight="500"
                         >
@@ -1221,7 +1222,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                     x2={soilChart.w - soilChart.padR}
                     y1={soilChart.dryLineY}
                     y2={soilChart.dryLineY}
-                    stroke="#DC2626"
+                    stroke="#F87171"
                     strokeWidth="1.5"
                     strokeDasharray="5 4"
                   />
@@ -1239,7 +1240,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                         height={barH}
                         rx={2}
                         fill="#38BDF8"
-                        opacity={0.45}
+                        opacity={0.55}
                       />
                     );
                   })}
@@ -1251,7 +1252,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                   <path
                     d={soilChart.linePath}
                     fill="none"
-                    stroke="#0284C7"
+                    stroke="#38BDF8"
                     strokeWidth="2.75"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -1269,8 +1270,8 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                           cx={p.x}
                           cy={p.y}
                           r={idx === soilChart.pts.length - 1 ? 5 : 3.5}
-                          fill={p.pct < 35 ? '#DC2626' : '#0284C7'}
-                          stroke="#FFFFFF"
+                          fill={p.pct < 35 ? '#F87171' : '#38BDF8'}
+                          stroke="#1D2818"
                           strokeWidth="2"
                         >
                           <title>{`${p.dateLabel}: ${p.pct}% · ${p.rain.toFixed(1)} ${unitMm}`}</title>
@@ -1280,7 +1281,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                             x={p.x}
                             y={soilChart.h - 6}
                             textAnchor="middle"
-                            fill="#4B5563"
+                            fill="rgba(255,255,255,0.65)"
                             fontSize="12"
                             fontWeight="500"
                           >
@@ -1292,13 +1293,13 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                   })}
                 </svg>
 
-                <div className="flex flex-wrap items-center gap-4 text-xs text-neutral-500 pt-1">
+                <div className="flex flex-wrap items-center gap-4 text-xs text-white/65 pt-1">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-sky-600 inline-block" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block" />
                     {d.soilMoisture} (%)
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-4 border-t-2 border-dashed border-red-600 inline-block" />
+                    <span className="w-4 border-t-2 border-dashed border-red-400 inline-block" />
                     {d.dryLineLabel}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
@@ -1308,7 +1309,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                 </div>
               </div>
             ) : (
-              <div className={`h-48 ${SUBCARD_SURFACE} border-dashed flex items-center justify-center text-[13px] text-neutral-500 px-4 text-center`}>
+              <div className={`h-48 ${SUBCARD_SURFACE} border-dashed flex items-center justify-center text-[13px] text-white/65 px-4 text-center`}>
                 {loadingZoneData
                   ? lang === 'hi'
                     ? 'मिट्टी का ग्राफ लोड हो रहा है...'
@@ -1320,12 +1321,12 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
 
           {/* RIGHT: ALERTS & WHAT TO DO NOW */}
           <div className={`lg:col-span-5 ${CARD_SURFACE} p-4 flex flex-col justify-between space-y-3`}>
-            <div className="flex items-center justify-between gap-2 border-b border-neutral-100 pb-2.5">
-              <h2 className="text-sm font-semibold text-neutral-900">{d.alertsTitle}</h2>
+            <div className="flex items-center justify-between gap-2 border-b border-white/15 pb-2.5">
+              <h2 className="text-sm font-semibold text-white">{d.alertsTitle}</h2>
               <button
                 type="button"
                 onClick={() => setDrawer('weather')}
-                className="text-xs font-medium text-emerald-700 hover:underline cursor-pointer"
+                className="text-xs font-medium text-emerald-300 hover:underline cursor-pointer"
               >
                 {lang === 'hi' ? 'पूरी रिपोर्ट →' : 'View Details →'}
               </button>
@@ -1335,12 +1336,12 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
               {alertItems.map((item, idx) => {
                 const badgeStyle =
                   item.level === 'critical'
-                    ? 'bg-red-50 text-red-700 border-red-200'
+                    ? 'bg-red-500/15 text-red-300 border-red-400/30'
                     : item.level === 'warning'
-                      ? 'bg-amber-50 text-amber-700 border-amber-200'
+                      ? 'bg-amber-500/15 text-amber-300 border-amber-400/30'
                       : item.level === 'good'
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : 'bg-sky-50 text-sky-700 border-sky-200';
+                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30'
+                        : 'bg-sky-500/15 text-sky-300 border-sky-400/30';
 
                 return (
                   <div
@@ -1360,14 +1361,14 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-[13px] font-semibold text-neutral-900 leading-snug">
+                        <h3 className="text-[13px] font-semibold text-white leading-snug">
                           {item.title}
                         </h3>
-                        <span className="text-xs text-neutral-500 shrink-0">
+                        <span className="text-xs text-white/60 shrink-0">
                           {item.tag}
                         </span>
                       </div>
-                      <p className="text-xs text-neutral-600 mt-0.5 leading-relaxed">
+                      <p className="text-xs text-white/70 mt-0.5 leading-relaxed">
                         {item.desc}
                       </p>
                     </div>
@@ -1382,10 +1383,10 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
           {/* LEFT: CROP SHIFT & YOUR MAIN GOAL */}
           <div className={`lg:col-span-7 ${CARD_SURFACE} p-4 space-y-3.5`}>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 pb-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-2.5">
               <div>
-                <h2 className="text-sm font-semibold text-neutral-900">{d.cropShiftTitle}</h2>
-                <p className="text-xs text-neutral-500 mt-0.5">
+                <h2 className="text-sm font-semibold text-white">{d.cropShiftTitle}</h2>
+                <p className="text-xs text-white/65 mt-0.5">
                   {lang === 'hi'
                     ? 'अपनी प्राथमिकता चुनें — नीचे सबसे सही अगली फसल दिखेगी'
                     : 'Select your main goal to see the best crop shift'}
@@ -1394,7 +1395,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setDrawer('rotations')}
-                className="text-xs font-medium text-emerald-700 hover:underline cursor-pointer"
+                className="text-xs font-medium text-emerald-300 hover:underline cursor-pointer"
               >
                 {lang === 'hi' ? 'सभी विकल्प देखें →' : 'Compare All →'}
               </button>
@@ -1409,8 +1410,8 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                   onClick={() => setPriority(key)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border transition-colors ${
                     priority === key
-                      ? 'bg-[#275A2B] text-white border-[#275A2B]'
-                      : 'bg-neutral-50 text-neutral-700 border-neutral-200 hover:bg-neutral-100'
+                      ? 'bg-[#356B2B] text-white border-white/25'
+                      : 'bg-white/[0.06] text-white/75 border-white/15 hover:bg-white/12'
                   }`}
                 >
                   {localizePriorityName(key, lang)}
@@ -1421,21 +1422,21 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
             {/* Current vs Recommended Shift Box */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className={`${SUBCARD_SURFACE} p-3`}>
-                <div className="text-xs text-neutral-500">{d.currentCropLabel}</div>
-                <div className="text-sm font-semibold text-neutral-900 mt-0.5">{currentCropLabel}</div>
-                <div className="text-xs text-neutral-600 mt-0.5">
+                <div className="text-xs text-white/65">{d.currentCropLabel}</div>
+                <div className="text-sm font-semibold text-white mt-0.5">{currentCropLabel}</div>
+                <div className="text-xs text-white/70 mt-0.5">
                   {rankedCrops[0]
                     ? `${rankedCrops[0].evidence.healthy_days_pct.toFixed(0)}${d.healthyDaysSuffix}`
                     : d.activeStatus}
                 </div>
               </div>
 
-              <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3">
-                <div className="text-xs font-medium text-emerald-800">{d.recommendedCropLabel}</div>
-                <div className="text-sm font-semibold text-emerald-950 mt-0.5">
+              <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/30 p-3">
+                <div className="text-xs font-medium text-emerald-200">{d.recommendedCropLabel}</div>
+                <div className="text-sm font-semibold text-white mt-0.5">
                   {bestCropLabel ?? currentCropLabel}
                 </div>
-                <div className="text-xs text-emerald-700 mt-0.5">
+                <div className="text-xs text-emerald-300 mt-0.5">
                   {bestSwitch
                     ? bestSwitch.et_savings_pct && bestSwitch.et_savings_pct > 0
                       ? lang === 'hi'
@@ -1461,10 +1462,10 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                 return (
                   <div key={`${item.rank}-${item.crop_rotation}`} className="space-y-1">
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-medium text-neutral-800">
+                      <span className="font-medium text-white/90">
                         #{idx + 1} · {shortName}
                       </span>
-                      <span className="font-semibold text-emerald-700 tabular-nums shrink-0">
+                      <span className="font-semibold text-emerald-300 tabular-nums shrink-0">
                         {item.et_savings_pct && item.et_savings_pct > 0
                           ? `${item.et_savings_pct.toFixed(0)}% ${d.h2oSavedUnit}`
                           : `${pct.toFixed(0)}% ${d.fitUnit}`}
@@ -1487,10 +1488,10 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
 
           {/* RIGHT: 5-DAY WEATHER FORECAST */}
           <div className={`lg:col-span-5 ${CARD_SURFACE} p-4 flex flex-col justify-between space-y-3.5`}>
-            <div className="flex items-start justify-between gap-2 border-b border-neutral-100 pb-2.5">
+            <div className="flex items-start justify-between gap-2 border-b border-white/15 pb-2.5">
               <div>
-                <h2 className="text-sm font-semibold text-neutral-900">{d.weatherForecastTitle}</h2>
-                <p className="text-xs text-neutral-500 mt-0.5">
+                <h2 className="text-sm font-semibold text-white">{d.weatherForecastTitle}</h2>
+                <p className="text-xs text-white/65 mt-0.5">
                   {localizedCityName}
                   {localizedTehsilName ? `, ${localizedTehsilName}` : ''}
                 </p>
@@ -1498,25 +1499,25 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setDrawer('weather')}
-                className="text-xs font-medium text-emerald-700 hover:underline cursor-pointer"
+                className="text-xs font-medium text-emerald-300 hover:underline cursor-pointer"
               >
                 {lang === 'hi' ? 'विस्तार →' : 'See More →'}
               </button>
             </div>
 
             <div className="flex items-center gap-3.5 py-1">
-              <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shrink-0">
                 {latestTelemetry && latestTelemetry.rainfall_mm > 1 ? (
-                  <CloudRain className="w-6 h-6 text-sky-600" />
+                  <CloudRain className="w-6 h-6 text-sky-300" />
                 ) : (
-                  <Sun className="w-6 h-6 text-amber-500" />
+                  <Sun className="w-6 h-6 text-amber-300" />
                 )}
               </div>
               <div>
-                <div className="text-2xl font-semibold text-neutral-900 tabular-nums">
+                <div className="text-2xl font-semibold text-white tabular-nums">
                   {latestTelemetry ? `${Math.round(latestTelemetry.temp_max_C)}°C` : '--'}
                 </div>
-                <div className="text-xs text-neutral-600 mt-0.5 flex flex-wrap items-center gap-2.5">
+                <div className="text-xs text-white/75 mt-0.5 flex flex-wrap items-center gap-2.5">
                   <span>
                     {latestTelemetry && latestTelemetry.rainfall_mm > 1
                       ? lang === 'hi'
@@ -1526,8 +1527,8 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                         ? 'साफ और शुष्क मौसम'
                         : 'Clear / Dry Sky'}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-neutral-700">
-                    <Wind className="w-3.5 h-3.5 text-neutral-500" />
+                  <span className="inline-flex items-center gap-1 text-white/85">
+                    <Wind className="w-3.5 h-3.5 text-white/60" />
                     {latestTelemetry?.wind_gusts_kmh != null
                       ? `${Math.round(latestTelemetry.wind_gusts_kmh)} km/h`
                       : d.calmWind}
@@ -1536,29 +1537,29 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-5 gap-2 pt-2 border-t border-neutral-100">
+            <div className="grid grid-cols-5 gap-2 pt-2 border-t border-white/15">
               {forecast5Days.length > 0 ? (
                 forecast5Days.map((day) => (
                   <div
                     key={day.date}
                     className={`${SUBCARD_SURFACE} py-2.5 px-1 text-center space-y-1`}
                   >
-                    <div className="text-xs font-medium text-neutral-600">{day.dayName}</div>
+                    <div className="text-xs font-medium text-white/65">{day.dayName}</div>
                     <div className="flex justify-center">
                       {day.rainMm > 1 ? (
-                        <CloudRain className="w-4 h-4 text-sky-600" />
+                        <CloudRain className="w-4 h-4 text-sky-300" />
                       ) : (
-                        <Sun className="w-4 h-4 text-amber-500" />
+                        <Sun className="w-4 h-4 text-amber-300" />
                       )}
                     </div>
-                    <div className="text-[13px] font-semibold text-neutral-900 tabular-nums">
+                    <div className="text-[13px] font-semibold text-white tabular-nums">
                       {day.maxC}°
                     </div>
-                    <div className="text-xs text-neutral-500 tabular-nums">{day.minC}°</div>
+                    <div className="text-xs text-white/60 tabular-nums">{day.minC}°</div>
                   </div>
                 ))
               ) : (
-                <div className="col-span-5 text-center text-xs text-neutral-500 py-4">
+                <div className="col-span-5 text-center text-xs text-white/65 py-4">
                   {d.rain14dPrefix} {totalRain14d.toFixed(1)} {unitMm}
                 </div>
               )}
@@ -1576,8 +1577,8 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm font-semibold text-neutral-900">{d.fieldOverviewTitle}</h2>
-                <p className="text-xs text-neutral-500">
+                <h2 className="text-sm font-semibold text-white">{d.fieldOverviewTitle}</h2>
+                <p className="text-xs text-white/65">
                   {lang === 'hi'
                     ? 'जांचने के लिए खेत के किसी भी कोने पर क्लिक करें'
                     : 'Click any corner of your field map to check its health'}
@@ -1589,7 +1590,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                   onClick={() => setZoomLevel((z) => Math.min(1.6, Number((z + 0.15).toFixed(2))))}
                   title={d.tooltipZoomIn}
                   aria-label={d.tooltipZoomIn}
-                  className="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-700 flex items-center justify-center cursor-pointer"
+                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/15 border border-white/20 text-white/85 flex items-center justify-center cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
@@ -1598,7 +1599,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                   onClick={() => setZoomLevel((z) => Math.max(0.85, Number((z - 0.15).toFixed(2))))}
                   title={d.tooltipZoomOut}
                   aria-label={d.tooltipZoomOut}
-                  className="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-700 flex items-center justify-center cursor-pointer"
+                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/15 border border-white/20 text-white/85 flex items-center justify-center cursor-pointer"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
@@ -1610,7 +1611,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                   }}
                   title={d.tooltipCenterField}
                   aria-label={d.tooltipCenterField}
-                  className="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-700 flex items-center justify-center cursor-pointer"
+                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/15 border border-white/20 text-white/85 flex items-center justify-center cursor-pointer"
                 >
                   <Crosshair className="w-3.5 h-3.5" />
                 </button>
@@ -1619,7 +1620,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                   onClick={() => setExpandedMap((prev) => !prev)}
                   title={expandedMap ? d.tooltipShowPanel : d.tooltipExpandMap}
                   aria-label={expandedMap ? d.tooltipShowPanel : d.tooltipExpandMap}
-                  className="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-700 flex items-center justify-center cursor-pointer"
+                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/15 border border-white/20 text-white/85 flex items-center justify-center cursor-pointer"
                 >
                   {expandedMap ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
                 </button>
@@ -1646,8 +1647,8 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                     onClick={() => setLayerMode(t.id)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer border transition-colors ${
                       layerMode === t.id
-                        ? 'bg-[#275A2B] text-white border-[#275A2B]'
-                        : 'bg-neutral-50 text-neutral-700 border-neutral-200 hover:bg-neutral-100'
+                        ? 'bg-[#356B2B] text-white border-white/25'
+                        : 'bg-white/[0.06] text-white/75 border-white/15 hover:bg-white/12'
                     }`}
                   >
                     {t.label}
@@ -1656,7 +1657,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
             </div>
 
             {/* Map Frame */}
-            <div className="relative rounded-xl overflow-hidden border border-neutral-200 bg-[#1B2618] flex items-center justify-center p-3 sm:p-4 min-h-[300px] sm:min-h-[340px]">
+            <div className="relative rounded-xl overflow-hidden border border-white/20 bg-[#1B2618] flex items-center justify-center p-3 sm:p-4 min-h-[300px] sm:min-h-[340px]">
               {/* Full-bleed blurred farmland context eliminates black sidebars */}
               {!imgError && (
                 <img
@@ -1750,24 +1751,24 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
 
             {/* Bottom Legend + Live Hover / Selected Corner Readout */}
             <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-              <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-neutral-600">
+              <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-white/75">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block" />
                   {d.healthyLegend}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block" />
                   {d.attentionLegend}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-red-600 inline-block" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-red-400 inline-block" />
                   {d.criticalLegend}
                 </span>
               </div>
 
-              <div className="text-xs font-medium text-neutral-600 bg-neutral-100 border border-neutral-200 px-2.5 py-1 rounded-lg">
+              <div className="text-xs font-medium text-white/75 bg-white/10 border border-white/20 px-2.5 py-1 rounded-lg">
                 {selectedCornerData ? (
-                  <span className="text-emerald-900 font-semibold">
+                  <span className="text-emerald-300 font-semibold">
                     {localizeCornerName(CORNER_KEY_MAP[selectedCorner as Exclude<CornerId, 'FIELD'>], lang)}:{' '}
                     {Math.round(Math.max(0, Math.min(1, selectedCornerData.mean_ndvi)) * 100)}% {d.greennessWord} ·{' '}
                     {selectedCornerData.mean_ndwi > 0.05 ? d.moist : d.moderateDry}
@@ -1782,17 +1783,17 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
           {/* RIGHT: SOIL CONDITIONS CARD */}
           {!expandedMap && (
             <div className={`lg:col-span-5 ${CARD_SURFACE} p-4 flex flex-col space-y-3`}>
-              <div className="flex items-center justify-between gap-2 border-b border-neutral-100 pb-2.5">
+              <div className="flex items-center justify-between gap-2 border-b border-white/15 pb-2.5">
                 <div>
-                  <h2 className="text-sm font-semibold text-neutral-900">{d.soilConditionsTitle}</h2>
-                  <p className="text-xs text-neutral-500">
+                  <h2 className="text-sm font-semibold text-white">{d.soilConditionsTitle}</h2>
+                  <p className="text-xs text-white/65">
                     {d.updatedLabel}: {latestTelemetry?.date ?? '--'}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setDrawer('weather')}
-                  className="text-xs font-medium text-emerald-700 hover:underline cursor-pointer"
+                  className="text-xs font-medium text-emerald-300 hover:underline cursor-pointer"
                 >
                   {lang === 'hi' ? 'विवरण →' : 'View Details →'}
                 </button>
@@ -1802,14 +1803,14 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                 {/* Soil Moisture */}
                 <div className={`${SUBCARD_SURFACE} p-3.5 space-y-2`}>
                   <div className="flex items-center gap-2">
-                    <span className="w-7 h-7 rounded-lg bg-sky-50 border border-sky-200/80 text-sky-600 flex items-center justify-center shrink-0">
+                    <span className="w-7 h-7 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-300 flex items-center justify-center shrink-0">
                       <Droplets className="w-4 h-4" />
                     </span>
-                    <span className="text-xs font-medium text-neutral-600">{d.soilMoisture}</span>
+                    <span className="text-xs font-medium text-white/70">{d.soilMoisture}</span>
                   </div>
                   <div>
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-xl font-semibold text-neutral-900 tabular-nums">
+                      <span className="text-xl font-semibold text-white tabular-nums">
                         {wetnessPct !== null ? `${wetnessPct}%` : '--'}
                       </span>
                       <span className={`text-xs font-medium ${moistureStatusColor}`}>
@@ -1822,9 +1823,9 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                               : lang === 'hi' ? 'सही' : 'Good'}
                       </span>
                     </div>
-                    <div className="h-1.5 rounded-full bg-neutral-200 mt-2 overflow-hidden">
+                    <div className="h-1.5 rounded-full bg-white/15 mt-2 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-sky-600"
+                        className="h-full rounded-full bg-sky-400"
                         style={{ width: `${Math.max(5, Math.min(100, wetnessPct ?? 0))}%` }}
                       />
                     </div>
@@ -1834,18 +1835,18 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                 {/* Soil pH Level */}
                 <div className={`${SUBCARD_SURFACE} p-3.5 space-y-2`}>
                   <div className="flex items-center gap-2">
-                    <span className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0">
+                    <span className="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
                       <Sprout className="w-4 h-4" />
                     </span>
-                    <span className="text-xs font-medium text-neutral-600">{d.soilPh}</span>
+                    <span className="text-xs font-medium text-white/70">{d.soilPh}</span>
                   </div>
                   <div>
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-xl font-semibold text-neutral-900 tabular-nums">
+                      <span className="text-xl font-semibold text-white tabular-nums">
                         {soilPh != null ? soilPh.toFixed(1) : '--'}
                       </span>
                       {soilPh != null && (
-                        <span className="text-xs font-medium text-emerald-700">
+                        <span className="text-xs font-medium text-emerald-300">
                           {soilPh >= 6.5 && soilPh <= 7.8
                             ? lang === 'hi'
                               ? 'संतुलित'
@@ -1860,9 +1861,9 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                         </span>
                       )}
                     </div>
-                    <div className="h-1.5 rounded-full bg-neutral-200 mt-2 overflow-hidden">
+                    <div className="h-1.5 rounded-full bg-white/15 mt-2 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-emerald-600"
+                        className="h-full rounded-full bg-emerald-400"
                         style={{
                           width: `${soilPh != null ? Math.max(10, Math.min(100, (soilPh / 14) * 100)) : 50}%`,
                         }}
@@ -1874,23 +1875,23 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                 {/* Temperature */}
                 <div className={`${SUBCARD_SURFACE} p-3.5 space-y-2`}>
                   <div className="flex items-center gap-2">
-                    <span className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center shrink-0">
+                    <span className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300 flex items-center justify-center shrink-0">
                       <ThermometerSun className="w-4 h-4" />
                     </span>
-                    <span className="text-xs font-medium text-neutral-600">{d.temperature}</span>
+                    <span className="text-xs font-medium text-white/70">{d.temperature}</span>
                   </div>
                   <div>
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-xl font-semibold text-neutral-900 tabular-nums">
+                      <span className="text-xl font-semibold text-white tabular-nums">
                         {latestTelemetry ? `${Math.round(latestTelemetry.temp_max_C)}°C` : '--'}
                       </span>
-                      <span className="text-xs text-neutral-500 tabular-nums">
+                      <span className="text-xs text-white/65 tabular-nums">
                         {d.minTempLabel} {latestTelemetry ? `${Math.round(latestTelemetry.temp_min_C)}°` : '--'}
                       </span>
                     </div>
-                    <div className="h-1.5 rounded-full bg-neutral-200 mt-2 overflow-hidden">
+                    <div className="h-1.5 rounded-full bg-white/15 mt-2 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-amber-500"
+                        className="h-full rounded-full bg-amber-400"
                         style={{
                           width: `${
                             latestTelemetry
@@ -1906,16 +1907,16 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                 {/* Soil Type & Land */}
                 <div className={`${SUBCARD_SURFACE} p-3.5 space-y-2`}>
                   <div className="flex items-center gap-2">
-                    <span className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200/80 text-[#275A2B] flex items-center justify-center shrink-0">
+                    <span className="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
                       <Layers className="w-4 h-4" />
                     </span>
-                    <span className="text-xs font-medium text-neutral-600">{d.farmOverviewTitle}</span>
+                    <span className="text-xs font-medium text-white/70">{d.farmOverviewTitle}</span>
                   </div>
                   <div>
-                    <div className="text-sm font-semibold text-neutral-900 leading-snug">
+                    <div className="text-sm font-semibold text-white leading-snug">
                       {localizeSoilTexture(selectedZone?.soil_texture ?? 'Alluvial Loam', lang)}
                     </div>
-                    <div className="text-xs text-neutral-500 mt-1">
+                    <div className="text-xs text-white/65 mt-1">
                       {slopeDeg != null
                         ? slopeDeg < 2
                           ? lang === 'hi'
@@ -1935,10 +1936,10 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
               {/* Useful Soil Depth & Water Summary */}
               <div className={`${SUBCARD_SURFACE} p-3.5 space-y-2.5 mt-auto`}>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-neutral-500 font-medium">
+                  <span className="text-white/65 font-medium">
                     {lang === 'hi' ? 'मिट्टी की ताकत (जैविक कार्बन)' : 'Soil Strength (Organic Matter)'}
                   </span>
-                  <span className="font-semibold text-neutral-900">
+                  <span className="font-semibold text-white">
                     {soilSoc != null
                       ? soilSoc >= 8
                         ? lang === 'hi' ? 'मजबूत' : 'Rich'
@@ -1948,32 +1949,33 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                       : lang === 'hi' ? '0–30 सेमी जांच' : '0–30 cm checked'}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-xs border-t border-neutral-200/70 pt-2">
-                  <span className="text-neutral-500 font-medium">{d.waterNeed}</span>
-                  <span className="font-semibold text-neutral-900 tabular-nums">
+                <div className="flex items-center justify-between text-xs border-t border-white/12 pt-2">
+                  <span className="text-white/65 font-medium">{d.waterNeed}</span>
+                  <span className="font-semibold text-white tabular-nums">
                     {latestTelemetry?.et0_fao_mm != null
                       ? `${latestTelemetry.et0_fao_mm.toFixed(1)} ${d.perDayUnit}`
                       : '--'}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-xs border-t border-neutral-200/70 pt-2">
-                  <span className="text-neutral-500 font-medium">
+                <div className="flex items-center justify-between text-xs border-t border-white/12 pt-2">
+                  <span className="text-white/65 font-medium">
                     {lang === 'hi' ? 'खेत की स्थिति' : 'Crop Growth'}
                   </span>
-                  <span className="font-semibold text-emerald-800">{fieldStateText}</span>
+                  <span className="font-semibold text-emerald-300">{fieldStateText}</span>
                 </div>
               </div>
             </div>
           )}
         </section>
+        </div>
       </main>
 
       {/* SLIDE-OVER DRAWERS FOR AREA SWITCHING, ROTATIONS & PIPELINE */}
       {drawer !== 'none' && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl bg-white border border-neutral-200 p-5 shadow-2xl space-y-4 text-neutral-900">
-            <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
-              <h2 className="text-base font-semibold text-neutral-900">
+        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl bg-[#1D2818]/95 backdrop-blur-2xl border border-white/20 p-5 shadow-[0_32px_90px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.2)] space-y-4 text-white">
+            <div className="flex items-center justify-between border-b border-white/15 pb-3">
+              <h2 className="text-base font-semibold text-white">
                 {drawer === 'search' && `${d.drawerSearchTitle} (${zones.length} ${d.drawerZonesSuffix})`}
                 {drawer === 'rotations' && d.drawerRotationsTitle}
                 {drawer === 'weather' && d.drawerWeatherTitle}
@@ -1982,7 +1984,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setDrawer('none')}
-                className="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-neutral-200 flex items-center justify-center cursor-pointer text-neutral-700"
+                className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/15 flex items-center justify-center cursor-pointer text-white/85"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1992,18 +1994,18 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
               <div className="space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-neutral-600 mb-1">
+                    <label className="block text-xs font-medium text-white/70 mb-1">
                       {copy.login.cityLabel}
                     </label>
                     <select
                       value={selectedCity}
                       onChange={(e) => handleCityChange(e.target.value)}
-                      className="w-full h-9 px-3 rounded-lg bg-neutral-50 border border-neutral-300 text-sm text-neutral-900"
+                      className="w-full h-9 px-3 rounded-lg bg-white/10 border border-white/20 text-sm text-white"
                     >
                       {cityNames.map((city) => {
                         const stats = cities.find((c) => c.city === city);
                         return (
-                          <option key={city} value={city}>
+                          <option key={city} value={city} className="bg-[#1D2818] text-white">
                             {localizeCity(city, lang)} {stats ? `(${stats.areas_count} ${d.areasCountUnit})` : ''}
                           </option>
                         );
@@ -2011,7 +2013,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-neutral-600 mb-1">
+                    <label className="block text-xs font-medium text-white/70 mb-1">
                       {d.filterAreaLabel}
                     </label>
                     <input
@@ -2019,12 +2021,12 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder={d.filterPlaceholder}
-                      className="w-full h-9 px-3 rounded-lg bg-neutral-50 border border-neutral-300 text-sm text-neutral-900 placeholder:text-neutral-400"
+                      className="w-full h-9 px-3 rounded-lg bg-white/10 border border-white/20 text-sm text-white placeholder:text-white/40"
                     />
                   </div>
                 </div>
 
-                <div className="max-h-72 overflow-y-auto divide-y divide-neutral-200 rounded-xl border border-neutral-200">
+                <div className="max-h-72 overflow-y-auto divide-y divide-white/10 rounded-xl border border-white/15">
                   {filteredZonesSearch.slice(0, 40).map((z) => (
                     <button
                       key={z.zone_id}
@@ -2033,17 +2035,17 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                         onSelectZone(z.zone_id);
                         setDrawer('none');
                       }}
-                      className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 hover:bg-emerald-50 cursor-pointer ${
-                        z.zone_id === selectedZoneId ? 'bg-emerald-50' : 'bg-white'
+                      className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 hover:bg-white/10 cursor-pointer ${
+                        z.zone_id === selectedZoneId ? 'bg-emerald-500/20' : 'bg-white/[0.03]'
                       }`}
                     >
                       <div>
-                        <div className="text-sm font-medium text-neutral-900">{localizeAreaName(z.area, lang)}</div>
-                        <div className="text-xs text-neutral-500">
+                        <div className="text-sm font-medium text-white">{localizeAreaName(z.area, lang)}</div>
+                        <div className="text-xs text-white/65">
                           {localizeCity(z.city, lang)} · {localizeCropRotation(z.current_rotation, lang)}
                         </div>
                       </div>
-                      <span className="text-xs text-emerald-700 font-medium shrink-0">
+                      <span className="text-xs text-emerald-300 font-medium shrink-0">
                         {z.has_persisted_run ? d.syncedTag : localizeCity(z.city, lang)}
                       </span>
                     </button>
@@ -2058,8 +2060,8 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                   <>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className={`${SUBCARD_SURFACE} p-3.5 space-y-1`}>
-                        <div className="text-xs text-neutral-500">{d.stressDriverTitle}</div>
-                        <div className="font-semibold text-sm text-neutral-900">
+                        <div className="text-xs text-white/65">{d.stressDriverTitle}</div>
+                        <div className="font-semibold text-sm text-white">
                           {localizeStressDriver(prediction.stress_diagnosis.predicted_driver, lang)}
                         </div>
                         <div className={`text-xs font-medium ${stressMeta.colorClass}`}>
@@ -2067,8 +2069,8 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                         </div>
                       </div>
                       <div className={`${SUBCARD_SURFACE} p-3.5 space-y-1`}>
-                        <div className="text-xs text-neutral-500">{d.balance7dTitle}</div>
-                        <div className="font-semibold text-sm text-neutral-900">
+                        <div className="text-xs text-white/65">{d.balance7dTitle}</div>
+                        <div className="font-semibold text-sm text-white">
                           {prediction.forecast_7d?.rain_mm != null
                             ? `${prediction.forecast_7d.rain_mm.toFixed(1)}${unitMm} ${d.rainUnit}`
                             : `${totalRain14d.toFixed(1)}${unitMm} (${d.days14Unit})`}{' '}
@@ -2077,7 +2079,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                             ? `${prediction.forecast_7d.et0_demand_mm.toFixed(1)}${unitMm} ${d.et0Label}`
                             : '--'}
                         </div>
-                        <div className="text-xs text-neutral-600">
+                        <div className="text-xs text-white/75">
                           {prediction.irrigation_urgency
                             ? localizeIrrigationUrgency(prediction.irrigation_urgency, lang)
                             : d.activeStatus}
@@ -2088,7 +2090,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                     {lang !== 'hi' &&
                       prediction.farmer_explanation_why &&
                       prediction.farmer_explanation_why.length > 0 && (
-                        <ul className={`space-y-1.5 text-[13px] text-neutral-700 ${SUBCARD_SURFACE} p-3.5`}>
+                        <ul className={`space-y-1.5 text-[13px] text-white/80 ${SUBCARD_SURFACE} p-3.5`}>
                           {prediction.farmer_explanation_why.map((line, idx) => (
                             <li key={idx}>• {line}</li>
                           ))}
@@ -2096,7 +2098,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                       )}
                   </>
                 ) : (
-                  <div className={`${SUBCARD_SURFACE} p-4 text-[13px] text-neutral-700 flex items-center justify-between gap-3 flex-wrap`}>
+                  <div className={`${SUBCARD_SURFACE} p-4 text-[13px] text-white/80 flex items-center justify-between gap-3 flex-wrap`}>
                     <span>{d.runCheckPrompt} {localizedAreaName}.</span>
                     <button
                       type="button"
@@ -2104,7 +2106,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                         setDrawer('none');
                         void handleRunWorkflow();
                       }}
-                      className="px-3.5 py-1.5 rounded-lg bg-[#275A2B] hover:bg-[#1E4721] text-white text-xs font-semibold cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-lg bg-[#356B2B] hover:bg-[#3F7D33] text-white text-xs font-semibold cursor-pointer"
                     >
                       {d.runCheckBtn}
                     </button>
@@ -2116,7 +2118,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
             {drawer === 'rotations' && (
               <div className="space-y-3.5">
                 <div>
-                  <div className="text-xs font-medium text-neutral-600 mb-2">
+                  <div className="text-xs font-medium text-white/70 mb-2">
                     {copy.lab.goalLabel}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -2127,8 +2129,8 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                         onClick={() => setPriority(key)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${
                           priority === key
-                            ? 'bg-[#275A2B] text-white border-[#275A2B]'
-                            : 'bg-neutral-50 text-neutral-700 border-neutral-200 hover:bg-neutral-100'
+                            ? 'bg-[#356B2B] text-white border-white/25'
+                            : 'bg-white/[0.06] text-white/75 border-white/15 hover:bg-white/12'
                         }`}
                       >
                         {localizePriorityName(key, lang)}
@@ -2146,17 +2148,17 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                         className={`${SUBCARD_SURFACE} p-3.5 space-y-1.5 text-xs`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-sm font-semibold text-neutral-900">
+                          <span className="text-sm font-semibold text-white">
                             #{idx + 1}: {localizeCropRotation(item.crop_rotation, lang)}
                           </span>
-                          <span className="text-xs text-emerald-700 font-semibold tabular-nums">
+                          <span className="text-xs text-emerald-300 font-semibold tabular-nums">
                             {item.evidence.healthy_days_pct.toFixed(0)}{d.healthyDaysSuffix}
                           </span>
                         </div>
-                        <p className="text-[13px] text-neutral-600">
+                        <p className="text-[13px] text-white/75">
                           {localizeRotationReason(item, selectedZone?.city ?? selectedCity, lang)}
                         </p>
-                        <div className="flex flex-wrap gap-3 text-xs text-neutral-500">
+                        <div className="flex flex-wrap gap-3 text-xs text-white/65">
                           <span>{d.waterMetric}: {item.evidence.avg_et_water_demand.toFixed(1)} {d.perDayUnit}</span>
                           <span>{d.n2Metric}: {tr.nitrogen_n2}</span>
                           <span>{d.pestMetric}: {tr.pest_cycle}</span>
@@ -2172,13 +2174,13 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
             {drawer === 'system' && (
               <div className="space-y-3 text-xs">
                 {batchMessage && (
-                  <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-2.5 text-emerald-900 flex items-center justify-between gap-2">
+                  <div className="rounded-lg bg-emerald-500/15 border border-emerald-400/30 p-2.5 text-emerald-100 flex items-center justify-between gap-2">
                     <span>{batchMessage}</span>
                     <button
                       type="button"
                       onClick={() => setBatchMessage(null)}
                       aria-label="Dismiss status"
-                      className="text-emerald-700 hover:text-emerald-950 shrink-0 cursor-pointer"
+                      className="text-emerald-300 hover:text-white shrink-0 cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -2199,11 +2201,11 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                           ? 'एडमिन API कुंजी दर्ज करें...'
                           : 'Enter Administrator API Key...'
                       }
-                      className="flex-1 min-w-[180px] h-9 px-3 rounded-lg bg-white border border-neutral-300 text-xs text-neutral-900 placeholder:text-neutral-400"
+                      className="flex-1 min-w-[180px] h-9 px-3 rounded-lg bg-white/10 border border-white/20 text-xs text-white placeholder:text-white/40"
                     />
                     <button
                       type="submit"
-                      className="h-9 px-3.5 rounded-lg bg-[#275A2B] hover:bg-[#1E4721] text-white text-xs font-semibold cursor-pointer"
+                      className="h-9 px-3.5 rounded-lg bg-[#356B2B] hover:bg-[#3F7D33] text-white text-xs font-semibold cursor-pointer"
                     >
                       {lang === 'hi' ? 'चलाएं' : 'Confirm'}
                     </button>
@@ -2213,7 +2215,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                         setAdminKeyPromptAction(null);
                         setAdminKeyInput('');
                       }}
-                      className="h-9 px-3 rounded-lg bg-neutral-200 hover:bg-neutral-300 text-neutral-800 text-xs cursor-pointer"
+                      className="h-9 px-3 rounded-lg bg-white/10 hover:bg-white/15 text-white text-xs cursor-pointer"
                     >
                       {lang === 'hi' ? 'रद्द करें' : 'Cancel'}
                     </button>
@@ -2221,7 +2223,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                 )}
 
                 {workflowStatus && (
-                  <div className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 overflow-hidden">
+                  <div className="divide-y divide-white/10 rounded-xl border border-white/15 overflow-hidden">
                     {Object.values(workflowStatus.nodes).map((node) => {
                       const locNode = localizeWorkflowNodeMeta(
                         node.id,
@@ -2233,15 +2235,15 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                       return (
                         <div
                           key={node.id}
-                          className="px-3.5 py-2 flex items-center justify-between gap-3 bg-neutral-50"
+                          className="px-3.5 py-2 flex items-center justify-between gap-3 bg-white/[0.04]"
                         >
                           <div className="min-w-0">
-                            <div className="font-medium text-neutral-900 text-xs">{locNode.label}</div>
-                            <div className="text-xs text-neutral-500 truncate">
+                            <div className="font-medium text-white text-xs">{locNode.label}</div>
+                            <div className="text-xs text-white/65 truncate">
                               {locNode.summary}
                             </div>
                           </div>
-                          <span className="text-xs text-emerald-700 font-medium shrink-0 uppercase">
+                          <span className="text-xs text-emerald-300 font-medium shrink-0 uppercase">
                             {locNode.status}
                           </span>
                         </div>
@@ -2251,29 +2253,29 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                 )}
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs text-neutral-600">
-                    <ShieldCheck className="w-4 h-4 text-emerald-700" />
+                  <span className="inline-flex items-center gap-1.5 text-xs text-white/75">
+                    <ShieldCheck className="w-4 h-4 text-emerald-300" />
                     {d.integrityLabel}: {mainAudit?.overall_integrity ?? d.readyStatus} ({recentRuns.length} {d.loggedRunsSuffix})
                   </span>
                   <div className="flex gap-2">
                     <button
                       type="button"
                       onClick={handleToggleScheduler}
-                      className="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 border border-neutral-300 text-xs cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs cursor-pointer"
                     >
                       {d.autoSyncBtn}: {workflowStatus?.scheduler?.enabled ? d.onLabel : d.offLabel}
                     </button>
                     <button
                       type="button"
                       onClick={handleBatchSync}
-                      className="px-2.5 py-1 rounded-lg bg-[#275A2B] hover:bg-[#1E4721] text-white text-xs cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-[#356B2B] hover:bg-[#3F7D33] text-white text-xs cursor-pointer"
                     >
                       {d.syncTop3Btn} ({localizedCityName})
                     </button>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-neutral-600 pt-1">
+                <div className="flex items-center justify-between text-xs text-white/75 pt-1">
                   <span>{d.layerOpacityLabel}: {opacity}%</span>
                   <input
                     type="range"
@@ -2281,7 +2283,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                     max={100}
                     value={opacity}
                     onChange={(e) => setOpacity(Number(e.target.value))}
-                    className="w-44 accent-[#275A2B]"
+                    className="w-44 accent-[#356B2B]"
                   />
                 </div>
               </div>
