@@ -187,10 +187,31 @@ def check_and_sync_live_weather(zone_id: str, lat: float, lon: float) -> dict[st
             "records": records,
         }
 
-    fresh = fetch_live_weather_bridge(lat, lon, past_days=3, forecast_days=14)
-    fresh["sync_action"] = "delta_updated"
-    fresh["latency_ms"] = round((time.perf_counter() - t0) * 1000, 1)
-    return fresh
+    try:
+        fresh = fetch_live_weather_bridge(lat, lon, past_days=3, forecast_days=14)
+        fresh["sync_action"] = "delta_updated"
+        fresh["latency_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+        return fresh
+    except Exception:
+        if rows:
+            records = [_db_row_to_dict(r) for r in rows]
+            return {
+                "source": "SQLite DB Verified (14d Forecast cached fallback)",
+                "status": "ok",
+                "sync_action": "db_fallback_weather_unreachable",
+                "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+                "record_count": len(records),
+                "frost_alert_days": sum(1 for r in records if r["frost_risk_le_4C"]),
+                "heat_alert_days": sum(1 for r in records if r["heat_stress_ge_35C"]),
+                "storm_gust_days": sum(
+                    1
+                    for r in records
+                    if (r.get("wind_gusts_kmh") or 0.0) >= 45.0 or (r.get("weather_code") or 0) in (95, 96, 99)
+                ),
+                "forecast_rain_total_mm": round(sum(r["rainfall_mm"] for r in records), 2),
+                "records": records,
+            }
+        raise
 
 
 def check_and_sync_dem(zone_id: str, bbox: list[float]) -> dict[str, Any]:

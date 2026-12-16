@@ -133,9 +133,9 @@ function getSegmentColor(fillRatio: number, segIdx: number, totalSegs: number): 
 }
 
 const CARD_SURFACE =
-  'rounded-2xl bg-white border border-neutral-200/90 shadow-xs';
+  'rounded-2xl bg-white/82 backdrop-blur-xl border border-white/60 shadow-[0_8px_30px_rgba(10,18,10,0.18),inset_0_1px_0_rgba(255,255,255,0.85)]';
 const SUBCARD_SURFACE =
-  'rounded-xl bg-neutral-50/80 border border-neutral-200/80';
+  'rounded-xl bg-white/55 backdrop-blur-sm border border-neutral-900/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]';
 
 export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
   cities,
