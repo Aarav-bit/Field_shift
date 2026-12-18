@@ -12,6 +12,29 @@ from config.settings import PROJECT_ROOT
 ARTIFACTS_DIR = PROJECT_ROOT / "artifacts"
 
 
+VALID_PRIORITIES = ("save_water", "soil_n2", "pest_break", "cash_income")
+
+
+def _normalize_priorities(
+    priority: str | None = None,
+    priorities: list[str] | str | None = None,
+) -> list[str]:
+    """Return deduplicated valid priority keys preserving order."""
+    raw: list[str] = []
+    if isinstance(priorities, str):
+        raw.extend(p.strip() for p in priorities.split(",") if p.strip())
+    elif isinstance(priorities, (list, tuple)):
+        raw.extend(str(p).strip() for p in priorities if str(p).strip())
+    if priority and priority.strip():
+        raw.append(priority.strip())
+
+    seen: list[str] = []
+    for item in raw:
+        if item in VALID_PRIORITIES and item not in seen:
+            seen.append(item)
+    return seen
+
+
 def select_research_priority(
     prediction_res: dict[str, Any] | None,
     soilgrids: dict[str, Any] | None,
@@ -69,28 +92,42 @@ class RotationEngine:
     @staticmethod
     def _agronomic_traits(crop_name: str) -> dict[str, Any]:
         name = crop_name.lower()
-        n2_score = 5 if any(k in name for k in ["pulses", "moong", "chana", "fodder"]) else 2
-        pest_score = 5 if len(crop_name.split("/")) >= 3 else (3 if len(crop_name.split("/")) == 2 else 1)
-        cash_score = 5 if any(k in name for k in ["vegetables", "potato", "mentha", "basmati", "sugarcane"]) else 3
+        if any(k in name for k in ["pulses", "moong", "chana"]):
+            n2_score = 5.0
+        elif "fodder" in name:
+            n2_score = 3.6
+        else:
+            n2_score = 1.4
+        pest_score = 5.0 if len(crop_name.split("/")) >= 3 else (3.0 if len(crop_name.split("/")) == 2 else 1.0)
+        if any(k in name for k in ["vegetables", "potato", "mentha", "basmati", "sugarcane", "cane"]):
+            cash_score = 5.0
+        elif "fodder" in name and not any(k in name for k in ["wheat", "mustard", "potato"]):
+            cash_score = 2.4
+        else:
+            cash_score = 3.0
         return {
             "n2_restoration_score": n2_score,
             "pest_break_score": pest_score,
             "cash_potential_score": cash_score,
-            "fixes_nitrogen": n2_score >= 4,
-            "breaks_monoculture_pests": pest_score >= 4,
+            "fixes_nitrogen": n2_score >= 4.0,
+            "breaks_monoculture_pests": pest_score >= 4.0,
         }
 
     def recommend(
         self,
         agent2_output: dict[str, Any],
-        priority: str = "save_water",
+        priority: str | None = None,
         soilgrids: dict[str, Any] | None = None,
+        priorities: list[str] | str | None = None,
     ) -> dict[str, Any]:
         district = agent2_output.get("district", "Meerut")
         current_crop = agent2_output.get("current_crop", "Sugarcane / Wheat")
         stress_driver = (agent2_output.get("stress_diagnosis") or {}).get(
             "predicted_driver", "Normal Seasonal Growth"
         )
+        explicit_multi = _normalize_priorities(None, priorities)
+        active_priorities = explicit_multi or _normalize_priorities(priority, None) or ["save_water"]
+        primary_priority = active_priorities[0]
 
         # Normalize external soilgrids dict if full ISRIC object passed
         surf_soil = (soilgrids or {}).get("surface_0_5cm") if soilgrids and "surface_0_5cm" in soilgrids else soilgrids
@@ -111,21 +148,41 @@ class RotationEngine:
         for r in candidates:
             traits = self._agronomic_traits(r["dominant_crop_system"])
             in_district = district in r["districts"]
-            water_score = max(1.0, min(5.0, (2.0 - r["avg_et_demand"]) * 4.5))
+            water_score = max(
+                1.0,
+                min(5.0, 1.0 + 4.0 * max(0.0, min(1.0, (1.80 - r["avg_et_demand"]) / 0.75)) - r["avg_cwsi"] * 0.25),
+            )
+            dim_scores = {
+                "save_water": water_score,
+                "soil_n2": float(traits["n2_restoration_score"]),
+                "pest_break": float(traits["pest_break_score"]),
+                "cash_income": float(traits["cash_potential_score"]),
+            }
 
-            if priority == "save_water":
-                rank_val = water_score * 3.0 + (0.6 if in_district else 0.0) - r["avg_cwsi"]
-            elif priority == "soil_n2":
-                rank_val = traits["n2_restoration_score"] * 2.5 + water_score + (0.5 if in_district else 0.0)
-            elif priority == "pest_break":
-                rank_val = traits["pest_break_score"] * 2.5 + (r["healthy_days_pct"] / 15.0)
-            else:  # cash_income
-                rank_val = traits["cash_potential_score"] * 2.5 + (r["healthy_days_pct"] / 15.0) + water_score * 0.5
+            if len(active_priorities) == 1:
+                p0 = active_priorities[0]
+                if p0 == "save_water":
+                    rank_val = water_score * 3.0 + (0.6 if in_district else 0.0) - r["avg_cwsi"]
+                elif p0 == "soil_n2":
+                    rank_val = traits["n2_restoration_score"] * 2.5 + water_score + (0.5 if in_district else 0.0)
+                elif p0 == "pest_break":
+                    rank_val = traits["pest_break_score"] * 2.5 + (r["healthy_days_pct"] / 15.0)
+                else:  # cash_income
+                    rank_val = traits["cash_potential_score"] * 2.5 + (r["healthy_days_pct"] / 15.0) + water_score * 0.5
+            else:
+                # True multi-objective score across all farmer-selected goals (order-independent)
+                avg_obj = sum(dim_scores[p] for p in active_priorities) / len(active_priorities)
+                bonus_fit = sum(1 for p in active_priorities if dim_scores[p] >= 3.5)
+                rank_val = (
+                    avg_obj * 2.8
+                    + bonus_fit * 0.8
+                    + (r["healthy_days_pct"] / 25.0)
+                    + (0.35 if in_district else 0.0)
+                )
 
             scored.append((rank_val, r, traits, in_district, round(water_score, 1)))
 
         scored.sort(key=lambda x: x[0], reverse=True)
-        top_3_alts = scored[:3]
 
         is_thirsty = base["avg_et_demand"] > self.zone_avg_et
         is_stressed = stress_driver not in ["None (Optimal Agro-Environment)", "Normal Seasonal Growth"]
@@ -176,7 +233,7 @@ class RotationEngine:
             }
         ]
 
-        for idx, (_, alt, traits, in_dist, _w) in enumerate(top_3_alts, start=2):
+        for idx, (_, alt, traits, in_dist, _w) in enumerate(scored, start=2):
             et_savings_pct = round(
                 ((base["avg_et_demand"] - alt["avg_et_demand"]) / max(0.01, base["avg_et_demand"])) * 100.0, 1
             )
@@ -190,12 +247,17 @@ class RotationEngine:
                 if in_dist
                 else f"Proven across {alt['districts_count']} Zone-1 district(s)"
             )
+            prio_label = (
+                f"'{primary_priority}' priority"
+                if len(active_priorities) == 1
+                else f"combined goals ({', '.join(active_priorities)})"
+            )
             strategies.append(
                 {
                     "rank": idx,
                     "role": "Suggested Alternative",
                     "crop_rotation": alt["dominant_crop_system"],
-                    "why_suggested": f"Matches '{priority}' priority ({local_proof}).",
+                    "why_suggested": f"Matches {prio_label} ({local_proof}).",
                     "et_savings_pct": et_savings_pct,
                     "evidence": {
                         "avg_et_water_demand": alt["avg_et_demand"],
@@ -205,7 +267,7 @@ class RotationEngine:
                     },
                     "tradeoffs": {
                         "water": water_text,
-                        "nitrogen_n2": "Pulses naturally restore soil nitrogen" if traits["fixes_nitrogen"] else "Standard nitrogen requirement",
+                        "nitrogen_n2": "Pulses naturally restore soil nitrogen" if traits["fixes_nitrogen"] else ("Fodder crop adds moderate organic residue" if traits["n2_restoration_score"] >= 3.0 else "Standard nitrogen requirement"),
                         "pest_cycle": "3-crop rotation interrupts pest/disease cycles" if traits["breaks_monoculture_pests"] else "Moderate pest break",
                         "cash_income": "High-value cash/vegetable component" if traits["cash_potential_score"] >= 4 else "Reliable grain/oilseed market",
                     },
@@ -218,8 +280,10 @@ class RotationEngine:
                 "plain_english_summary": verdict_msg,
                 "soilgrids_note": soil_note,
             },
-            "priority_used": priority,
-            "ranked_4_rotations": strategies,
+            "priority_used": primary_priority,
+            "priorities_used": active_priorities,
+            "ranked_4_rotations": strategies[:4],
+            "all_rotations": strategies,
             "data_gaps_and_local_review": [
                 "NASA POWER (~50km) and SoilGrids (250m) capture regional clusters, not exact borewell depth.",
                 "Sentinel-2 (10m) maps within-field stress corners, delayed only under heavy cloud cover.",
@@ -241,12 +305,20 @@ class Agent3RotationAdvisor:
         soilgrids_res: dict[str, Any] | None,
         prediction_res: dict[str, Any] | None,
         priority: str | None = None,
+        priorities: list[str] | str | None = None,
     ) -> dict[str, Any]:
         t0 = time.perf_counter()
-        if priority and priority in ("save_water", "soil_n2", "pest_break", "cash_income"):
-            chosen_prio, prio_reason = priority, f"Explicit priority '{priority}' requested."
+        normalized_list = _normalize_priorities(priority, priorities)
+        if normalized_list:
+            chosen_prio = normalized_list[0]
+            prio_reason = (
+                f"Explicit priority '{chosen_prio}' requested."
+                if len(normalized_list) == 1
+                else f"Multi-objective priorities requested: {', '.join(normalized_list)}."
+            )
         else:
             chosen_prio, prio_reason = select_research_priority(prediction_res, soilgrids_res)
+            normalized_list = [chosen_prio]
 
         agent2_input = prediction_res or {
             "district": parcel.get("city") or parcel.get("district", "Meerut"),
@@ -254,7 +326,12 @@ class Agent3RotationAdvisor:
             "stress_diagnosis": {"predicted_driver": "Normal Seasonal Growth"},
             "alerts_and_flags": {},
         }
-        res = self.engine.recommend(agent2_input, priority=chosen_prio, soilgrids=soilgrids_res)
+        res = self.engine.recommend(
+            agent2_input,
+            priority=chosen_prio,
+            soilgrids=soilgrids_res,
+            priorities=normalized_list,
+        )
         res["agent"] = "AI Agent 3 — Empirical RotationEngine"
         res["status"] = "ok"
         res["latency_ms"] = round((time.perf_counter() - t0) * 1000, 1)

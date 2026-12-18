@@ -31,6 +31,7 @@ import {
   CitySummary,
   DemTerrainOutput,
   MainAgentOutput,
+  RankedRotationStrategy,
   SoilGridsOutput,
   TelemetryRecord,
   WorkflowRunRecord,
@@ -91,23 +92,39 @@ const CORNER_KEY_MAP: Record<Exclude<CornerId, 'FIELD'>, string> = {
   SE: 'South-East',
 };
 
+function lerpRgb(c1: [number, number, number], c2: [number, number, number], t: number): [number, number, number] {
+  const k = Math.max(0, Math.min(1, t));
+  return [
+    Math.round(c1[0] + (c2[0] - c1[0]) * k),
+    Math.round(c1[1] + (c2[1] - c1[1]) * k),
+    Math.round(c1[2] + (c2[2] - c1[2]) * k),
+  ];
+}
+
 function colorScale(val: number, min: number, max: number, mode: LayerMode): [number, number, number] {
   const t = Math.max(0, Math.min(1, (val - min) / (max - min || 1)));
   if (mode === 'ndwi') {
-    return [Math.round(184 - 126 * t), Math.round(125 + 9 * t), Math.round(68 + 100 * t)];
+    // Dry Amber-Orange -> Neutral Aqua -> Deep Water Blue
+    if (t < 0.45) return lerpRgb([217, 119, 6], [250, 204, 21], t / 0.45);
+    if (t < 0.65) return lerpRgb([250, 204, 21], [56, 189, 248], (t - 0.45) / 0.2);
+    return lerpRgb([56, 189, 248], [29, 78, 216], (t - 0.65) / 0.35);
   }
   if (mode === 'bsi') {
-    return [Math.round(45 + 156 * t), Math.round(105 + 33 * t), Math.round(52 - 4 * t)];
+    // Green Vegetation -> Golden Transition -> Vivid Burnt Orange/Red Bare Soil
+    if (t < 0.45) return lerpRgb([21, 128, 61], [163, 230, 53], t / 0.45);
+    if (t < 0.7) return lerpRgb([163, 230, 53], [250, 204, 21], (t - 0.45) / 0.25);
+    return lerpRgb([250, 204, 21], [234, 88, 12], (t - 0.7) / 0.3);
   }
   if (mode === 'dem') {
-    return [Math.round(46 + 152 * t), Math.round(92 + 92 * t), Math.round(145 - 65 * t)];
+    // Low Depression (Cobalt Blue) -> Level Mid (Emerald Teal) -> High Ridge (Gold/Red-Orange)
+    if (t < 0.4) return lerpRgb([37, 99, 235], [16, 185, 129], t / 0.4);
+    if (t < 0.75) return lerpRgb([16, 185, 129], [250, 204, 21], (t - 0.4) / 0.35);
+    return lerpRgb([250, 204, 21], [239, 68, 68], (t - 0.75) / 0.25);
   }
-  if (t < 0.5) {
-    const k = t * 2;
-    return [Math.round(185 + 19 * k), Math.round(75 + 103 * k), Math.round(58 + 8 * k)];
-  }
-  const k = (t - 0.5) * 2;
-  return [Math.round(204 - 151 * k), Math.round(178 - 50 * k), Math.round(66 + 3 * k)];
+  // NDVI: Vivid Crimson Red (<35%) -> Golden Amber (35-55%) -> Deep Emerald Green (>55%)
+  if (t < 0.45) return lerpRgb([220, 38, 38], [245, 158, 11], t / 0.45);
+  if (t < 0.68) return lerpRgb([245, 158, 11], [132, 204, 22], (t - 0.45) / 0.23);
+  return lerpRgb([132, 204, 22], [22, 163, 74], (t - 0.68) / 0.32);
 }
 
 function classifyPixel(mode: LayerMode, val: number, d: FarmerCopy['dashboard']): string {
@@ -172,6 +189,25 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
 }) => {
   const [selectedCity, setSelectedCity] = useState<string>('Meerut');
   const [priority, setPriority] = useState<BackendPriority | 'auto'>(preferredPriority);
+  const [selectedGoals, setSelectedGoals] = useState<BackendPriority[]>(() =>
+    preferredPriority === 'auto' ? [] : [preferredPriority]
+  );
+  const toggleGoal = (key: BackendPriority | 'auto') => {
+    if (key === 'auto') {
+      setSelectedGoals([]);
+      setPriority('auto');
+      return;
+    }
+    setSelectedGoals((prev) => {
+      const toggled = prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key];
+      // Canonical order so click order NEVER changes rankings or API payload
+      const next = PRIORITY_KEYS.filter(
+        (k): k is BackendPriority => k !== 'auto' && toggled.includes(k)
+      );
+      setPriority(next[0] ?? 'auto');
+      return next;
+    });
+  };
   const [drawer, setDrawer] = useState<ModalDrawer>('none');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<DashboardTab>('today');
@@ -216,9 +252,9 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
     });
   };
 
-  // Spatial map states (lower default opacity so the underlying farmland remains clearly visible)
+  // Spatial map states (high-contrast gradient default so layers read clearly over terrain)
   const [layerMode, setLayerMode] = useState<LayerMode>('ndvi');
-  const [opacity, setOpacity] = useState<number>(42);
+  const [opacity, setOpacity] = useState<number>(72);
   const [zoomLevel, setZoomLevel] = useState<number>(1);
   const [showHealthyZones, setShowHealthyZones] = useState<boolean>(false);
 
@@ -262,6 +298,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
 
   useEffect(() => {
     setPriority(preferredPriority);
+    setSelectedGoals(preferredPriority === 'auto' ? [] : [preferredPriority]);
   }, [preferredPriority]);
 
   const [telemetry, setTelemetry] = useState<TelemetryRecord[]>([]);
@@ -424,16 +461,49 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
   useEffect(() => {
     if (!backendOnline || !selectedZoneId) return;
     const reqZone = selectedZoneId;
-    const apiPrio = priority === 'auto' ? null : priority;
+    let active = true;
+    const apiPrio = selectedGoals[0] ?? (priority === 'auto' ? null : priority);
+    const multiPrios = selectedGoals.length > 0 ? selectedGoals : null;
+
     void fieldshiftApi
-      .getZoneRotations(reqZone, apiPrio)
-      .then((res) => {
-        if (activeZoneLoadRef.current === reqZone) {
-          setRotations(res);
+      .getZoneRotations(reqZone, apiPrio, multiPrios)
+      .then(async (res) => {
+        if (!active || activeZoneLoadRef.current !== reqZone) return;
+        // Fallback if backend process hasn't restarted yet (no priorities_used echoed back)
+        if (!res.priorities_used && selectedGoals.length > 1) {
+          const extra = await Promise.allSettled(
+            selectedGoals.slice(1).map((g) => fieldshiftApi.getZoneRotations(reqZone, g))
+          );
+          if (!active || activeZoneLoadRef.current !== reqZone) return;
+          const byName = new Map<string, RankedRotationStrategy>();
+          for (const item of res.all_rotations ?? res.ranked_4_rotations) {
+            byName.set(item.crop_rotation, item);
+          }
+          for (const r of extra) {
+            if (r.status === 'fulfilled') {
+              for (const item of r.value.all_rotations ?? r.value.ranked_4_rotations) {
+                if (!byName.has(item.crop_rotation)) {
+                  byName.set(item.crop_rotation, item);
+                }
+              }
+            }
+          }
+          const merged = Array.from(byName.values());
+          setRotations({
+            ...res,
+            ranked_4_rotations: merged.slice(0, 4),
+            all_rotations: merged,
+          });
+          return;
         }
+        setRotations(res);
       })
       .catch(() => {});
-  }, [priority, backendOnline, selectedZoneId]);
+
+    return () => {
+      active = false;
+    };
+  }, [priority, selectedGoals, backendOnline, selectedZoneId]);
 
   useEffect(() => {
     return () => {
@@ -567,9 +637,26 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
     }
   };
 
-  // Raster config + canvas painting
+  // Raster config + canvas painting (adaptive DEM range + vivid multi-stop gradients)
   const layerConfig = useMemo(() => {
     if (!heatmap) return null;
+    const demGrid = heatmap.elevation?.elevation_grid;
+    let demMin = heatmap.elevation?.min_elevation_m ?? 200;
+    let demMax = heatmap.elevation?.max_elevation_m ?? 230;
+    if (demGrid && demGrid.length > 0) {
+      const vals: number[] = [];
+      for (const row of demGrid) {
+        for (const v of row) {
+          if (v !== null && v !== undefined && !Number.isNaN(v)) vals.push(v);
+        }
+      }
+      if (vals.length > 0) {
+        const minV = Math.min(...vals);
+        const maxV = Math.max(...vals);
+        demMin = minV;
+        demMax = maxV - minV < 1.5 ? minV + 1.5 : maxV;
+      }
+    }
     const configs: Record<
       Exclude<LayerMode, 's2rgb' | 'photo'>,
       {
@@ -583,30 +670,30 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
       ndvi: {
         label: d.cropHealthLayer,
         matrix: heatmap.grids?.ndvi,
-        min: 0.0,
-        max: 0.85,
-        gradient: 'linear-gradient(180deg, #4AB848, #D2A634, #C84534)',
+        min: 0.1,
+        max: 0.78,
+        gradient: 'linear-gradient(90deg, #DC2626, #F59E0B, #84CC16, #16A34A)',
       },
       bsi: {
         label: d.bareSoilLayer,
         matrix: heatmap.grids?.bsi,
-        min: -0.3,
-        max: 0.35,
-        gradient: 'linear-gradient(180deg, #C98A30, #8E8736, #2D6934)',
+        min: -0.25,
+        max: 0.25,
+        gradient: 'linear-gradient(90deg, #15803D, #A3E635, #FACC15, #EA580C)',
       },
       ndwi: {
         label: d.wetnessLayer,
         matrix: heatmap.grids?.ndwi,
-        min: -0.4,
-        max: 0.4,
-        gradient: 'linear-gradient(180deg, #3A86A8, #6C988C, #B87D44)',
+        min: -0.25,
+        max: 0.3,
+        gradient: 'linear-gradient(90deg, #D97706, #FACC15, #38BDF8, #1D4ED8)',
       },
       dem: {
         label: d.demSlopeLayer,
-        matrix: heatmap.elevation?.elevation_grid,
-        min: heatmap.elevation?.min_elevation_m ?? 200,
-        max: heatmap.elevation?.max_elevation_m ?? 230,
-        gradient: 'linear-gradient(180deg, #E6DC5A, #829B7D, #1E5AA0)',
+        matrix: demGrid,
+        min: demMin,
+        max: demMax,
+        gradient: 'linear-gradient(90deg, #2563EB, #10B981, #FACC15, #EF4444)',
       },
     };
     return configs;
@@ -655,7 +742,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
           imgData.data[idx] = cr;
           imgData.data[idx + 1] = cg;
           imgData.data[idx + 2] = cb;
-          imgData.data[idx + 3] = 228;
+          imgData.data[idx + 3] = 244;
         }
       }
     }
@@ -775,55 +862,95 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
       ? Math.round(heatmap.summary.cloud_cover_pct)
       : null;
 
-  const rankedCrops = rotations?.ranked_4_rotations ?? [];
-  const activeGoal = priority === 'auto' ? (rotations?.priority_used ?? 'auto') : priority;
+  const allCandidateRotations = rotations?.all_rotations ?? rotations?.ranked_4_rotations ?? [];
+  const effectiveGoals: BackendPriority[] =
+    selectedGoals.length > 0
+      ? selectedGoals
+      : rotations?.priority_used
+        ? [rotations.priority_used]
+        : priority !== 'auto'
+          ? [priority]
+          : [];
+  const activeGoal = effectiveGoals[0] ?? 'auto';
 
-  // Rank crop plans strictly by the selected goal (never mismatching goal vs sort order)
+  const backendMatchesSelectedGoals =
+    Boolean(rotations?.priorities_used?.length) &&
+    effectiveGoals.length > 0 &&
+    rotations!.priorities_used!.length === effectiveGoals.length &&
+    effectiveGoals.every((g) => rotations!.priorities_used!.includes(g));
+
+  // Rank crop plans strictly across all selected goals (uses full backend scorecard ranking when active,
+  // and deterministic normalized multi-objective scoring across merged candidates otherwise)
   const rankedByGoal = useMemo(() => {
+    if (backendMatchesSelectedGoals) {
+      return allCandidateRotations;
+    }
+
     const scoreText = (val: string | undefined, highWords: RegExp, medWords: RegExp) => {
       const s = val ?? '';
-      if (highWords.test(s)) return 3;
-      if (medWords.test(s)) return 2;
-      return 1;
+      if (highWords.test(s)) return 5;
+      if (medWords.test(s)) return 3.2;
+      return 1.4;
     };
-    return [...rankedCrops].sort((a, b) => {
-      if (activeGoal === 'save_water') {
-        const diff = (b.et_savings_pct ?? 0) - (a.et_savings_pct ?? 0);
-        if (Math.abs(diff) > 0.01) return diff;
-        return a.evidence.avg_et_water_demand - b.evidence.avg_et_water_demand;
+    const goalScore = (item: RankedRotationStrategy, goal: BackendPriority): number => {
+      if (goal === 'save_water') {
+        const et = item.evidence.avg_et_water_demand;
+        return Math.max(1.0, Math.min(5.0, 1.0 + 4.0 * Math.max(0, Math.min(1, (1.8 - et) / 0.75))));
       }
-      if (activeGoal === 'soil_n2') {
-        const diff =
-          scoreText(b.tradeoffs.nitrogen_n2, /high|strong|fix|build|add|\+/i, /mod|bal|steady/i) -
-          scoreText(a.tradeoffs.nitrogen_n2, /high|strong|fix|build|add|\+/i, /mod|bal|steady/i);
-        if (diff !== 0) return diff;
-      } else if (activeGoal === 'pest_break') {
-        const diff =
-          scoreText(b.tradeoffs.pest_cycle, /strong|high|break|low risk|good/i, /mod|fair/i) -
-          scoreText(a.tradeoffs.pest_cycle, /strong|high|break|low risk|good/i, /mod|fair/i);
-        if (diff !== 0) return diff;
-      } else if (activeGoal === 'cash_income') {
-        const diff =
-          scoreText(b.tradeoffs.cash_income, /high|strong|better|premium/i, /mod|stable|steady|good/i) -
-          scoreText(a.tradeoffs.cash_income, /high|strong|better|premium/i, /mod|stable|steady|good/i);
-        if (diff !== 0) return diff;
+      if (goal === 'soil_n2') {
+        return scoreText(item.tradeoffs.nitrogen_n2, /restore|legume|fix|\+/i, /fodder|organic residue|mod|bal/i);
+      }
+      if (goal === 'pest_break') {
+        return scoreText(item.tradeoffs.pest_cycle, /3-crop|interrupt|diversif/i, /mod|fair/i);
+      }
+      return scoreText(item.tradeoffs.cash_income, /high-value|cash|vegetable|strong/i, /reliable|grain|oilseed|stable/i);
+    };
+
+    const goalsToRank = effectiveGoals;
+    return [...allCandidateRotations].sort((a, b) => {
+      // Keep Current Baseline last when multi-goal alternatives exist
+      if (goalsToRank.length >= 1) {
+        const aIsBase = a.crop_rotation === selectedZone?.current_rotation;
+        const bIsBase = b.crop_rotation === selectedZone?.current_rotation;
+        if (aIsBase !== bIsBase) return aIsBase ? 1 : -1;
+      }
+
+      if (goalsToRank.length === 1) {
+        const g0 = goalsToRank[0];
+        if (g0 === 'save_water') {
+          const diff = a.evidence.avg_et_water_demand - b.evidence.avg_et_water_demand;
+          if (Math.abs(diff) > 0.005) return diff;
+        } else {
+          const diff = goalScore(b, g0) - goalScore(a, g0);
+          if (Math.abs(diff) > 0.05) return diff;
+        }
+      } else if (goalsToRank.length > 1) {
+        const avgA = goalsToRank.reduce((acc, g) => acc + goalScore(a, g), 0) / goalsToRank.length;
+        const avgB = goalsToRank.reduce((acc, g) => acc + goalScore(b, g), 0) / goalsToRank.length;
+        const fitA = goalsToRank.filter((g) => goalScore(a, g) >= 3.5).length;
+        const fitB = goalsToRank.filter((g) => goalScore(b, g) >= 3.5).length;
+        const totalA = avgA * 2.8 + fitA * 0.8 + a.evidence.healthy_days_pct / 25.0;
+        const totalB = avgB * 2.8 + fitB * 0.8 + b.evidence.healthy_days_pct / 25.0;
+        if (Math.abs(totalB - totalA) > 0.02) return totalB - totalA;
       }
       const healthDiff = b.evidence.healthy_days_pct - a.evidence.healthy_days_pct;
       if (Math.abs(healthDiff) > 0.01) return healthDiff;
-      return a.rank - b.rank;
+      return a.crop_rotation.localeCompare(b.crop_rotation);
     });
-  }, [rankedCrops, activeGoal]);
+  }, [allCandidateRotations, effectiveGoals, backendMatchesSelectedGoals, selectedZone?.current_rotation]);
 
   const goalRankLabel =
-    activeGoal === 'save_water'
-      ? lang === 'hi' ? 'पानी बचत के आधार पर' : 'Water saved'
-      : activeGoal === 'soil_n2'
-        ? lang === 'hi' ? 'मिट्टी पोषण (N₂)' : 'Soil N₂ benefit'
-        : activeGoal === 'pest_break'
-          ? lang === 'hi' ? 'कीट रोकथाम लाभ' : 'Pest-break benefit'
-          : activeGoal === 'cash_income'
-            ? lang === 'hi' ? 'आमदनी संभावना' : 'Income signal'
-            : lang === 'hi' ? 'स्वस्थ दिन %' : 'Healthy days %';
+    effectiveGoals.length > 1
+      ? effectiveGoals.map((g) => localizePriorityName(g, lang)).join(' + ')
+      : activeGoal === 'save_water'
+        ? lang === 'hi' ? 'पानी बचत के आधार पर' : 'Water saved'
+        : activeGoal === 'soil_n2'
+          ? lang === 'hi' ? 'मिट्टी पोषण (N₂)' : 'Soil N₂ benefit'
+          : activeGoal === 'pest_break'
+            ? lang === 'hi' ? 'कीट रोकथाम लाभ' : 'Pest-break benefit'
+            : activeGoal === 'cash_income'
+              ? lang === 'hi' ? 'आमदनी संभावना' : 'Income signal'
+              : lang === 'hi' ? 'स्वस्थ दिन %' : 'Healthy days %';
 
   const bestSwitch =
     rankedByGoal.find((item) => item.crop_rotation !== selectedZone?.current_rotation) ??
@@ -1189,8 +1316,8 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
   };
 
   const currentPlanItem =
-    rankedCrops.find((r) => r.crop_rotation === selectedZone?.current_rotation) ??
-    rankedCrops[rankedCrops.length - 1] ??
+    allCandidateRotations.find((r) => r.crop_rotation === selectedZone?.current_rotation) ??
+    allCandidateRotations[allCandidateRotations.length - 1] ??
     null;
 
   // Single dominant "Today's Action" decision — Action / Why / Recheck + freshness-adjusted confidence
@@ -2430,6 +2557,17 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                             );
                           })}
                         </svg>
+                        {soilChart.forecastDividerX !== null && (
+                          <p className={`text-xs mt-1 leading-snug ${textMuted}`}>
+                            {forecastRain5d <= 0.1
+                              ? lang === 'hi'
+                                ? 'पूर्वानुमान → का मतलब: पिछली वास्तविक बारिश के बाद आने वाले 5 दिन (जैसे 17–20 दिसं) में 0.0 मिमी बारिश (शुष्क मौसम) अनुमानित है।'
+                                : 'Forecast → means expected rain over the next 5 days after the last observed reading (0.0 mm = dry weather ahead).'
+                              : lang === 'hi'
+                                ? `पूर्वानुमान → का मतलब: आने वाले 5 दिन में कुल ${forecastRain5d.toFixed(1)} ${unitMm} बारिश अनुमानित है।`
+                                : `Forecast → marks the next 5 days of weather forecast (${forecastRain5d.toFixed(1)} ${unitMm} expected rain).`}
+                          </p>
+                        )}
                       </div>
                     </div>
                   ) : (
@@ -2571,20 +2709,52 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                       </button>
                     </div>
 
-                    {/* Goal Picker */}
-                    <div className="flex flex-wrap gap-1.5">
-                      {PRIORITY_KEYS.map((key) => (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => setPriority(key)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-                            priority === key ? btnPrimary : btnSecondary
-                          }`}
-                        >
-                          {localizePriorityName(key, lang)}
-                        </button>
-                      ))}
+                    {/* Single or Multi-Objective Goal Picker */}
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className={`text-xs font-medium ${textMuted}`}>
+                          {lang === 'hi'
+                            ? '1 या एक से अधिक जरूरतें एक साथ चुनें (जैसे पानी + मिट्टी + कीट):'
+                            : 'Select 1 or multiple goals together (e.g., Water + Soil + Pests):'}
+                        </span>
+                        {selectedGoals.length > 1 && (
+                          <span className={`text-xs font-semibold ${sunlight ? 'text-[#1E561C]' : 'text-emerald-300'}`}>
+                            {lang === 'hi'
+                              ? `${selectedGoals.length} संयुक्त लक्ष्य सक्रिय`
+                              : `${selectedGoals.length} combined goals active`}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {PRIORITY_KEYS.map((key) => {
+                          const isActive =
+                            key === 'auto'
+                              ? selectedGoals.length === 0
+                              : selectedGoals.includes(key);
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              aria-pressed={isActive}
+                              onClick={() => toggleGoal(key)}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
+                                isActive ? btnPrimary : btnSecondary
+                              }`}
+                            >
+                              {key !== 'auto' && (
+                                <span
+                                  className={`w-3.5 h-3.5 rounded border inline-flex items-center justify-center text-[10px] leading-none ${
+                                    isActive ? 'border-white bg-white/20 text-white' : 'border-current opacity-60'
+                                  }`}
+                                >
+                                  {isActive ? '✓' : '+'}
+                                </span>
+                              )}
+                              <span>{localizePriorityName(key, lang)}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
 
                     {/* Current vs Recommended hairline split */}
@@ -2602,6 +2772,13 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                         <div className={`text-base font-bold mt-0.5 ${textPrimary}`}>
                           {bestCropLabel ?? currentCropLabel}
                         </div>
+                        {effectiveGoals.length > 1 && (
+                          <div className={`text-xs font-medium mt-1 ${textSecondary}`}>
+                            {lang === 'hi'
+                              ? `संयुक्त लक्ष्य मिलान: ${goalRankLabel}`
+                              : `Combined goals: ${goalRankLabel}`}
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -2858,8 +3035,8 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                       <span>{lang === 'hi' ? 'ओवरले अपारदर्शिता' : 'Overlay opacity'}: {opacity}%</span>
                       <input
                         type="range"
-                        min={15}
-                        max={85}
+                        min={20}
+                        max={95}
                         value={opacity}
                         onChange={(e) => setOpacity(Number(e.target.value))}
                         className="w-24 accent-[#356B2B]"
@@ -3023,48 +3200,171 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                   </div>
                 </div>
 
-                {/* Layer-strict Legend + Live Readout (no drying claim on Plant Health!) */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                  <div className={`flex flex-wrap items-center gap-4 text-xs font-semibold ${textSecondary}`}>
-                    {layerMode === 'ndwi' ? (
-                      <>
-                        <span className="inline-flex items-center gap-1.5">
-                          <span className="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block" />
-                          {lang === 'hi' ? 'पर्याप्त नमी संकेत (>0.05)' : 'Moisture signal (>0.05)'}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block" />
-                          {lang === 'hi' ? 'संभावित सूखापन — जांचें (≤0.05)' : 'Possible drying — verify (≤0.05)'}
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="inline-flex items-center gap-1.5">
-                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
-                          {lang === 'hi' ? 'स्वस्थ हरियाली (≥50%)' : 'Healthy canopy (≥50%)'}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block" />
-                          {lang === 'hi' ? 'मध्यम (35–49%)' : 'Moderate (35–49%)'}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <span className="w-2.5 h-2.5 rounded-full bg-red-500 inline-block" />
-                          {satIsStale
-                            ? lang === 'hi' ? 'कम — पुष्टि करें (<35%)' : 'Low — verify (<35%)'
-                            : lang === 'hi' ? 'कम — जांचें (<35%)' : 'Critical (<35%)'}
-                        </span>
-                      </>
-                    )}
-                  </div>
-                  <div className={`text-xs font-semibold ${textPrimary}`}>
-                    {selectedCorner !== 'FIELD'
-                      ? (() => {
-                          const zObj = zoneActions.find((z) => z.corner === selectedCorner);
-                          return zObj ? `${zObj.label}: ${describeZoneForLayer(zObj, layerMode)}` : hoverText ?? d.hoverPrompt;
-                        })()
-                      : hoverText ?? d.hoverPrompt}
-                  </div>
-                </div>
+                {/* Layer-Specific Gradient Bar, Swatches & Plain Farmer Description */}
+                {(() => {
+                  const layerGuides: Record<
+                    LayerMode,
+                    {
+                      gradient: string | null;
+                      swatches: { color: string; label: string }[];
+                      description: string;
+                    }
+                  > = {
+                    ndvi: {
+                      gradient: 'linear-gradient(90deg, #DC2626 0%, #F59E0B 45%, #84CC16 70%, #16A34A 100%)',
+                      swatches: [
+                        {
+                          color: '#DC2626',
+                          label: lang === 'hi' ? 'लाल: कमज़ोर/सूखी फसल (<35%)' : 'Red: Weak/stressed (<35%)',
+                        },
+                        {
+                          color: '#F59E0B',
+                          label: lang === 'hi' ? 'पीला: मध्यम बढ़वार (35–49%)' : 'Yellow: Moderate (35–49%)',
+                        },
+                        {
+                          color: '#16A34A',
+                          label: lang === 'hi' ? 'गहरा हरा: स्वस्थ व घनी फसल (≥50%)' : 'Green: Healthy dense crop (≥50%)',
+                        },
+                      ],
+                      description:
+                        lang === 'hi'
+                          ? 'रंग मतलब (फसल हरियाली): हरा रंग घनी स्वस्थ फसल दिखाता है, पीला मध्यम बढ़वार और लाल रंग कमज़ोर हिस्सा बताता है — लाल हिस्से में जाकर पत्ते व पानी जांचें।'
+                          : 'Plant Health colors: Green shows thick healthy crop, yellow shows moderate growth, and red highlights weak/thin patches to inspect first.',
+                    },
+                    ndwi: {
+                      gradient: 'linear-gradient(90deg, #D97706 0%, #FACC15 45%, #38BDF8 70%, #1D4ED8 100%)',
+                      swatches: [
+                        {
+                          color: '#D97706',
+                          label: lang === 'hi' ? 'नारंगी: सूखापन / नमी कम' : 'Orange: Dry / low water',
+                        },
+                        {
+                          color: '#38BDF8',
+                          label: lang === 'hi' ? 'हल्का नीला: मध्यम नमी' : 'Sky blue: Moderate moisture',
+                        },
+                        {
+                          color: '#1D4ED8',
+                          label: lang === 'hi' ? 'गहरा नीला: भरपूर पानी/नमी' : 'Deep blue: High moisture',
+                        },
+                      ],
+                      description:
+                        lang === 'hi'
+                          ? 'रंग मतलब (खेत नमी): गहरा नीला यानी फसल व मिट्टी में अच्छी नमी है; पीला-नारंगी हिस्सा सूख रहा है और वहाँ जल्द सिंचाई की ज़रूरत हो सकती है।'
+                          : 'Field Water colors: Deep blue indicates strong moisture; amber-orange areas are drying out and may need irrigation sooner.',
+                    },
+                    bsi: {
+                      gradient: 'linear-gradient(90deg, #15803D 0%, #A3E635 45%, #FACC15 72%, #EA580C 100%)',
+                      swatches: [
+                        {
+                          color: '#15803D',
+                          label: lang === 'hi' ? 'हरा: फसल से ढकी जमीन' : 'Green: Covered by crop',
+                        },
+                        {
+                          color: '#FACC15',
+                          label: lang === 'hi' ? 'पीला: हल्की परत / विरल फसल' : 'Yellow: Sparse cover',
+                        },
+                        {
+                          color: '#EA580C',
+                          label: lang === 'hi' ? 'नारंगी/लाल: खुली खाली मिट्टी' : 'Orange: Bare / tilled soil',
+                        },
+                      ],
+                      description:
+                        lang === 'hi'
+                          ? 'रंग मतलब (खाली मिट्टी): नारंगी-लाल हिस्सा बिना फसल की खुली या जुती मिट्टी दिखाता है (यहाँ धूप से नमी जल्दी उड़ती है), हरा हिस्सा फसल से सुरक्षित ढका है।'
+                          : 'Bare Soil colors: Orange-red marks exposed/tilled soil prone to moisture loss and erosion; green marks crop-covered soil.',
+                    },
+                    dem: {
+                      gradient: 'linear-gradient(90deg, #2563EB 0%, #10B981 42%, #FACC15 75%, #EF4444 100%)',
+                      swatches: [
+                        {
+                          color: '#2563EB',
+                          label: lang === 'hi' ? 'नीला: निचली जमीन (पानी रुकने का जोखिम)' : 'Blue: Low dip (waterlogging risk)',
+                        },
+                        {
+                          color: '#10B981',
+                          label: lang === 'hi' ? 'हरा: समतल बीच का स्तर' : 'Green: Level middle elevation',
+                        },
+                        {
+                          color: '#EF4444',
+                          label: lang === 'hi' ? 'पीला/लाल: ऊँचा हिस्सा (तेज़ बहाव)' : 'Amber/Red: High ridge (fast runoff)',
+                        },
+                      ],
+                      description:
+                        lang === 'hi'
+                          ? 'रंग मतलब (जमीन ढलान व ऊँचाई): नीले निचले हिस्से में भारी बारिश पर पानी भर सकता है, हरा समतल है, और पीला/लाल ऊँचा हिस्सा है जहाँ से पानी नीचे बहता है।'
+                          : 'Elevation & Slope colors: Blue highlights low depressions where rainwater pools; green is level; yellow/red marks higher ground draining downward.',
+                    },
+                    s2rgb: {
+                      gradient: null,
+                      swatches: [
+                        {
+                          color: '#166534',
+                          label: lang === 'hi' ? 'गहरा हरा: घनी खड़ी फसल' : 'Dark green: Dense crop',
+                        },
+                        {
+                          color: '#A16207',
+                          label: lang === 'hi' ? 'भूरा/हल्का: खाली खेत या मेड़' : 'Brown/tan: Bare plot or track',
+                        },
+                      ],
+                      description:
+                        lang === 'hi'
+                          ? 'रंग मतलब (सैटेलाइट फोटो): यह उपग्रह से ली गई असली रंग की तस्वीर है — बिना किसी रंग ओवरले के वास्तविक खेत, रास्ते और हरियाली दिखती है।'
+                          : 'True Color Satellite: Unfiltered Sentinel-2 natural view showing actual plots, tracks, and vegetation with corner greenness badges.',
+                    },
+                    photo: {
+                      gradient: null,
+                      swatches: [
+                        {
+                          color: '#15803D',
+                          label: lang === 'hi' ? 'हरा: खेत के प्लॉट व पेड़' : 'Green: Field plots & trees',
+                        },
+                        {
+                          color: '#78716C',
+                          label: lang === 'hi' ? 'भूरा/सफेद: मकान, सड़क व खाली जमीन' : 'Grey/tan: Roads, homes & bare plots',
+                        },
+                      ],
+                      description:
+                        lang === 'hi'
+                          ? 'रंग मतलब (असली नक्शा): यह उच्च-रिज़ॉल्यूशन हवाई फोटो है जिससे आप अपने खेत की सीमा, नाली, पेड़ और चारों ज़ोन की स्थिति पहचान सकते हैं।'
+                          : 'Aerial Field View: High-resolution imagery showing landmarks, channels, and field boundaries alongside NW/NE/SW/SE zone statuses.',
+                    },
+                  };
+                  const guide = layerGuides[layerMode];
+                  return (
+                    <div className={`rounded-xl p-3 space-y-2 ${subRowBg}`}>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className={`flex flex-wrap items-center gap-3 text-xs font-semibold ${textPrimary}`}>
+                          {guide.swatches.map((sw) => (
+                            <span key={sw.label} className="inline-flex items-center gap-1.5">
+                              <span
+                                className="w-3 h-3 rounded-full border border-white/40 inline-block shrink-0"
+                                style={{ backgroundColor: sw.color }}
+                              />
+                              <span>{sw.label}</span>
+                            </span>
+                          ))}
+                        </div>
+                        <div className={`text-xs font-semibold ${sunlight ? 'text-[#1E561C]' : 'text-emerald-300'}`}>
+                          {selectedCorner !== 'FIELD'
+                            ? (() => {
+                                const zObj = zoneActions.find((z) => z.corner === selectedCorner);
+                                return zObj ? `${zObj.label}: ${describeZoneForLayer(zObj, layerMode)}` : hoverText ?? d.hoverPrompt;
+                              })()
+                            : hoverText ?? d.hoverPrompt}
+                        </div>
+                      </div>
+                      {guide.gradient && (
+                        <div
+                          className="h-2.5 w-full rounded-full border border-white/25"
+                          style={{ background: guide.gradient }}
+                        />
+                      )}
+                      <p className={`text-xs leading-relaxed font-medium ${textSecondary}`}>
+                        {guide.description}
+                      </p>
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* P1.6 EXCEPTION-FIRST RAIL + P1.5 COMPLETE INSPECTION WORKFLOW */}
@@ -3526,7 +3826,15 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                         </div>
                         <div className={`text-xs font-semibold ${stressMeta.colorClass}`}>
                           {stressMeta.text} · {confidenceLabel}
+                          {prediction.stress_diagnosis.confidence_pct != null
+                            ? ` (${Math.round(prediction.stress_diagnosis.confidence_pct)}% ML)`
+                            : ''}
                         </div>
+                        {prediction.stress_diagnosis.model_used && (
+                          <div className={`text-xs ${textMuted}`}>
+                            {lang === 'hi' ? 'ML मॉडल:' : 'ML Model:'} {prediction.stress_diagnosis.model_used}
+                          </div>
+                        )}
                         {freshnessText && (
                           <div className={`text-xs ${textMuted}`}>{freshnessText}</div>
                         )}
@@ -3582,29 +3890,37 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
               <div className="space-y-3.5">
                 <div>
                   <div className={`text-xs font-semibold mb-2 ${textSecondary}`}>
-                    {copy.lab.goalLabel}
+                    {copy.lab.goalLabel} ({lang === 'hi' ? 'एक या अधिक चुनें' : 'select 1 or more'})
                   </div>
                   <div className="flex flex-wrap gap-1.5">
-                    {PRIORITY_KEYS.map((key) => (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => setPriority(key)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-                          priority === key ? btnPrimary : btnSecondary
-                        }`}
-                      >
-                        {localizePriorityName(key, lang)}
-                      </button>
-                    ))}
+                    {PRIORITY_KEYS.map((key) => {
+                      const isActive =
+                        key === 'auto'
+                          ? selectedGoals.length === 0
+                          : selectedGoals.includes(key);
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          aria-pressed={isActive}
+                          onClick={() => toggleGoal(key)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 ${
+                            isActive ? btnPrimary : btnSecondary
+                          }`}
+                        >
+                          {key !== 'auto' && <span>{isActive ? '✓' : '+'}</span>}
+                          <span>{localizePriorityName(key, lang)}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
                 <div className="space-y-3">
                   <div className={`text-xs ${textMuted}`}>
                     {lang === 'hi'
-                      ? `आपके लक्ष्य (${localizePriorityName(activeGoal, lang)}) के अनुसार "${goalRankLabel}" पर क्रमबद्ध — कटाई के बाद अगले सीजन की योजना।`
-                      : `Next-season plans (after current harvest), ranked by your selected goal: ${goalRankLabel}. Confidence: ${confidenceLabel}${freshnessText ? ` (${freshnessText})` : ''}.`}
+                      ? `आपके लक्ष्य (${goalRankLabel}) के अनुसार क्रमबद्ध — कटाई के बाद अगले सीजन की शीर्ष योजनाएं।`
+                      : `Next-season plans (after current harvest), ranked by: ${goalRankLabel}. Confidence: ${confidenceLabel}${freshnessText ? ` (${freshnessText})` : ''}.`}
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
@@ -3620,7 +3936,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                         </tr>
                       </thead>
                       <tbody className={`divide-y ${dividerClass}`}>
-                        {rankedByGoal.map((item, idx) => {
+                        {rankedByGoal.slice(0, 6).map((item, idx) => {
                           const tr = localizeTradeoffs(item.tradeoffs, lang);
                           return (
                             <tr key={`${item.rank}-${item.crop_rotation}`}>

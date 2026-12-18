@@ -151,6 +151,7 @@ export interface ZoneRotationsResponse {
   status: string;
   latency_ms: number;
   priority_used: BackendPriority;
+  priorities_used?: BackendPriority[];
   priority_rationale: string;
   farmer_verdict: {
     suitability_status: string;
@@ -158,6 +159,7 @@ export interface ZoneRotationsResponse {
     soilgrids_note: string | null;
   };
   ranked_4_rotations: RankedRotationStrategy[];
+  all_rotations?: RankedRotationStrategy[];
   data_gaps_and_local_review: string[];
   model_transparency_meta?: ModelTransparencyMeta;
 }
@@ -432,9 +434,22 @@ export const fieldshiftApi = {
     requestJson<ZoneTelemetryResponse>(`/api/zones/${encodeURIComponent(zoneId)}/telemetry?days=${days}`),
   getZoneHeatmap: (zoneId: string) =>
     requestJson<ZoneHeatmapResponse>(`/api/zones/${encodeURIComponent(zoneId)}/heatmap`),
-  getZoneRotations: (zoneId: string, priority?: BackendPriority | null) => {
-    const qs = priority ? `?priority=${encodeURIComponent(priority)}` : '';
-    return requestJson<ZoneRotationsResponse>(`/api/zones/${encodeURIComponent(zoneId)}/rotations${qs}`);
+  getZoneRotations: (
+    zoneId: string,
+    priority?: BackendPriority | null,
+    priorities?: BackendPriority[] | null
+  ) => {
+    const params = new URLSearchParams();
+    if (priorities && priorities.length > 0) {
+      params.set('priorities', priorities.join(','));
+      params.set('priority', priorities[0]);
+    } else if (priority) {
+      params.set('priority', priority);
+    }
+    const qs = params.toString();
+    return requestJson<ZoneRotationsResponse>(
+      `/api/zones/${encodeURIComponent(zoneId)}/rotations${qs ? `?${qs}` : ''}`
+    );
   },
   getWorkflowStatus: (loadCachedFor?: string) => {
     const qs = loadCachedFor ? `?load_cached_for=${encodeURIComponent(loadCachedFor)}` : '';

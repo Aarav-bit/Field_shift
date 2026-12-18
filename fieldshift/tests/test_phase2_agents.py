@@ -263,3 +263,32 @@ def test_persisted_forecast_retains_et0_and_gusts():
     assert live["status"] == "ok"
     assert any(r.get("et0_fao_mm") is not None for r in live["records"])
     assert any(r.get("wind_gusts_kmh") is not None for r in live["records"])
+
+
+def test_multi_objective_rotations_ranking():
+    resp = client.get("/api/zones/FRM_MRT_DAURALA_01/rotations?priorities=save_water,soil_n2,pest_break")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["priorities_used"] == ["save_water", "soil_n2", "pest_break"]
+    assert len(body["ranked_4_rotations"]) == 4
+    assert len(body["all_rotations"]) > 10
+    assert "combined goals" in body["ranked_4_rotations"][1]["why_suggested"].lower()
+
+    # Order independence: clicking goals in reverse order yields the exact same #1 alternative
+    resp_rev = client.get("/api/zones/FRM_MRT_DAURALA_01/rotations?priorities=pest_break,soil_n2,save_water")
+    assert resp_rev.status_code == 200
+    assert (
+        resp_rev.json()["ranked_4_rotations"][1]["crop_rotation"]
+        == body["ranked_4_rotations"][1]["crop_rotation"]
+    )
+
+    # Single pest_break vs multi-objective water+soil yields distinct optimal recommendations
+    resp_pest = client.get("/api/zones/FRM_MRT_DAURALA_01/rotations?priorities=pest_break")
+    assert resp_pest.status_code == 200
+    assert (
+        resp_pest.json()["ranked_4_rotations"][1]["crop_rotation"]
+        != body["ranked_4_rotations"][1]["crop_rotation"]
+    )
+
+    bad = client.get("/api/zones/FRM_MRT_DAURALA_01/rotations?priorities=save_water,invalid_goal")
+    assert bad.status_code == 422

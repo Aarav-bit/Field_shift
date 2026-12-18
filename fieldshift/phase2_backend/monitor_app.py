@@ -602,12 +602,21 @@ def get_zone_heatmap(zone_id: str) -> JSONResponse:
 def get_zone_rotations(
     zone_id: str,
     priority: PriorityLiteral | None = Query(default=None),
+    priorities: str | None = Query(default=None, max_length=128),
 ) -> JSONResponse:
     """Compute or retrieve crop rotation trade-off rankings for any Zone 1 area."""
     try:
         z = get_farmer_by_id(zone_id)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    parsed_priorities: list[str] | None = None
+    if priorities:
+        tokens = [p.strip() for p in priorities.split(",") if p.strip()]
+        invalid = [p for p in tokens if p not in ("save_water", "soil_n2", "pest_break", "cash_income")]
+        if invalid:
+            raise HTTPException(status_code=422, detail=f"Invalid priority values: {', '.join(invalid)}")
+        parsed_priorities = tokens
 
     with get_db_session() as db:
         parcel_db = db.get(FarmParcel, zone_id)
@@ -620,7 +629,7 @@ def get_zone_rotations(
 
     soil_res = json.loads(parcel_db.soilgrids_json) if parcel_db and parcel_db.soilgrids_json else None
     pred_res = json.loads(latest_run.prediction_json) if latest_run and latest_run.prediction_json else None
-    ranked = _rotator.recommend(z, soil_res, pred_res, priority=priority)
+    ranked = _rotator.recommend(z, soil_res, pred_res, priority=priority, priorities=parsed_priorities)
     return JSONResponse(
         {
             "zone_id": zone_id,
