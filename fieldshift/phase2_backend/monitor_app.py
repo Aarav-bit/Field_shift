@@ -9,7 +9,7 @@ import json
 import re
 import threading
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Literal
 
 import requests
@@ -24,6 +24,7 @@ from phase1_ingest.aerial_tile_fetcher import fetch_stitched_aerial_photo
 from phase1_ingest.agent1_fetcher import get_farmer_by_id, load_farmers_registry
 from phase1_ingest.sentinel2_stac_client import fetch_sentinel2_parcel_grid, get_cached_sentinel_rgb_path
 from phase2_backend.database import get_db_session, init_db
+from phase2_backend.delta_sync import check_and_sync_live_weather
 from phase2_backend.models import DailyTelemetry, FarmParcel, ParcelHeatmap, WorkflowRun
 from phase2_backend.orchestrator import (
     MultiAgentOrchestrator,
@@ -514,6 +515,51 @@ def list_zones(
     return JSONResponse({"total_areas": len(items), "zones": items, "farmers": items})
 
 
+def _upsert_live_forecast_records(zone_id: str, records: list[dict[str, Any]]) -> None:
+    """Persist fresh 14-day Open-Meteo forecast rows without overwriting verified NASA NRT history."""
+    if not records:
+        return
+    with get_db_session() as db:
+        existing = {
+            row.date: row
+            for row in db.query(DailyTelemetry).filter(DailyTelemetry.farmer_id == zone_id).all()
+        }
+        for rec in records:
+            dt_str = rec.get("date")
+            if not dt_str:
+                continue
+            row = existing.get(dt_str)
+            if row is None:
+                row = DailyTelemetry(farmer_id=zone_id, date=dt_str, source="live_forecast")
+                db.add(row)
+                existing[dt_str] = row
+            elif row.source == "nasa_nrt":
+                if row.wind_gusts_kmh is None:
+                    row.wind_gusts_kmh = rec.get("wind_gusts_kmh")
+                if row.weather_code is None:
+                    row.weather_code = rec.get("weather_code")
+                if row.et0_fao_mm is None:
+                    row.et0_fao_mm = rec.get("et0_fao_mm")
+                continue
+            else:
+                row.source = "live_forecast"
+            row.temp_max_c = float(rec["temp_max_C"])
+            row.temp_min_c = float(rec["temp_min_C"])
+            row.temp_mean_c = float(rec["temp_mean_C"])
+            row.rainfall_mm = float(rec.get("rainfall_mm") or 0.0)
+            row.relative_humidity_pct = rec.get("relative_humidity_pct")
+            row.solar_irradiance_mj = rec.get("solar_irradiance_MJ")
+            row.wind_speed_ms = rec.get("wind_speed_ms")
+            row.wind_gusts_kmh = rec.get("wind_gusts_kmh")
+            row.weather_code = rec.get("weather_code")
+            row.et0_fao_mm = rec.get("et0_fao_mm")
+            row.vpd_kpa = float(rec["vpd_kpa"])
+            row.gdd_base5 = float(rec["gdd_base5"])
+            row.heat_stress_flag = bool(rec.get("heat_stress_ge_35C", False))
+            row.frost_risk_flag = bool(rec.get("frost_risk_le_4C", False))
+        db.commit()
+
+
 @app.get("/api/zones/{zone_id}/telemetry")
 def get_zone_telemetry(zone_id: str, days: int = Query(default=30, ge=1, le=1850)) -> JSONResponse:
     """Return persisted daily NASA + forecast bridge telemetry for one Zone 1 area."""
@@ -522,15 +568,33 @@ def get_zone_telemetry(zone_id: str, days: int = Query(default=30, ge=1, le=1850
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
-    with get_db_session() as db:
-        rows = (
-            db.query(DailyTelemetry)
-            .filter(DailyTelemetry.farmer_id == zone_id)
-            .order_by(DailyTelemetry.date.desc())
-            .limit(days)
-            .all()
-        )
-        rows.reverse()
+    def _load_rows() -> list[DailyTelemetry]:
+        with get_db_session() as db:
+            items = (
+                db.query(DailyTelemetry)
+                .filter(DailyTelemetry.farmer_id == zone_id)
+                .order_by(DailyTelemetry.date.desc())
+                .limit(days)
+                .all()
+            )
+            items.reverse()
+            return items
+
+    rows = _load_rows()
+    today_str = date.today().isoformat()
+    min_forecast_end = (date.today() + timedelta(days=5)).isoformat()
+    upcoming_count = sum(1 for r in rows if r.date >= today_str)
+    if not rows or rows[-1].date < min_forecast_end or upcoming_count < 5:
+        try:
+            centroid = z.get("centroid") or {}
+            lat = float(centroid.get("lat") if "lat" in centroid else z["center_lat"])
+            lon = float(centroid.get("lon") if "lon" in centroid else z["center_lon"])
+            fresh = check_and_sync_live_weather(zone_id, lat, lon)
+            if fresh.get("sync_action") == "delta_updated" and fresh.get("records"):
+                _upsert_live_forecast_records(zone_id, fresh["records"])
+                rows = _load_rows()
+        except Exception:
+            pass
 
     return JSONResponse(
         {

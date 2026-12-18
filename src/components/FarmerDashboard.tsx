@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  Cloud,
   CloudRain,
   Crosshair,
   Loader2,
@@ -427,7 +428,37 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
       ]);
       if (activeZoneLoadRef.current !== zoneId) return;
 
-      setTelemetry(teleRes.status === 'fulfilled' ? teleRes.value.records : []);
+      let records = teleRes.status === 'fulfilled' ? teleRes.value.records : [];
+      const futureDaysCount = records.filter((r) => r.date >= todayIso).length;
+      if (futureDaysCount < 5 && zoneMeta?.centroid) {
+        try {
+          const liveFcst = await fieldshiftApi.fetchOpenMeteoForecastRecords(
+            zoneMeta.centroid.lat,
+            zoneMeta.centroid.lon,
+            14
+          );
+          if (activeZoneLoadRef.current !== zoneId) return;
+          const byDate = new Map<string, TelemetryRecord>();
+          for (const rec of records) byDate.set(rec.date, rec);
+          for (const fc of liveFcst) {
+            const existing = byDate.get(fc.date);
+            if (!existing) {
+              byDate.set(fc.date, fc);
+            } else if (existing.source !== 'nasa_nrt') {
+              byDate.set(fc.date, {
+                ...fc,
+                rootzone_wetness: existing.rootzone_wetness ?? fc.rootzone_wetness,
+                cwsi: existing.cwsi ?? fc.cwsi,
+              });
+            }
+          }
+          records = Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+        } catch {
+          // Offline / Open-Meteo unreachable — retain backend records
+        }
+      }
+
+      setTelemetry(records);
       setRotations(rotRes.status === 'fulfilled' ? rotRes.value : null);
       setHeatmap(hmRes.status === 'fulfilled' ? hmRes.value : null);
 
@@ -802,8 +833,9 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
 
   const recent14 = useMemo(() => {
     const upcoming = telemetry.filter((r) => r.date >= todayIso);
-    if (upcoming.length > 0) return upcoming.slice(0, 14);
-    return telemetry.slice(-14);
+    if (upcoming.length >= 5) return upcoming.slice(0, 14);
+    if (telemetry.length > 0) return telemetry.slice(-14);
+    return upcoming;
   }, [telemetry, todayIso]);
 
   const totalRain14d = recent14.reduce((acc, r) => acc + (r.rainfall_mm || 0), 0);
@@ -962,17 +994,44 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
   const highHazardAlert =
     mainAudit?.nearby_hazards?.show_hazard_banner || advisory?.show_hazard_banner;
 
-  const forecast5Days = useMemo(() => {
-    const days = recent14.slice(0, 5);
+  const shortDateFmt = useMemo(
+    () => new Intl.DateTimeFormat(lang === 'hi' ? 'hi-IN' : 'en-US', { month: 'short', day: 'numeric' }),
+    [lang]
+  );
+  const formatShortDate = (iso: string) => shortDateFmt.format(new Date(`${iso}T00:00:00`));
+
+  const describeWeatherCode = (code: number | null, rainMm: number) => {
+    if (code != null) {
+      if (code >= 95) return lang === 'hi' ? 'आंधी-तूफ़ान' : 'Thunderstorm';
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82))
+        return lang === 'hi' ? 'बारिश' : 'Rain';
+      if (code === 45 || code === 48) return lang === 'hi' ? 'कोहरा' : 'Fog';
+      if (code === 3) return lang === 'hi' ? 'घने बादल' : 'Overcast';
+      if (code === 1 || code === 2) return lang === 'hi' ? 'हल्के बादल' : 'Partly cloudy';
+    }
+    if (rainMm > 1) return lang === 'hi' ? 'बारिश' : 'Rain';
+    return lang === 'hi' ? 'साफ मौसम' : 'Clear';
+  };
+
+  const forecastUpcomingDays = useMemo(() => {
+    const days = recent14.slice(0, 7);
     const fmt = new Intl.DateTimeFormat(lang === 'hi' ? 'hi-IN' : 'en-US', { weekday: 'short' });
     return days.map((r) => ({
       date: r.date,
+      isToday: r.date === todayIso,
       dayName: fmt.format(new Date(`${r.date}T00:00:00`)),
+      dateLabel: formatShortDate(r.date),
       maxC: Math.round(r.temp_max_C),
       minC: Math.round(r.temp_min_C),
       rainMm: r.rainfall_mm || 0,
+      weatherCode: r.weather_code ?? null,
+      windGustsKmh: r.wind_gusts_kmh ?? null,
+      et0Mm: r.et0_fao_mm ?? null,
+      conditionText: describeWeatherCode(r.weather_code ?? null, r.rainfall_mm || 0),
     }));
-  }, [recent14, lang]);
+  }, [recent14, lang, todayIso, shortDateFmt]);
+
+  const forecast5Days = useMemo(() => forecastUpcomingDays.slice(0, 5), [forecastUpcomingDays]);
 
   const forecastRain5d = forecast5Days.reduce((acc, day) => acc + day.rainMm, 0);
 
@@ -984,12 +1043,6 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
     if (upToToday.length >= 2) return upToToday.slice(-14);
     return telemetry.slice(-14);
   }, [telemetry, todayIso]);
-
-  const shortDateFmt = useMemo(
-    () => new Intl.DateTimeFormat(lang === 'hi' ? 'hi-IN' : 'en-US', { month: 'short', day: 'numeric' }),
-    [lang]
-  );
-  const formatShortDate = (iso: string) => shortDateFmt.format(new Date(`${iso}T00:00:00`));
 
   const rainCombinedSeries = useMemo(() => {
     const observed = soilTrendRecords.map((r) => ({
@@ -2613,27 +2666,53 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                   {/* Clean hairline 5-day strip */}
                   <div className={`grid grid-cols-5 divide-x ${dividerClass} border-y ${dividerClass} py-3`}>
                     {forecast5Days.length > 0 ? (
-                      forecast5Days.map((day) => (
-                        <div key={day.date} className="px-1 text-center space-y-1">
-                          <div className={`text-xs font-semibold ${textSecondary}`}>{day.dayName}</div>
-                          <div className="flex justify-center">
-                            {day.rainMm > 1 ? (
-                              <CloudRain className={`w-5 h-5 ${sunlight ? 'text-sky-700' : 'text-sky-300'}`} />
-                            ) : (
-                              <Sun className={`w-5 h-5 ${sunlight ? 'text-amber-600' : 'text-amber-300'}`} />
+                      forecast5Days.map((day) => {
+                        const isRainy =
+                          day.rainMm > 0.5 ||
+                          (day.weatherCode != null &&
+                            ((day.weatherCode >= 51 && day.weatherCode <= 67) ||
+                              (day.weatherCode >= 80 && day.weatherCode <= 99)));
+                        const isCloudy =
+                          !isRainy &&
+                          day.weatherCode != null &&
+                          [2, 3, 45, 48].includes(day.weatherCode);
+                        return (
+                          <div key={day.date} className="px-1 text-center space-y-1">
+                            <div
+                              className={`text-xs font-semibold ${
+                                day.isToday
+                                  ? sunlight
+                                    ? 'text-emerald-800'
+                                    : 'text-emerald-300'
+                                  : textSecondary
+                              }`}
+                            >
+                              {day.isToday ? (lang === 'hi' ? 'आज' : 'Today') : day.dayName}
+                            </div>
+                            <div className={`text-[11px] tabular-nums ${textMuted}`}>
+                              {day.dateLabel}
+                            </div>
+                            <div className="flex justify-center" title={day.conditionText}>
+                              {isRainy ? (
+                                <CloudRain className={`w-5 h-5 ${sunlight ? 'text-sky-700' : 'text-sky-300'}`} />
+                              ) : isCloudy ? (
+                                <Cloud className={`w-5 h-5 ${sunlight ? 'text-slate-600' : 'text-slate-300'}`} />
+                              ) : (
+                                <Sun className={`w-5 h-5 ${sunlight ? 'text-amber-600' : 'text-amber-300'}`} />
+                              )}
+                            </div>
+                            <div className={`text-sm font-bold tabular-nums ${textPrimary}`}>
+                              {day.maxC}°
+                            </div>
+                            <div className={`text-xs tabular-nums ${textMuted}`}>{day.minC}°</div>
+                            {day.rainMm > 0 && (
+                              <div className={`text-xs font-semibold tabular-nums ${sunlight ? 'text-sky-800' : 'text-sky-300'}`}>
+                                {day.rainMm.toFixed(1)}mm
+                              </div>
                             )}
                           </div>
-                          <div className={`text-sm font-bold tabular-nums ${textPrimary}`}>
-                            {day.maxC}°
-                          </div>
-                          <div className={`text-xs tabular-nums ${textMuted}`}>{day.minC}°</div>
-                          {day.rainMm > 0 && (
-                            <div className={`text-xs font-semibold tabular-nums ${sunlight ? 'text-sky-800' : 'text-sky-300'}`}>
-                              {day.rainMm.toFixed(1)}mm
-                            </div>
-                          )}
-                        </div>
-                      ))
+                        );
+                      })
                     ) : (
                       <div className={`col-span-5 text-center text-[13px] py-3 ${textMuted}`}>
                         {d.rain14dPrefix} {totalRain14d.toFixed(1)} {unitMm}
@@ -3808,6 +3887,48 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
 
             {drawer === 'weather' && (
               <div className="space-y-3 text-[13px]">
+                {forecastUpcomingDays.length > 0 && (
+                  <div className={`rounded-xl p-3.5 space-y-2.5 ${subRowBg}`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={`text-xs font-bold uppercase tracking-wide ${textMuted}`}>
+                        {lang === 'hi'
+                          ? `आने वाले ${forecastUpcomingDays.length} दिन का मौसम`
+                          : `Next ${forecastUpcomingDays.length}-Day Weather Forecast`}
+                      </span>
+                      <span className={`text-xs ${textSecondary}`}>
+                        {lang === 'hi'
+                          ? `कुल संभावित बारिश: ${forecastUpcomingDays.reduce((a, b) => a + b.rainMm, 0).toFixed(1)} ${unitMm}`
+                          : `Forecast rain: ${forecastUpcomingDays.reduce((a, b) => a + b.rainMm, 0).toFixed(1)} ${unitMm}`}
+                      </span>
+                    </div>
+                    <div className={`divide-y ${dividerClass}`}>
+                      {forecastUpcomingDays.map((day) => (
+                        <div
+                          key={day.date}
+                          className="py-1.5 flex items-center justify-between gap-3 text-xs"
+                        >
+                          <div className="flex items-center gap-2 min-w-[115px]">
+                            <span className={`font-semibold ${textPrimary}`}>
+                              {day.isToday ? (lang === 'hi' ? 'आज' : 'Today') : day.dayName}
+                            </span>
+                            <span className={textMuted}>{day.dateLabel}</span>
+                          </div>
+                          <span className={`flex-1 truncate ${textSecondary}`}>
+                            {day.conditionText}
+                          </span>
+                          <div className="flex items-center gap-3 tabular-nums shrink-0">
+                            <span className={`font-bold ${textPrimary}`}>
+                              {day.maxC}° / {day.minC}°C
+                            </span>
+                            <span className={day.rainMm > 0 ? (sunlight ? 'text-sky-800 font-semibold' : 'text-sky-300 font-semibold') : textMuted}>
+                              {day.rainMm.toFixed(1)} {unitMm}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <div className={`rounded-xl p-3.5 ${subRowBg}`}>
                   <div className={`text-xs font-bold uppercase tracking-wide ${textMuted}`}>
                     {lang === 'hi' ? 'अगली जांच का समय' : 'Recheck Trigger'}

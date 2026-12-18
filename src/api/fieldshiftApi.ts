@@ -432,6 +432,72 @@ export const fieldshiftApi = {
   },
   getZoneTelemetry: (zoneId: string, days = 14) =>
     requestJson<ZoneTelemetryResponse>(`/api/zones/${encodeURIComponent(zoneId)}/telemetry?days=${days}`),
+  fetchOpenMeteoForecastRecords: async (
+    lat: number,
+    lon: number,
+    forecastDays = 14
+  ): Promise<TelemetryRecord[]> => {
+    const params = new URLSearchParams({
+      latitude: lat.toFixed(4),
+      longitude: lon.toFixed(4),
+      daily: [
+        'weather_code',
+        'temperature_2m_max',
+        'temperature_2m_min',
+        'precipitation_sum',
+        'relative_humidity_2m_mean',
+        'wind_gusts_10m_max',
+        'et0_fao_evapotranspiration',
+        'shortwave_radiation_sum',
+      ].join(','),
+      forecast_days: String(forecastDays),
+      timezone: 'Asia/Kolkata',
+    });
+    const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params.toString()}`);
+    if (!res.ok) throw new Error(`Open-Meteo HTTP ${res.status}`);
+    const payload = (await res.json()) as {
+      daily?: {
+        time?: string[];
+        weather_code?: (number | null)[];
+        temperature_2m_max?: (number | null)[];
+        temperature_2m_min?: (number | null)[];
+        precipitation_sum?: (number | null)[];
+        relative_humidity_2m_mean?: (number | null)[];
+        wind_gusts_10m_max?: (number | null)[];
+        et0_fao_evapotranspiration?: (number | null)[];
+        shortwave_radiation_sum?: (number | null)[];
+      };
+    };
+    const daily = payload.daily;
+    const dates = daily?.time ?? [];
+    const out: TelemetryRecord[] = [];
+    for (let i = 0; i < dates.length; i += 1) {
+      const tmax = daily?.temperature_2m_max?.[i];
+      const tmin = daily?.temperature_2m_min?.[i];
+      if (tmax == null || tmin == null) continue;
+      const tmean = (tmax + tmin) / 2;
+      out.push({
+        date: dates[i],
+        source: 'live_forecast',
+        temp_max_C: Math.round(tmax * 10) / 10,
+        temp_min_C: Math.round(tmin * 10) / 10,
+        temp_mean_C: Math.round(tmean * 10) / 10,
+        rainfall_mm: Math.round(((daily?.precipitation_sum?.[i] ?? 0) || 0) * 10) / 10,
+        relative_humidity_pct: daily?.relative_humidity_2m_mean?.[i] ?? null,
+        solar_irradiance_MJ: daily?.shortwave_radiation_sum?.[i] ?? null,
+        wind_gusts_kmh: daily?.wind_gusts_10m_max?.[i] ?? null,
+        weather_code: daily?.weather_code?.[i] ?? null,
+        et0_fao_mm: daily?.et0_fao_evapotranspiration?.[i] ?? null,
+        rootzone_wetness: null,
+        vpd_kpa: 0,
+        gdd_base5: Math.max(0, tmean - 5),
+        cwsi: null,
+        heat_stress_flag: tmax >= 35,
+        frost_risk_flag: tmin <= 4,
+      });
+    }
+    return out;
+  },
   getZoneHeatmap: (zoneId: string) =>
     requestJson<ZoneHeatmapResponse>(`/api/zones/${encodeURIComponent(zoneId)}/heatmap`),
   getZoneRotations: (

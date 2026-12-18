@@ -292,3 +292,97 @@ def test_multi_objective_rotations_ranking():
 
     bad = client.get("/api/zones/FRM_MRT_DAURALA_01/rotations?priorities=save_water,invalid_goal")
     assert bad.status_code == 422
+
+
+def test_zone_telemetry_auto_refreshes_stale_forecast(monkeypatch, tmp_path):
+    from contextlib import contextmanager
+    from datetime import date, timedelta
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from phase2_backend.database import Base
+    from phase2_backend.models import DailyTelemetry, FarmParcel
+    import phase2_backend.monitor_app as ma
+
+    test_engine = create_engine(f"sqlite:///{tmp_path / 'telemetry_test.db'}", future=True)
+    Base.metadata.create_all(test_engine)
+    TestSession = sessionmaker(bind=test_engine, autoflush=False, autocommit=False, expire_on_commit=False)
+
+    @contextmanager
+    def fake_session():
+        s = TestSession()
+        try:
+            yield s
+        finally:
+            s.close()
+
+    today = date.today()
+    with fake_session() as s:
+        s.add(
+            FarmParcel(
+                farmer_id="FRM_MRT_DAURALA_01",
+                farmer_name="Daurala",
+                district="Meerut",
+                tehsil="Sardhana",
+                block="Daurala",
+                cluster_id="MRT",
+                parcel_name="Daurala, Meerut",
+                lat=29.118,
+                lon=77.721,
+                bbox_json="[77.7175, 29.115, 77.7245, 29.121]",
+                area_hectares=3.0,
+                soil_texture="Alluvial Loam",
+                current_rotation="Sugarcane / Fodder",
+                priority_default="save_water",
+            )
+        )
+        s.add(
+            DailyTelemetry(
+                farmer_id="FRM_MRT_DAURALA_01",
+                date=today.isoformat(),
+                source="live_forecast",
+                temp_max_c=19.9,
+                temp_min_c=7.9,
+                temp_mean_c=13.9,
+                rainfall_mm=0.0,
+                vpd_kpa=0.7,
+                gdd_base5=8.9,
+            )
+        )
+        s.commit()
+
+    sample_records = [
+        {
+            "date": (today + timedelta(days=offset)).isoformat(),
+            "temp_max_C": 21.0 + offset,
+            "temp_min_C": 8.0 + offset,
+            "temp_mean_C": 14.5 + offset,
+            "rainfall_mm": 0.5 if offset == 2 else 0.0,
+            "relative_humidity_pct": 62.0,
+            "solar_irradiance_MJ": 12.5,
+            "wind_speed_ms": 2.5,
+            "wind_gusts_kmh": 14.0,
+            "weather_code": 61 if offset == 2 else 1,
+            "et0_fao_mm": 2.1,
+            "vpd_kpa": 0.75,
+            "gdd_base5": 9.5,
+            "heat_stress_ge_35C": False,
+            "frost_risk_le_4C": False,
+        }
+        for offset in range(7)
+    ]
+
+    called = {"count": 0}
+
+    def fake_sync(zone_id, lat, lon):
+        called["count"] += 1
+        return {"sync_action": "delta_updated", "records": sample_records}
+
+    monkeypatch.setattr(ma, "get_db_session", fake_session)
+    monkeypatch.setattr(ma, "check_and_sync_live_weather", fake_sync)
+    resp = client.get("/api/zones/FRM_MRT_DAURALA_01/telemetry?days=45")
+    assert resp.status_code == 200
+    body = resp.json()
+    today_str = today.isoformat()
+    upcoming = [r for r in body["records"] if r["date"] >= today_str]
+    assert len(upcoming) == 7
+    assert called["count"] == 1
