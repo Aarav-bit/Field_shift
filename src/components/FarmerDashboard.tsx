@@ -1474,7 +1474,9 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
 
   const todayDecision = useMemo(() => {
     const rainText = `${forecastRain5d.toFixed(1)} ${unitMm}`;
-    const confLine = `${confidenceLabel}${freshnessText ? ` · ${freshnessText}` : ''}${
+    const rfConfRaw = prediction?.stress_diagnosis?.confidence_pct ?? null;
+    const rfScoreTag = rfConfRaw != null ? ` (RF: ${Math.round(rfConfRaw)}/100)` : '';
+    const confLine = `${confidenceLabel}${rfScoreTag}${freshnessText ? ` · ${freshnessText}` : ''}${
       anyDataStale
         ? lang === 'hi'
           ? ' · खेत में पुष्टि करें'
@@ -2304,6 +2306,31 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                   <div className={`text-[13px] mt-0.5 truncate ${textSecondary}`} title={stressExplanation}>
                     {stressShortSub}
                   </div>
+                  {(prediction?.stress_diagnosis?.confidence_pct != null ||
+                    rotations?.model_transparency_meta?.rf_future_test_acc != null) && (
+                    <div className={`text-[11px] font-medium mt-1 tabular-nums ${textMuted}`}>
+                      {prediction?.stress_diagnosis?.confidence_pct != null ? (
+                        <>
+                          {lang === 'hi' ? 'RF स्कोर' : 'Random Forest'}:{' '}
+                          <span className={`font-bold ${sunlight ? 'text-emerald-800' : 'text-emerald-300'}`}>
+                            {Math.round(prediction.stress_diagnosis.confidence_pct)}/100
+                          </span>
+                          {rotations?.model_transparency_meta?.rf_future_test_acc != null &&
+                            rotations?.model_transparency_meta?.dt_future_test_acc != null && (
+                              <>
+                                {' · '}DT {(rotations.model_transparency_meta.dt_future_test_acc * 100).toFixed(1)}% / RF{' '}
+                                {(rotations.model_transparency_meta.rf_future_test_acc * 100).toFixed(1)}%
+                              </>
+                            )}
+                        </>
+                      ) : (
+                        <>
+                          RF {((rotations?.model_transparency_meta?.rf_future_test_acc ?? 0) * 100).toFixed(1)}% · DT{' '}
+                          {((rotations?.model_transparency_meta?.dt_future_test_acc ?? 0) * 100).toFixed(1)}%
+                        </>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div className="p-4">
